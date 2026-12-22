@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Kistenlager Nord (erfunden) · Hafenkante 3 · 00101 Lindhagen\nAn: GbR Hafenkante 3 (erfunden)\nLindhagen, 27.11.2026\nK⟦?□⟧ndigung des Mietvertrags ⟦?□⟧ber die Lagerhalle Hafenkante 3\nSehr geehrte Damen und Herren,\nhiermit k⟦?□⟧ndigen wir das Mietverh⟦?□⟧ltnis ⟦?□⟧ber die Lagerhalle fristgerecht zum 30.06.2027.\nBitte best⟦?□⟧tigen Sie den Eingang dieser K⟦?□⟧ndigung schriftlich.\nMit freundlichen Gr⟦?□□⟧en, Kistenlager Nord"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1131,
+ "output_tokens": 954,
+ "kosten_usd": "0.011802",
+ "fehler": null,
+ "stufe": "sonnet"
+}

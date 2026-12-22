@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Bücher · Cockpit{% endblock %}
+{% block main %}
+<h1>Bücher</h1>
+<p class="muted small">Einnahmen und Ausgaben nach Zahlungsfluss, abgeleitet aus bestätigten Mieteingängen und angenommenen Belegen. Eine Buchung wird nie geändert: Ändert sich ihre Quelle, wird sie storniert und neu geschrieben. Die <a href="/ustva">Umsatzsteuer-Voranmeldungen</a> bauen darauf auf.</p>
+
+{% if fragen %}
+<section class="card">
+  <h2>Offene Fragen <span class="muted">({{ fragen|length }})</span></h2>
+  <ul>{% for h in fragen %}<li><a href="{{ h.link }}">{{ h.text }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <form method="get" action="/buecher" class="row-form">
+    <div class="field"><label for="b-rt">Rechtsträger</label><select id="b-rt" name="rt"><option value="0">alle</option>
+      {% for val, label in rts %}<option value="{{ val }}"{% if rt == val %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <label class="check"><input type="checkbox" name="storniert" value="1"{% if storniert %} checked{% endif %}> stornierte zeigen</label>
+    <button type="submit" class="secondary">Anzeigen</button>
+  </form>
+  <table class="cards">
+    <thead><tr><th>Datum</th><th>Rechtsträger</th><th>Text</th><th class="num">Brutto</th><th class="num">Netto</th><th class="num">USt/VSt</th><th>Steuer</th></tr></thead>
+    <tbody>{% for b in rows %}<tr id="b{{ b.id }}"{% if b.storniert_am %} class="muted"{% endif %}>
+      <td data-label="Datum">{{ b.datum or (b.mietmonat ~ " (Mietmonat)") }}{% if b.datum_art == "rechnung" %} <span class="muted small">Rechnung</span>{% endif %}</td>
+      <td data-label="Rechtsträger">{{ b.rt or "?" }}{% if b.objekt %} · {{ b.objekt }}{% endif %}</td>
+      <td data-label="Text">{% if b.quelle == "beleg" %}<a href="/buecher/beleg/{{ b.quelle_id }}">{{ b.text }}</a>{% else %}{{ b.text }}{% endif %}{% if b.storniert_am %} <span class="small">(storniert: {{ b.storno_grund }})</span>{% endif %}</td>
+      <td data-label="Brutto" class="num">{{ euro(b.brutto_cent) }}</td>
+      <td data-label="Netto" class="num">{{ euro(b.netto_cent) if b.netto_cent is not none else "?" }}</td>
+      <td data-label="USt/VSt" class="num">{{ euro(b.ust_cent) }}{% if b.vst_regel %}<br><span class="small">{{ vst_text[b.vst_regel] }}{% if b.vst_abziehbar_cent is not none %}: {{ euro(b.vst_abziehbar_cent) }}{% endif %}</span>{% endif %}</td>
+      <td data-label="Steuer"><span class="{{ 'warn' if b.steuer == 'unklar' or b.vst_regel == 'frage' else '' }}">{{ steuer_text[b.steuer] }}</span></td>
+    </tr>{% else %}<tr><td colspan="7" class="muted">Noch keine Buchungen.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

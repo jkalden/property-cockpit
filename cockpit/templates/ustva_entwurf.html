@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}UStVA {{ e.zeitraum }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/ustva">← Voranmeldungen</a></p>
+<h1>UStVA {{ e.steuerkonto.rt }} {{ e.zeitraum }}</h1>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+<p class="small muted">Versteuerung: {{ {"soll": "Soll – Mieten des Zeitraums laut Vertrag, bezahlt oder nicht", "ist": "Ist – im Zeitraum eingegangene Mieten", "unklar": "unklar"}[e.basis] }}{% if e.katalog %} · Kennzahlen laut {{ e.katalog.quelle }}{% endif %}</p>
+
+{% if e.offen %}
+<section class="card warn">
+  <h2>Vor dem Bestätigen zu klären</h2>
+  <ul>{% for h in e.offen %}<li><a href="{{ h.link }}">{{ h.text }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if geaendert %}<p class="card alarm">Die Daten haben sich seit der Bestätigung (Fassung {{ fall.fassung }}) geändert. {% if fall.status == "uebermittelt" %}Eine neue Bestätigung wird zur berichtigten Anmeldung.{% else %}Bitte neu bestätigen.{% endif %}</p>{% endif %}
+
+<section class="card">
+  <h2>Entwurf</h2>
+  {% for w in e.werte %}
+  <div class="entry">
+    <div class="entry-head"><span class="tag">Kz {{ w.kz }}</span><strong>{{ w.text }}</strong><span class="num">{{ euro(w.wert_cent) }}</span></div>
+    {% if w.erlaeuterung %}<p class="small muted">{{ w.erlaeuterung }}</p>{% endif %}
+    {% if w.posten %}<details><summary class="small">{{ w.posten|length }} Posten</summary><ul class="small">
+      {% for p in w.posten %}<li>{% if p.typ == "buchung" %}<a href="/buecher#b{{ p.ref }}">{{ p.text }}</a>{% else %}<a href="/vertraege/{{ p.ref.split(':')[0] }}">{{ p.text }}</a>{% endif %}:
+        {% if w.art == "vorsteuer" %}{{ euro(p.vst_cent) }}{% else %}netto {{ euro(p.netto_cent) }}{% if p.ust_cent %}, USt {{ euro(p.ust_cent) }}{% endif %}{% endif %}
+        {% if "|" in p.hinweis %}<span class="warn">({{ p.hinweis.split("|")[1] }})</span>{% elif w.art == "vorsteuer" and p.hinweis %}<span class="muted">({{ p.hinweis }})</span>{% endif %}</li>{% endfor %}
+    </ul></details>{% endif %}
+  </div>
+  {% else %}<p class="muted">Kein Entwurf (siehe oben).</p>{% endfor %}
+  {% if e.steuerkonto.dauerfrist == "ja" and (e.zeitraum.endswith("-12") or e.zeitraum.endswith("-Q4")) %}
+  <form method="post" action="/ustva/{{ e.steuerkonto.id }}/{{ e.zeitraum }}/svz" class="row-form" id="svz">
+    <div class="field"><label for="u-svz">Sondervorauszahlung {{ e.zeitraum[:4] }} laut Finanzamt (€)</label><input id="u-svz" name="svz" inputmode="decimal"></div>
+    <button type="submit" class="secondary">Eintragen</button>
+  </form>
+  {% endif %}
+  {% if e.fertig and (not fall or geaendert) %}
+  <form method="post" action="/ustva/{{ e.steuerkonto.id }}/{{ e.zeitraum }}/bestaetigen"><button type="submit">Entwurf bestätigen</button></form>
+  {% endif %}
+</section>
+
+{% if fall %}
+<section class="card">
+  <h2>Fassung {{ fall.fassung }}{% if fall.berichtigt %} · berichtigte Anmeldung{% endif %}</h2>
+  <p class="small">Bestätigt am {{ fall.bestaetigt_am[:10] }}{% if fall.uebermittelt_am %} · übermittelt am {{ fall.uebermittelt_am }}{% endif %}</p>
+  <p><a class="btn" href="/ustva/{{ e.steuerkonto.id }}/{{ e.zeitraum }}/blatt">Blatt zum Abtippen</a></p>
+  {% if fall.status == "bestaetigt" %}
+  <form method="post" action="/ustva/{{ e.steuerkonto.id }}/{{ e.zeitraum }}/uebermittelt" class="row-form">
+    <div class="field"><label for="u-am">In Mein ELSTER übermittelt am</label><input id="u-am" name="am" type="date" value="{{ heute }}"></div>
+    <button type="submit" class="secondary">Als übermittelt markieren</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

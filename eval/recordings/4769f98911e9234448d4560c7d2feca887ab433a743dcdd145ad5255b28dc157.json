@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Schlüsseldienst Quittung Zylindertausch Seeweg 7",
+  "absender": "Schl⟦?unleserlich⟧sseldienst Fix",
+  "datum_text": "28.11.2026",
+  "brutto_text": "89,25",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "14,25"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "SW",
+  "sicher": false,
+  "begruendung": "Quittung über bar bezahlte Leistung mit ausgewiesener MwSt; der Name des Absenders ist teilweise unleserlich, die Beträge sind dagegen klar lesbar."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2241,
+ "output_tokens": 620,
+ "kosten_usd": "0.0005341",
+ "fehler": null,
+ "stufe": "haiku"
+}

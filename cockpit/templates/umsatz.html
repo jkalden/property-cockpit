@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Umsatz · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/mieten">← Mietkontrolle</a></p>
+<h1>Umsatz vom {{ u.buchungstag }}</h1>
+<section class="card">
+  <dl class="facts">
+    <dt>Konto</dt><dd>{{ u.konto }}</dd>
+    <dt>Betrag</dt><dd>{{ euro(u.betrag_cent) }}</dd>
+    <dt>Auftraggeber</dt><dd>{{ u.gegenseite or "" }} <span class="muted">{{ short_iban(u.gegen_iban) }}</span></dd>
+    <dt>Verwendungszweck</dt><dd>{{ u.zweck or "" }}</dd>
+    <dt>noch offen</dt><dd>{{ euro(rest) }}</dd>
+    {% if u.ignoriert_grund %}<dt>keine Miete</dt><dd>{{ u.ignoriert_grund }}</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Zuordnungen</h2>
+  <table><thead><tr><th>Vertrag</th><th>Monat</th><th class="num">Betrag</th><th>Herkunft</th><th></th></tr></thead><tbody>
+  {% for z in zs %}
+    <tr{% if z.storniert_am %} class="past"{% endif %}><td>{{ z.kuerzel }}</td><td>{{ z.monat }}</td><td class="num">{{ euro(z.betrag_cent) }}</td>
+      <td>{{ "Vorschlag, bestätigt" if z.quelle == "regel" else "von Hand" }}{% if z.storniert_am %} · storniert: {{ z.storno_grund }}{% endif %}</td>
+      <td>{% if not z.storniert_am %}<form method="post" action="/mieten/zuordnung/{{ z.id }}/storno" class="inline-form"><input name="grund" placeholder="Grund" aria-label="Grund der Stornierung"><button type="submit" class="link">stornieren</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">keine</td></tr>{% endfor %}
+  </tbody></table>
+  {% if errors.get("grund") %}<p class="error">{{ errors.grund }}</p>{% endif %}
+</section>
+
+{% if rest > 0 and not u.ignoriert_grund and u.betrag_cent > 0 %}
+<section class="card narrow-wide">
+  <h2>Zuordnen</h2>
+  <p class="muted small">Teilzahlung oder Sammelüberweisung: mehrmals zuordnen, bis der Rest 0 ist.</p>
+  <form method="post" action="/mieten/umsatz/{{ u.id }}/zuordnen">
+    <div class="field{% if errors.get('vertrag_id') %} has-error{% endif %}"><label for="z-v">Vertrag</label>
+      <select id="z-v" name="vertrag_id"><option value="">– bitte wählen –</option>{% for v, l in leases %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      {% if errors.get('vertrag_id') %}<small class="error">{{ errors.vertrag_id }}</small>{% endif %}</div>
+    <div class="row-form">
+      <div class="field{% if errors.get('monat') %} has-error{% endif %}"><label for="z-m">Monat (JJJJ-MM)</label><input id="z-m" name="monat" value="{{ monat }}">
+        {% if errors.get('monat') %}<small class="error">{{ errors.monat }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('betrag') %} has-error{% endif %}"><label for="z-b">Betrag (€)</label><input id="z-b" name="betrag" inputmode="decimal" value="{{ '%d,%02d' % (rest // 100, rest % 100) }}">
+        {% if errors.get('betrag') %}<small class="error">{{ errors.betrag }}</small>{% endif %}</div>
+    </div>
+    <button type="submit">Zuordnen</button>
+  </form>
+</section>
+<section class="card narrow-wide">
+  <h2>Keine Miete</h2>
+  <form method="post" action="/mieten/umsatz/{{ u.id }}/ignorieren" class="row-form">
+    <div class="field grow"><label for="z-g">Was ist es?</label><input id="z-g" name="grund" placeholder="z. B. Kautionszahlung, Erstattung, Privatüberweisung"></div>
+    <button type="submit" class="secondary">Als „keine Miete“ ablegen</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

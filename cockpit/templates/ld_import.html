@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_vertrag_macros.html" import vertrag_felder, einheiten_box, bedingung_felder, err %}
+{% block title %}{{ doc.doc_id }} übernehmen · Cockpit{% endblock %}
+{% macro hint(p) -%}
+{%- if p.usable and not p.term.quote_supports_value -%}lease-desk: {{ p.term.value }} (deine Korrektur in lease-desk)
+{%- elif p.usable -%}lease-desk: {{ p.term.value }} · S. {{ p.term.pages|join(", ") }} · „{{ p.term.quote|truncate(140) }}"
+{%- elif p.term.not_found -%}<span class="unklar">nicht im Dokument gefunden</span>
+{%- else -%}<span class="unklar">lease-desk unsicher ({{ p.term.status }}{% if p.term.reason %}: {{ p.term.reason }}{% endif %}): {{ p.term.value }}</span> – bitte selbst prüfen und eintragen
+{%- endif -%}
+{%- endmacro %}
+{% block main %}
+<p><a href="/vertraege/lease-desk">← lease-desk</a></p>
+<h1>{{ doc.doc_id }} prüfen und übernehmen</h1>
+<p class="muted">{{ doc.filename }}. Vorausgefüllt ist nur, was lease-desk mit wörtlichem Zitat bestätigt hat. Erst „Übernehmen" legt den Vertrag an.</p>
+
+<section class="card">
+  <h2>Was das Dokument sagt</h2>
+  <table><thead><tr><th>Feld</th><th>Wert laut lease-desk</th><th>Status</th><th>Seite</th><th>Zitat</th></tr></thead><tbody>
+  {% for p in props %}
+    <tr><td>{{ p.label }}</td><td>{{ p.term.value if not p.term.not_found else "" }}</td>
+      <td>{% if p.usable %}bestätigt{% elif p.term.not_found %}<span class="unklar">nicht gefunden</span>{% else %}<span class="unklar">{{ p.term.status }}{% if p.term.reason %} ({{ p.term.reason }}){% endif %}</span>{% endif %}</td>
+      <td>{{ p.term.pages|join(", ") }}</td><td class="quote">{% if not p.term.quote_supports_value %}<span class="muted">von dir in lease-desk korrigiert; das Zitat zeigt den ursprünglich gelesenen Wert:</span> {% endif %}{% if p.term.quote %}„{{ p.term.quote }}"{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% if other %}
+  <h3>Weitere Änderungen durch Nachträge</h3>
+  <p class="muted">Diese übernimmt das Cockpit nicht von selbst. Prüfe sie und trage sie oben ein, wo nötig.</p>
+  <ul>{% for d, f, v in other %}<li>{{ d }}: {{ f }} → {{ v }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="card narrow-wide">
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/vertraege/lease-desk/{{ doc.doc_id }}">
+    {{ vertrag_felder(values, errors, opts, art_choices, status_choices,
+        hints={"mieter": hint(by.mieter), "vermieter": hint(by.vermieter), "beginn": hint(by.beginn), "ende": hint(by.ende)}) }}
+    <p class="muted small">Einheit laut Vertrag: {{ hint(by.einheit) }}; Anschrift: {{ hint(by.anschrift) }}</p>
+    {{ einheiten_box(opts, sel, errors) }}
+    <h2>Miete ab Beginn</h2>
+    {{ bedingung_felder(values, errors, ja_nein, anpassung_choices,
+        hints={"nettomiete": hint(by.nettomiete_cent), "nebenkosten": hint(by.nebenkosten_cent), "ust": "USt: " ~ hint(by.ust), "anpassung": "Anpassung: " ~ hint(by.anpassung)}) }}
+    {% if stufen %}
+    <fieldset class="field{% if errors.get('stufen') %} has-error{% endif %}">
+      <legend>Spätere Mietstufen</legend>
+      {% for s in stufen %}
+        <label class="check"><input type="checkbox" name="stufen" value="{{ loop.index0 }}"{% if not s.usable %} disabled{% elif loop.index0|string in stufen_sel %} checked{% endif %}>
+          ab {{ s.ab or "unklar" }}: {% if s.nettomiete_cent is not none %}Nettomiete {{ euro(s.nettomiete_cent) }}{% endif %}{% if s.nebenkosten_cent is not none %} Nebenkosten {{ euro(s.nebenkosten_cent) }}{% endif %}
+          <span class="muted">({{ s.herkunft }}{% if not s.usable %}, lease-desk unsicher: nicht übernehmbar{% endif %})</span></label>
+      {% endfor %}
+      {{ err(errors, "stufen") }}
+    </fieldset>
+    {% endif %}
+    <button type="submit">Übernehmen</button>
+  </form>
+</section>
+{% endblock %}

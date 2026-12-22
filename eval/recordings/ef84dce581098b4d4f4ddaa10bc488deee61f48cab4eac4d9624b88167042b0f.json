@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "K⟦?ü⟧stenversicherung AG (erfunden)\nBeitragsrechnung Geb⟦?ä⟧udeversicherung, Versicherungsschein 55-0001\nVersicherungsort: Hafenkante 3, 00101 Lindhagen\nDatum: 10.11.2026\nJahresbeitrag 2027 netto                1.260,00 EUR\nVersicherungsteuer 19 %                  239,40 EUR\nzu zahlen                           1.499,40 EUR\nDer Beitrag wird am 01.01.2027 abgebucht."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1131,
+ "output_tokens": 212,
+ "kosten_usd": "0.004382",
+ "fehler": null,
+ "stufe": "sonnet"
+}

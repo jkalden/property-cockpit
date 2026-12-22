@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_chart.html" import balken %}
+{% block title %}{{ z.objekt.kuerzel }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/ueberblick">← Überblick</a></p>
+<h1>{{ z.objekt.kuerzel }} <span class="muted small">{{ z.objekt.name }}</span></h1>
+{% if z.vorbehalte %}<p class="card warn small">⚠ {{ z.vorbehalte|join("; ") }}</p>{% endif %}
+
+<section class="card">
+  <dl class="facts">
+    <dt>Einheiten</dt><dd>{{ z.vermietet }} von {{ z.einheiten }} vermietet{% if z.leer %} (leer: {{ z.leer|join(", ") }}){% endif %}</dd>
+    <dt>Fläche</dt><dd>{{ (z.flaeche_m2|string).replace(".", ",") ~ " m²" if z.flaeche_m2 is not none else "unklar" }}</dd>
+    <dt>Soll diesen Monat</dt><dd>{{ euro(z.soll_monat_cent) }}</dd>
+    <dt>Erhalten, 12 Monate</dt><dd>{{ euro(z.erhalten_12_cent) }}</dd>
+    <dt>Rückstand</dt><dd>{{ euro(z.rueckstand_cent) }}</dd>
+    <dt>Nettomiete je m²</dt><dd>{{ euro(z.netto_je_m2_cent) if z.netto_je_m2_cent is not none else "–" }}</dd>
+    <dt>Jahresnettomiete</dt><dd>{{ euro(z.jahresmiete_cent) ~ " (laufende Verträge × 12)" if z.jahresmiete_cent is not none else "nicht berechenbar" }}</dd>
+    <dt>Wertansatz</dt><dd>{% if z.wert %}{{ euro(z.wert.wert_cent) }} <span class="small muted">({{ methoden[z.wert.methode] }}, Stichtag {{ z.wert.stichtag }})</span>{% else %}keiner eingetragen{% endif %}</dd>
+    <dt>Bruttorendite</dt><dd>{{ fmt(z.bruttorendite) if z.bruttorendite is not none else "–" }}</dd>
+  </dl>
+</section>
+
+<section class="card">{{ balken(chart, reihe, "Mieteingänge " ~ z.objekt.kuerzel ~ " je Monat, letzte 12 Monate", euro) }}</section>
+
+<section class="card">
+  <h2>Laufende Verträge</h2>
+  <table class="cards"><thead><tr><th>Vertrag</th><th class="num">Soll/Monat</th><th class="num">Rückstand</th><th>Feste Laufzeit bis</th><th>Nächste Anpassung</th></tr></thead>
+    <tbody>{% for v in z.vertraege %}<tr><td data-label="Vertrag"><a href="/vertraege/{{ v.v.id }}">{{ v.v.kuerzel }}</a>{% if v.v.status != "bestaetigt" %} <span class="small warn">unbestätigt</span>{% endif %}</td>
+      <td data-label="Soll" class="num">{{ euro(v.soll.betrag_cent) if v.soll.klar else "unklar" }}</td>
+      <td data-label="Rückstand" class="num">{{ euro(v.rueckstand_cent) }}</td>
+      <td data-label="Bis">{% if v.ende %}{{ v.ende }} <span class="small muted">({{ v.rest_monate }} volle Monate)</span>{% else %}kein Enddatum eingetragen{% endif %}</td>
+      <td data-label="Anpassung">{{ v.anpassung }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Kein laufender Vertrag.</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="card">
+  <h2>Instandhaltung</h2>
+  <table class="cards"><thead><tr><th>Jahr</th><th class="num">Kosten</th><th class="num">je m²</th><th class="num">Belege</th><th>Nicht gezählt</th></tr></thead>
+    <tbody>{% for ih in (z.instandhaltung, ih_laufend) %}<tr><td data-label="Jahr">{{ ih.jahr }}{% if loop.last %} <span class="small muted">(bisher)</span>{% endif %}</td>
+      <td data-label="Kosten" class="num">{{ euro(ih.cent) }}</td>
+      <td data-label="je m²" class="num">{{ euro(ih.je_m2_cent) if ih.je_m2_cent is not none else "–" }}</td>
+      <td data-label="Belege" class="num">{{ ih.anzahl }}</td>
+      <td data-label="Nicht gezählt" class="small{% if ih.vorbehalte %} warn{% endif %}">{{ ih.vorbehalte|join("; ") or "–" }}</td></tr>{% endfor %}</tbody></table>
+  <p class="small muted">Bezahlte Belege, deren Kategorie du dem Erhaltungsaufwand zugeordnet hast (<a href="/erklaerungen/kategorien">Kategorien</a>), ohne abziehbare Vorsteuer.</p>
+</section>
+
+<section class="card" id="massnahmen">
+  <h2>Maßnahmen und Investitionen</h2>
+  <table class="cards"><thead><tr><th>Maßnahme</th><th>Art</th><th>Status</th><th>Geplant für</th><th class="num">Plan</th><th class="num">Ist (Belege)</th></tr></thead>
+    <tbody>{% for m in massnahmen %}<tr><td data-label="Maßnahme"><a href="/massnahmen/{{ m.id }}">{{ m.titel }}</a>{% if m.einheit %} <span class="small muted">{{ m.einheit }}</span>{% endif %}</td>
+      <td data-label="Art">{{ arten[m.art] }}</td><td data-label="Status">{{ status_text[m.status] }}</td>
+      <td data-label="Geplant für">{{ m.geplant_fuer or "–" }}</td>
+      <td data-label="Plan" class="num">{{ euro(m.kosten_plan_cent) or "–" }}</td>
+      <td data-label="Ist" class="num">{{ euro(m.ist.brutto_cent) if m.ist.anzahl else "–" }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Keine Maßnahmen erfasst.</td></tr>{% endfor %}</tbody></table>
+  <p class="small"><a href="/massnahmen?objekt={{ z.objekt.id }}">Maßnahme anlegen</a></p>
+</section>
+
+<section class="card" id="werte">
+  <h2>Wertansätze</h2>
+  <p class="small muted">Der Wert kommt nur von dir: Kaufpreis, Gutachten oder eigene Schätzung, mit Stichtag und Quelle. Es gilt der letzte Ansatz bis heute; ein falscher wird mit Grund storniert, nicht geändert.</p>
+  {% if errors %}<p class="error" role="alert">{{ errors.get("storno") or "Bitte die markierten Felder prüfen." }}</p>{% endif %}
+  <form method="post" action="/ueberblick/objekt/{{ z.objekt.id }}/wertansatz">
+    <div class="row-form">
+      <div class="field{% if errors.get('stichtag') %} has-error{% endif %}"><label for="w-s">Stichtag</label><input id="w-s" name="stichtag" value="{{ werte.get('stichtag', '') }}" placeholder="TT.MM.JJJJ">{% if errors.get('stichtag') %}<small class="error">{{ errors.stichtag }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('wert') %} has-error{% endif %}"><label for="w-w">Wert (€)</label><input id="w-w" name="wert" inputmode="decimal" value="{{ werte.get('wert', '') }}">{% if errors.get('wert') %}<small class="error">{{ errors.wert }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('methode') %} has-error{% endif %}"><label for="w-m">Methode</label><select id="w-m" name="methode"><option value="">–</option>{% for k, t in methoden.items() %}<option value="{{ k }}"{% if werte.get('methode') == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% if errors.get('methode') %}<small class="error">{{ errors.methode }}</small>{% endif %}</div>
+    </div>
+    <div class="row-form">
+      <div class="field grow{% if errors.get('quelle') %} has-error{% endif %}"><label for="w-q">Quelle</label><input id="w-q" name="quelle" value="{{ werte.get('quelle', '') }}">{% if errors.get('quelle') %}<small class="error">{{ errors.quelle }}</small>{% endif %}</div>
+    </div>
+    <button type="submit">Wertansatz eintragen</button>
+  </form>
+  <table class="cards"><thead><tr><th>Stichtag</th><th class="num">Wert</th><th>Methode</th><th>Quelle</th><th></th></tr></thead>
+    <tbody>{% for w in wertansaetze %}<tr{% if w.storniert_am %} class="muted"{% endif %}><td data-label="Stichtag">{{ w.stichtag }}</td><td data-label="Wert" class="num">{{ euro(w.wert_cent) }}</td>
+      <td data-label="Methode">{{ methoden[w.methode] }}</td><td data-label="Quelle">{{ w.quelle }}</td>
+      <td>{% if w.storniert_am %}storniert: {{ w.storno_grund }}{% else %}<form method="post" action="/ueberblick/wertansatz/{{ w.id }}/storno" class="inline-form"><input name="grund" placeholder="Grund" aria-label="Grund der Stornierung"> <button type="submit" class="secondary">Stornieren</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Noch kein Wertansatz.</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="card">
+  <h2>Eigentümer (durchgerechnet, heute)</h2>
+  <ul>{% for a in anteile %}<li>{{ a.halter }}: {{ fmt(a.anteil) }}{% if a.unklar_grund %} <span class="small muted">({{ a.unklar_grund }})</span>{% endif %}</li>
+  {% else %}<li class="muted">Keine Beteiligungen erfasst.</li>{% endfor %}</ul>
+  <p class="small"><a href="/anteile">alle Anteile</a></p>
+</section>
+{% endblock %}

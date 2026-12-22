@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Verträge · Cockpit{% endblock %}
+{% block main %}
+<div class="head-row"><h1>Verträge</h1>
+  <span><a class="btn" href="/vertraege/lease-desk">Aus lease-desk übernehmen</a> <a class="btn" href="/vertraege/neu">Neu von Hand</a></span></div>
+{% if not ld_configured %}<p class="muted">lease-desk ist nicht angebunden (<code>COCKPIT_LEASEDESK_DB</code> fehlt).</p>{% endif %}
+<section class="card">
+{% if rows %}
+  <table>
+    <thead><tr><th>Kürzel</th><th>Mieter</th><th>Einheiten</th><th class="num">Nettomiete heute</th><th>USt</th><th>Laufzeit</th><th>Art</th></tr></thead>
+    <tbody>
+    {% for v in rows %}
+      <tr{% if not v.laeuft %} class="past"{% endif %}>
+        <td><a href="/vertraege/{{ v.id }}">{{ v.kuerzel }}</a></td>
+        <td>{{ v.mieter or "" }}{% if not v.mieter %}<span class="unklar">unklar</span>{% endif %}</td>
+        <td>{{ v.einheiten or "" }}{% if not v.einheiten %}<span class="unklar">keine</span>{% endif %}</td>
+        <td class="num">{% if v.aktuell and v.aktuell.nettomiete_cent is not none %}{{ euro(v.aktuell.nettomiete_cent) }}{% else %}<span class="unklar">unklar</span>{% endif %}</td>
+        <td>{{ v.aktuell.ust if v.aktuell else "unklar" }}</td>
+        <td>{{ v.beginn or "…" }} bis {{ v.ende or "offen" }}</td>
+        <td>{{ dict(art_choices)[v.art] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}<p class="muted">Noch keine Verträge erfasst.</p>{% endif %}
+</section>
+{% endblock %}

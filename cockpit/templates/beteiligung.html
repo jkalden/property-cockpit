@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import unklar, zeitraum %}
+{% block title %}Beteiligung · Cockpit{% endblock %}
+{% block main %}
+<p><a href="{{ '/e/rechtstraeger/' ~ b.ziel_rt_id if b.ziel_rt_id else '/e/objekt/' ~ b.ziel_objekt_id }}">← zurück</a></p>
+<h1>Beteiligung: {{ b.halter_kuerzel }} an {{ b.ziel_rt_kuerzel or ("Objekt " ~ b.ziel_objekt_kuerzel) }}</h1>
+<section class="card">
+  <dl class="facts">
+    <dt>Halter</dt><dd>{{ b.halter_kuerzel }} · {{ b.halter_name }}</dd>
+    <dt>an</dt><dd>{{ b.ziel_rt_name or b.ziel_objekt_name }}</dd>
+    <dt>Quote</dt><dd>{% if b.quote %}{{ b.quote }} %{% else %}<span class="unklar">unklar</span>{% endif %}</dd>
+    <dt>gültig</dt><dd>{{ zeitraum(b.gueltig_von, b.gueltig_bis) }}</dd>
+    <dt>Quelle</dt><dd>{{ unklar(b.quelle) }}</dd>
+    <dt>Status</dt><dd>{{ "bestätigt" if b.status == "bestaetigt" else "unklar" }}</dd>
+    {% if b.ersetzt_durch %}<dt>ersetzt durch</dt><dd><a href="/e/beteiligung/{{ b.ersetzt_durch }}">Eintrag {{ b.ersetzt_durch }}</a></dd>{% endif %}
+  </dl>
+</section>
+
+{% if not b.gueltig_bis and not b.ersetzt_durch %}
+<section class="card">
+  <h2>Quote ändern ab einem Datum</h2>
+  <p class="muted">Der bisherige Eintrag endet am Vortag und bleibt erhalten.</p>
+  <form method="post" action="/e/beteiligung/{{ b.id }}/aendern" class="row-form">
+    <div class="field{% if errors.get('quote') %} has-error{% endif %}"><label for="c-quote">neue Quote in %</label>
+      <input id="c-quote" name="quote" type="text" inputmode="decimal">
+      {% if errors.get('quote') %}<small class="error">{{ errors.quote }}</small>{% endif %}</div>
+    <div class="field{% if errors.get('ab') %} has-error{% endif %}"><label for="c-ab">ab *</label><input id="c-ab" name="ab" type="date">
+      {% if errors.get('ab') %}<small class="error">{{ errors.ab }}</small>{% endif %}</div>
+    <div class="field"><label for="c-quelle">Quelle</label><input id="c-quelle" name="quelle" type="text"></div>
+    <div class="field"><label for="c-status">Status</label><select id="c-status" name="status">{% for v, l in status_choices %}<option value="{{ v }}"{% if v == "unklar" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button type="submit">Ändern</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Beteiligung beenden</h2>
+  <form method="post" action="/e/beteiligung/{{ b.id }}/beenden" class="row-form">
+    <div class="field{% if errors.get('bis') %} has-error{% endif %}"><label for="e-bis">zum *</label><input id="e-bis" name="bis" type="date">
+      {% if errors.get('bis') %}<small class="error">{{ errors.bis }}</small>{% endif %}</div>
+    <button type="submit" class="secondary">Beenden</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Status und Quelle korrigieren</h2>
+  <form method="post" action="/e/beteiligung/{{ b.id }}/status" class="row-form">
+    <div class="field"><label for="s-status">Status</label><select id="s-status" name="status">{% for v, l in status_choices %}<option value="{{ v }}"{% if b.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="s-quelle">Quelle</label><input id="s-quelle" name="quelle" type="text" value="{{ b.quelle or '' }}"></div>
+    <button type="submit">Speichern</button>
+  </form>
+  <p class="muted">Quote und Daten lassen sich hier nicht ändern, nur über „Quote ändern ab".</p>
+</section>
+{% endblock %}

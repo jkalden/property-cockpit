@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_chart.html" import balken %}
+{% block title %}Überblick · Cockpit{% endblock %}
+{% block main %}
+<h1>Überblick</h1>
+<p class="muted small">Kennzahlen aus bestätigten Daten. Wo eine Zahl auf etwas Unbestätigtem oder Unklarem beruht, steht der Vorbehalt darunter. Geschätzt wird nichts; den Wert eines Objekts gibt es nur aus deiner Angabe im Objektbericht.</p>
+
+<section class="card">
+  {{ balken(chart, reihe, "Mieteingänge je Monat, letzte 12 Monate (bestätigt)", euro) }}
+</section>
+
+<section class="card">
+  <table class="cards">
+    <thead><tr><th>Objekt</th><th class="num">Einheiten</th><th class="num">Fläche</th><th class="num">Soll/Monat</th><th class="num">Erhalten 12 Mon.</th><th class="num">Rückstand</th><th class="num">Netto je m²</th><th class="num">Bruttorendite</th><th class="num">Instandhaltung je m²</th></tr></thead>
+    <tbody>{% for z in zahlen %}<tr>
+      <td data-label="Objekt"><a href="/ueberblick/objekt/{{ z.objekt.id }}">{{ z.objekt.kuerzel }}</a> <span class="small muted">{{ z.objekt.name }}</span>
+        {% if z.vorbehalte %}<br><span class="small warn">⚠ {{ z.vorbehalte|join("; ") }}</span>{% endif %}</td>
+      <td data-label="Einheiten" class="num">{{ z.vermietet }} von {{ z.einheiten }} vermietet{% if z.leer %}<br><span class="small muted">leer: {{ z.leer|join(", ") }}</span>{% endif %}</td>
+      <td data-label="Fläche" class="num">{{ (z.flaeche_m2|string).replace(".", ",") ~ " m²" if z.flaeche_m2 is not none else "unklar" }}</td>
+      <td data-label="Soll/Monat" class="num">{{ euro(z.soll_monat_cent) }}</td>
+      <td data-label="Erhalten" class="num">{{ euro(z.erhalten_12_cent) }}</td>
+      <td data-label="Rückstand" class="num{% if z.rueckstand_cent %} error{% endif %}">{{ euro(z.rueckstand_cent) }}</td>
+      <td data-label="Netto je m²" class="num">{{ euro(z.netto_je_m2_cent) if z.netto_je_m2_cent is not none else "–" }}</td>
+      <td data-label="Bruttorendite" class="num wrap">{% if z.bruttorendite is not none %}{{ fmt(z.bruttorendite) }}<br><span class="small muted">{{ methoden[z.wert.methode] }} {{ z.wert.stichtag[:4] }}</span>{% elif z.wert is none %}<span class="small muted">kein Wertansatz</span>{% else %}–{% endif %}</td>
+      <td data-label="Instandhaltung je m²" class="num wrap">{{ euro(z.instandhaltung.je_m2_cent) if z.instandhaltung.je_m2_cent is not none else "–" }}<br><span class="small muted">{{ z.instandhaltung.jahr }}, {{ z.instandhaltung.anzahl }} Beleg(e){% if z.instandhaltung.vorbehalte %} ⚠{% endif %}</span></td>
+    </tr>{% else %}<tr><td colspan="9" class="muted">Noch keine Objekte.</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="small muted">Bruttorendite: Nettomiete der laufenden Verträge × 12 geteilt durch deinen letzten Wertansatz. Instandhaltung: bezahlte Belege des Vorjahres, deren Kategorie du dem Erhaltungsaufwand zugeordnet hast, ohne abziehbare Vorsteuer.</p>
+</section>
+
+<section class="card">
+  <h2>Laufzeiten und nächste Mietanpassung</h2>
+  <table class="cards">
+    <thead><tr><th>Vertrag</th><th>Objekt</th><th>Feste Laufzeit bis</th><th class="num">Volle Monate</th><th>Nächste Anpassung</th></tr></thead>
+    <tbody>{% for r in laufzeiten %}<tr>
+      <td data-label="Vertrag"><a href="/vertraege/{{ r.v.id }}">{{ r.v.kuerzel }}</a>{% if r.v.status != "bestaetigt" %} <span class="small warn">unbestätigt</span>{% endif %}</td>
+      <td data-label="Objekt">{{ r.objekt }}</td>
+      <td data-label="Bis">{{ r.ende or "kein Enddatum eingetragen" }}</td>
+      <td data-label="Monate" class="num">{{ r.rest_monate if r.rest_monate is not none else "–" }}</td>
+      <td data-label="Anpassung">{{ r.anpassung }}</td>
+    </tr>{% else %}<tr><td colspan="5" class="muted">Kein laufender Vertrag.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<p class="small"><a href="/ueberblick/personen">Personen gegenübergestellt</a> · <a href="/massnahmen">Maßnahmen</a> · <a href="/markt">Markt</a> · <a href="/frage">Frag Claude</a> · <a href="/anteile">Anteile</a> · <a href="/erklaerungen">Jahreserklärungen</a></p>
+{% endblock %}

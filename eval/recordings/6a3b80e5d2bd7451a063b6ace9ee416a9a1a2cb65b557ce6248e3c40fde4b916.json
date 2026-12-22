@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Mietanpassung schriftlich bestätigen lassen",
+  "absender": "Speichenwerk",
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Telefonnotiz mit der Aufforderung, die telefonisch genannte Mieterhöhung schriftlich bestätigen zu lassen; kein Fälligkeitsdatum genannt und Objekt nicht eindeutig zuzuordnen."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2186,
+ "output_tokens": 203,
+ "kosten_usd": "0.0003201",
+ "fehler": null,
+ "stufe": "haiku"
+}

@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Backstube Morgenrot (erfunden)\nFiliale Lindenweg\n03.11.2026 08:12\n2x Kaffee 5,80\n4x Br⟦?☒⟧tchen 2,40\n1x Kuchen 4,20\nGesamt EUR 12,40\nMwSt 7% 0,81 (netto 11,59)"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1171,
+ "output_tokens": 132,
+ "kosten_usd": "0.003662",
+ "fehler": null,
+ "stufe": "sonnet"
+}

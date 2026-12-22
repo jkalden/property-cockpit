@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "pruefung",
+  "titel": "Restaurantbeleg Fischerhaus unsicher",
+  "absender": "Restaurant Fischerhaus",
+  "datum_text": "07.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Im Beleg ist eine Position unsicher gelesen (markiert), daher sind Werte nicht sicher ablesbar und die Einordnung wird zur Prüfung gestellt."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2288,
+ "output_tokens": 188,
+ "kosten_usd": "0.0003228",
+ "fehler": null,
+ "stufe": "haiku"
+}

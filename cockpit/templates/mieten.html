@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Mieten · Cockpit{% endblock %}
+{% block main %}
+<div class="head-row"><h1>Mietkontrolle</h1><a class="btn" href="/mieten/import">Kontoauszug importieren (CSV)</a></div>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+{% if errors %}<p class="error" role="alert">{% for k, v in errors.items() %}{{ v }} {% endfor %}</p>{% endif %}
+
+{% if props %}
+<section class="card">
+  <div class="head-row"><h2>Vorschläge zum Bestätigen <span class="muted">({{ props|length }})</span></h2>
+    <form method="post" action="/mieten/vorschlaege-alle" class="inline"><button type="submit">Alle bestätigen</button></form></div>
+  <p class="muted small">Nur eindeutige Fälle: bekannter Zahler und Betrag genau gleich dem Soll eines offenen Monats. Erst die Bestätigung zählt.</p>
+  <table class="cards"><thead><tr><th>Buchung</th><th>Auftraggeber</th><th class="num">Betrag</th><th>→ Vertrag</th><th>Monat</th><th>Grund</th><th></th></tr></thead><tbody>
+  {% for p in props %}
+    <tr><td data-label="Buchung">{{ p.umsatz.buchungstag }}</td><td data-label="Auftraggeber">{{ p.umsatz.gegenseite or "" }}</td><td class="num" data-label="Betrag">{{ euro(p.betrag_cent) }}</td>
+      <td data-label="Vertrag">{{ p.vertrag.kuerzel }}</td><td data-label="Monat">{{ p.monat }}</td><td class="small muted" data-label="Grund">{{ p.grund }}</td>
+      <td class="actions"><form method="post" action="/mieten/vorschlag" class="inline">
+        <input type="hidden" name="umsatz_id" value="{{ p.umsatz.id }}"><input type="hidden" name="vertrag_id" value="{{ p.vertrag.id }}">
+        <input type="hidden" name="monat" value="{{ p.monat }}"><input type="hidden" name="betrag_cent" value="{{ p.betrag_cent }}">
+        <button type="submit" class="link">bestätigen</button></form>
+        <a href="/mieten/umsatz/{{ p.umsatz.id }}">anders</a></td></tr>
+  {% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="head-row"><h2>Monate</h2>
+    <form method="get" action="/mieten" class="inline-form"><label for="m-n" class="small">Monate</label><input id="m-n" name="monate" value="{{ anzahl }}" inputmode="numeric"><button type="submit" class="link">anzeigen</button></form></div>
+  {% if rows %}
+  <div class="scroll">
+  <table class="matrix"><thead><tr><th>Vertrag</th>{% for m in monate %}<th>{{ m[5:] }}/{{ m[2:4] }}</th>{% endfor %}<th class="num">Rückstand</th></tr></thead><tbody>
+  {% for r in rows %}
+    <tr><td><a href="/vertraege/{{ r.v.id }}">{{ r.v.kuerzel }}</a><br><span class="muted small">{{ "Abfrage" if r.modus == "abfrage" else "Kontoauszug" }}</span></td>
+    {% for c in r.zellen %}
+      <td class="st st-{{ c.status }}" title="{{ status_text[c.status] }}{% if c.soll.klar %} · Soll {{ euro(c.soll.betrag_cent) }}{% elif c.soll.grund %} · {{ c.soll.grund }}{% endif %}{% if c.ist_cent %} · Ist {{ euro(c.ist_cent) }}{% endif %}">
+        {% if c.status == "ausserhalb" %}{% elif c.status in ("abfrage", "nicht_faellig") and r.modus == "abfrage" %}
+          <form method="post" action="/mieten/abfrage" class="ask">
+            <input type="hidden" name="vertrag_id" value="{{ r.v.id }}"><input type="hidden" name="monat" value="{{ c.monat }}">
+            <button type="submit" name="status" value="eingegangen" class="link" aria-label="{{ r.v.kuerzel }} {{ c.monat }} eingegangen">ja</button>
+            <button type="submit" name="status" value="nicht_eingegangen" class="link" aria-label="{{ r.v.kuerzel }} {{ c.monat }} nicht eingegangen">nein</button>
+          </form>{% if c.status == "nicht_faellig" %}<span class="muted small">noch nicht fällig</span>{% endif %}
+        {% else %}{{ status_text[c.status] }}{% if c.status in ("teilweise", "ueberzahlt") %}<br><span class="small">{{ euro(c.ist_cent) }}</span>{% endif %}
+          {% if r.modus == "abfrage" and c.status in ("eingegangen", "nicht_eingegangen", "teilweise") %}
+          <form method="post" action="/mieten/abfrage" class="inline"><input type="hidden" name="vertrag_id" value="{{ r.v.id }}"><input type="hidden" name="monat" value="{{ c.monat }}"><button type="submit" name="status" value="zuruecksetzen" class="link small">ändern</button></form>{% endif %}
+        {% endif %}
+      </td>
+    {% endfor %}
+      <td class="num">{% if r.rueckstand_cent %}<strong class="error">{{ euro(r.rueckstand_cent) }}</strong>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  </div>
+  <p class="muted small">Soll = Bedingungen des Vertrags am 1. des Monats; bei USt-Option (Nettomiete + Nebenkosten) zzgl. 19 %. „Abfrage“ heißt: Für das Mietkonto gibt es keinen Import, du bestätigst den Eingang. Teilzahlungen bei Abfrage-Konten trägst du unter dem Vertrag ein.</p>
+  {% else %}<p class="muted">Noch keine Verträge.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Nicht zugeordnete Eingänge <span class="muted">({{ offen|length }})</span></h2>
+  {% if offen %}
+  <table class="cards"><thead><tr><th>Buchung</th><th>Konto</th><th>Auftraggeber</th><th>Zweck</th><th class="num">offen</th><th>warum kein Vorschlag</th><th></th></tr></thead><tbody>
+  {% for u in offen %}
+    <tr><td data-label="Buchung">{{ u.buchungstag }}</td><td data-label="Konto">{{ u.konto }}</td><td data-label="Auftraggeber">{{ u.gegenseite or "" }} <span class="muted small">{{ short_iban(u.gegen_iban) }}</span></td>
+      <td class="small" data-label="Zweck">{{ (u.zweck or "")|truncate(80) }}</td><td class="num" data-label="offen">{{ euro(u.rest_cent) }}</td>
+      <td class="small muted" data-label="Grund">{{ warum.get(u.id, "") }}</td><td class="actions"><a class="btn" href="/mieten/umsatz/{{ u.id }}">zuordnen</a></td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">Keine.</p>{% endif %}
+</section>
+{% endblock %}

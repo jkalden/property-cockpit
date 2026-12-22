@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Tankquittung Nordtank Lindhagen",
+  "absender": "NORDTANK LINDHAGEN (erfunden)",
+  "datum_text": "14.10.2026",
+  "brutto_text": "62,24",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "9,94"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Kassenbon einer Tankstelle mit bezahltem Betrag und ausgewiesener Umsatzsteuer, also ein Beleg."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2251,
+ "output_tokens": 201,
+ "kosten_usd": "0.0003256",
+ "fehler": null,
+ "stufe": "haiku"
+}

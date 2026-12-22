@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "pruefung",
+  "titel": "Kassenbon Farbenland Wandfarbe prüfen",
+  "absender": "Farbenland (erfunden)",
+  "datum_text": "20.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Es handelt sich um einen Kassenbon, aber der Gesamtbetrag ist nur unsicher lesbar und der Steuerbetrag fehlt, daher ist eine manuelle Prüfung nötig."
+ },
+ "modell": "claude-opus-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2248,
+ "output_tokens": 200,
+ "kosten_usd": "0.012992",
+ "fehler": null,
+ "stufe": "opus"
+}

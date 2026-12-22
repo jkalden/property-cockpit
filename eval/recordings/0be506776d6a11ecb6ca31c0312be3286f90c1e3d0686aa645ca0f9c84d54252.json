@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Kanzlei Beispiel Steuerberatung (erfunden)\nAn Herrn Klaus Harmsen (erfunden)\n29.11.2026\nEinkommensteuererkl⟦?ä⟧rung 2025\nF⟦?ü⟧r die Erkl⟦?ä⟧rung ben⟦?ö⟧tigen wir noch die Nebenkostenabrechnung 2025 und die Belege⟦?⟧\nzu den Erhaltungsaufwendungen. Bitte senden Sie uns die Unterlagen bis zum 15.01.202⟦?6⟧"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1011,
+ "output_tokens": 221,
+ "kosten_usd": "0.004232",
+ "fehler": null,
+ "stufe": "sonnet"
+}

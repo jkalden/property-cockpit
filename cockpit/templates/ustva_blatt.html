@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Blatt UStVA {{ fall.zeitraum }} · Cockpit{% endblock %}
+{% block main %}
+<p class="noprint"><a href="/ustva/{{ sk.id }}/{{ fall.zeitraum }}">← Entwurf</a></p>
+<h1>Umsatzsteuer-Voranmeldung {{ fall.zeitraum }}</h1>
+<p>{{ sk.rt_name }} · Steuernummer {{ sk.steuernummer or "(in den Stammdaten fehlt die Steuernummer)" }} · {{ sk.finanzamt or "" }}</p>
+<p class="small">Fassung {{ fall.fassung }}, bestätigt am {{ fall.bestaetigt_am[:10] }}{% if fall.berichtigt %} · <strong>berichtigte Anmeldung</strong>{% endif %} · Kennzahlen laut {{ fall.katalog }}</p>
+<table>
+  <thead><tr><th>Kennzahl</th><th class="num">Wert</th><th>Erläuterung</th></tr></thead>
+  <tbody>
+    {% if fall.berichtigt %}<tr><td>10</td><td class="num">1</td><td class="small">Berichtigte Anmeldung</td></tr>{% endif %}
+    {% for w in werte if w.wert_cent is not none %}<tr><td>{{ w.kennzahl }}</td><td class="num">{{ euro(w.wert_cent) }}</td><td class="small">{{ w.erlaeuterung or "" }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="small muted">Vorbereitet vom Cockpit, keine Steuerberatung. Übermittelt wird von dir in Mein ELSTER. Kennzahlen ohne Wert bleiben dort leer.</p>
+{% endblock %}

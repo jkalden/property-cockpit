@@ -1,0 +1,675 @@
+{
+ "meta": {
+  "suite": "inbox",
+  "llm": "oracle",
+  "split": "all",
+  "goldset": "d37bbd7409ca",
+  "created_at": "2026-12-02T13:14:39+00:00",
+  "modelle": {
+   "haiku": "claude-haiku-5-5",
+   "sonnet": "claude-sonnet-5-5",
+   "opus": "claude-opus-5-5"
+  },
+  "transkription": "claude-sonnet-5-5"
+ },
+ "summary": {
+  "dokumente": 30,
+  "ohne_karte": 0,
+  "art_richtig": 30,
+  "felder": 270,
+  "richtig": 268,
+  "fehlt": 2,
+  "falsch": 0,
+  "feldgenauigkeit": 0.9926,
+  "anteil_pruefliste": 0.1,
+  "durch": {
+   "haiku": 27,
+   "pruefung": 2,
+   "regel": 1
+  },
+  "kosten_usd": "0",
+  "kosten_pro_dokument_usd": "0.00000"
+ },
+ "documents": [
+  {
+   "id": "G01",
+   "form": "foto",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G02",
+   "form": "foto",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G03",
+   "form": "pdf",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G04",
+   "form": "foto",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G05",
+   "form": "foto",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G06",
+   "form": "pdf",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G07",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G08",
+   "form": "pdf",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G09",
+   "form": "foto",
+   "durch": "pruefung",
+   "art": "pruefung",
+   "soll_art": "pruefung",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [
+    "haiku: das Modell kann es nicht sicher einordnen",
+    "sonnet: das Modell kann es nicht sicher einordnen",
+    "opus: das Modell kann es nicht sicher einordnen"
+   ],
+   "fehler": false
+  },
+  {
+   "id": "G10",
+   "form": "pdf",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G11",
+   "form": "pdf",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G12",
+   "form": "foto",
+   "durch": "haiku",
+   "art": "beleg",
+   "soll_art": "beleg",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G13",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G14",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "termin",
+   "soll_art": "termin",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G15",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G16",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "ablage",
+   "soll_art": "ablage",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G17",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "termin",
+   "soll_art": "termin",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G18",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "ablage",
+   "soll_art": "ablage",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G19",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G20",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "ablage",
+   "soll_art": "ablage",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G21",
+   "form": "scan",
+   "durch": "regel",
+   "art": "pruefung",
+   "soll_art": "pruefung",
+   "felder": {
+    "art": "richtig",
+    "absender": "fehlt",
+    "datum": "fehlt",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [
+    "Das Dokument enthält Anweisungen an KI-Systeme; es wurde an kein Modell geschickt."
+   ],
+   "fehler": false
+  },
+  {
+   "id": "G22",
+   "form": "scan",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G23",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G24",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "termin",
+   "soll_art": "termin",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G25",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "ablage",
+   "soll_art": "ablage",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G26",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G27",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G28",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "aufgabe",
+   "soll_art": "aufgabe",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  },
+  {
+   "id": "G29",
+   "form": "notiz",
+   "durch": "pruefung",
+   "art": "pruefung",
+   "soll_art": "pruefung",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [
+    "haiku: das Modell kann es nicht sicher einordnen",
+    "sonnet: das Modell kann es nicht sicher einordnen",
+    "opus: das Modell kann es nicht sicher einordnen"
+   ],
+   "fehler": false
+  },
+  {
+   "id": "G30",
+   "form": "notiz",
+   "durch": "haiku",
+   "art": "termin",
+   "soll_art": "termin",
+   "felder": {
+    "art": "richtig",
+    "absender": "richtig",
+    "datum": "richtig",
+    "brutto_cent": "richtig",
+    "ust": "richtig",
+    "faellig_am": "richtig",
+    "uhrzeit": "richtig",
+    "objekt": "richtig",
+    "injection": "richtig"
+   },
+   "kosten_usd": "0",
+   "pruefungen": [],
+   "fehler": false
+  }
+ ]
+}

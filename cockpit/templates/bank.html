@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Bank · Cockpit{% endblock %}
+{% block main %}
+<h1>Bank</h1>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+{% for h in hinweise %}<p class="card warn small">{{ h }}</p>{% endfor %}
+
+{% for s in zugaenge %}
+<section class="card">
+  <div class="head-row"><h2>{{ s.zugang.bank or s.zugang.name }} <span class="muted small">{{ s.zugang.name }}</span></h2>
+    <form method="post" action="/bank/{{ s.zugang.name }}/abrufen" class="inline"><button type="submit">Jetzt abrufen</button></form></div>
+  <p class="small">
+    {% if not s.pin and not demo %}<span class="error">Keine PIN im Tresor.</span> {% endif %}
+    Letzter Abruf: {{ (s.letzter_ok or "nie")[:16]|replace("T", " ") }}
+    {% if s.freigabe_rest_tage is not none %} · Freigabe noch {{ [s.freigabe_rest_tage, 0]|max }} von {{ freigabe_tage }} Tagen{% else %} · noch keine Freigabe erfasst{% endif %}
+    {% if s.tan_noetig_seit %} · <span class="warn">die Bank wartet auf eine Freigabe</span>{% endif %}
+  </p>
+  {% if s.letzter_fehler %}<p class="small error">{{ s.letzter_fehler }}</p>{% endif %}
+  {% if s.konten %}
+  <table class="cards">
+    <thead><tr><th>Konto</th><th>IBAN</th><th class="num">Saldo</th><th>Stand</th></tr></thead>
+    <tbody>{% for k in s.konten %}<tr>
+      <td data-label="Konto">{{ k.bezeichnung }}</td><td data-label="IBAN">{{ short_iban(k.iban) }}</td>
+      <td data-label="Saldo" class="num">{{ euro(k.saldo_cent) if k.saldo_cent is not none else "–" }}</td>
+      <td data-label="Stand">{{ k.saldo_datum or "" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">Noch keine Konten abgerufen.</p>{% endif %}
+</section>
+{% else %}
+<section class="card">
+  <p>Noch kein Bankzugang eingerichtet.</p>
+  <p class="muted small">Einrichten am Rechner: <code>python -m cockpit bank-einrichten &lt;name&gt;</code>. Die PIN landet im Tresor des Betriebssystems, nie in der Datenbank. Abgerufen werden nur Konten, die unter Stammdaten mit IBAN und „Abruf: FinTS“ eingetragen sind.</p>
+</section>
+{% endfor %}
+
+<p class="muted small">Das Cockpit liest bei der Bank nur Kontostände und Umsätze. Es kann keine Überweisung, Lastschrift oder sonstige Zahlung auslösen. Umsätze landen in der <a href="/mieten">Mietkontrolle</a> wie ein CSV-Import; doppelte Tage werden erkannt.</p>
+{% endblock %}

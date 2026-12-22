@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_massnahme_form.html" import massnahme_felder %}
+{% block title %}Maßnahmen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/ueberblick">← Überblick</a></p>
+<h1>Maßnahmen und Investitionen</h1>
+<p class="muted small">Geplante und erledigte Arbeiten je Objekt. Die geplanten Kosten trägst du mit Quelle ein; die Ist-Kosten sind die Belege, die du einer Maßnahme zuordnest. Ob etwas steuerlich Erhaltungsaufwand ist, entscheidet die Kategorie des Belegs, nicht die Art hier.</p>
+
+<section class="card">
+  <table class="cards"><thead><tr><th>Maßnahme</th><th>Objekt</th><th>Art</th><th>Status</th><th>Geplant für</th><th class="num">Plan</th><th class="num">Ist (Belege)</th></tr></thead>
+    <tbody>{% for m in rows %}<tr><td data-label="Maßnahme"><a href="/massnahmen/{{ m.id }}">{{ m.titel }}</a></td>
+      <td data-label="Objekt">{{ m.objekt }}{% if m.einheit %} · {{ m.einheit }}{% endif %}</td>
+      <td data-label="Art">{{ arten[m.art] }}</td><td data-label="Status">{{ status_text[m.status] }}</td>
+      <td data-label="Geplant für">{{ m.geplant_fuer or "–" }}</td>
+      <td data-label="Plan" class="num">{{ euro(m.kosten_plan_cent) or "–" }}</td>
+      <td data-label="Ist" class="num">{{ euro(m.ist.brutto_cent) ~ " (" ~ m.ist.anzahl ~ ")" if m.ist.anzahl else "–" }}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">Keine {{ "" if alle else "offenen " }}Maßnahmen.</td></tr>{% endfor %}</tbody></table>
+  <p class="small">{% if alle %}<a href="/massnahmen">nur offene</a>{% else %}<a href="/massnahmen?alle=1">auch erledigte und verworfene</a>{% endif %}</p>
+</section>
+
+<section class="card narrow-wide">
+  <h2>Neue Maßnahme</h2>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/massnahmen">
+    {{ massnahme_felder(werte, errors, objekte, einheiten, status, arten_l) }}
+    <button type="submit">Anlegen</button>
+  </form>
+</section>
+{% endblock %}

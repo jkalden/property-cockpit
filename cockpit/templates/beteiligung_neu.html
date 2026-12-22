@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Beteiligung anlegen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/stammdaten">← Stammdaten</a></p>
+<section class="card narrow-wide">
+  <h1>Beteiligung anlegen</h1>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/neu/beteiligung">
+    <div class="field{% if errors.get('halter_id') %} has-error{% endif %}">
+      <label for="b-halter">Wer hält *</label>
+      <select id="b-halter" name="halter_id"><option value="">– bitte wählen –</option>
+        {% for v, l in opts.rechtstraeger %}<option value="{{ v }}"{% if values.get('halter_id')|string == v|string %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+      {% if errors.get('halter_id') %}<small class="error">{{ errors.halter_id }}</small>{% endif %}
+    </div>
+    <div class="field{% if errors.get('ziel') %} has-error{% endif %}">
+      <label for="b-ziel">woran *</label>
+      <select id="b-ziel" name="ziel"><option value="">– bitte wählen –</option>
+        {% for v, l in opts.ziel %}<option value="{{ v }}"{% if values.get('ziel') == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+      {% if errors.get('ziel') %}<small class="error">{{ errors.ziel }}</small>{% endif %}
+    </div>
+    <div class="field{% if errors.get('quote') %} has-error{% endif %}">
+      <label for="b-quote">Quote in %</label>
+      <input id="b-quote" name="quote" type="text" inputmode="decimal" value="{{ values.get('quote', '') }}">
+      <small class="muted">leer lassen, wenn sie nicht sicher ist; dann steht sie als „unklar" in der Prüfliste</small>
+      {% if errors.get('quote') %}<small class="error">{{ errors.quote }}</small>{% endif %}
+    </div>
+    <div class="field{% if errors.get('gueltig_von') %} has-error{% endif %}">
+      <label for="b-von">gültig ab</label>
+      <input id="b-von" name="gueltig_von" type="date" value="{{ values.get('gueltig_von', '') }}">
+      {% if errors.get('gueltig_von') %}<small class="error">{{ errors.gueltig_von }}</small>{% endif %}
+    </div>
+    <div class="field"><label for="b-quelle">Quelle</label>
+      <input id="b-quelle" name="quelle" type="text" value="{{ values.get('quelle', '') }}">
+      <small class="muted">z. B. Gesellschaftsvertrag, Grundbuch, Feststellungserklärung</small></div>
+    <div class="field"><label for="b-status">Status</label>
+      <select id="b-status" name="status">{% for v, l in status_choices %}<option value="{{ v }}"{% if (values.get('status') or 'unklar') == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button type="submit">Anlegen</button>
+  </form>
+</section>
+{% endblock %}

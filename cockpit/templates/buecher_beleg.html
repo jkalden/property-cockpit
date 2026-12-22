@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Beleg · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/buecher">← Bücher</a></p>
+<h1>{{ b.aussteller or "Beleg" }} <span class="muted small">{{ b.datum or "ohne Datum" }}</span></h1>
+<section class="card">
+  <p>Gesamt {{ euro(b.brutto_cent) }}{% for u in b.ust %} · USt {{ u.satz }} %: {{ euro(u.betrag_cent) }}{% endfor %}</p>
+  <p class="small">Rechtsträger {{ b.rt or "?" }} · Objekt {{ b.objekt or "–" }} · Kategorie {{ b.kategorie or "–" }}{% if b.dokument_id %} · <a href="/dokument/{{ b.dokument_id }}/datei">Dokument</a>{% endif %}</p>
+  {% if buchung %}<p class="small">Buchung: {{ steuer_text[buchung.steuer] }}{% if buchung.vst_regel %} · {{ vst_text[buchung.vst_regel] }}{% if buchung.vst_abziehbar_cent is not none %}: {{ euro(buchung.vst_abziehbar_cent) }}{% endif %}{% endif %}</p>
+  <p class="small muted">{{ buchung.text }}</p>{% endif %}
+</section>
+
+<section class="card narrow-wide">
+  <h2>Bezahlt</h2>
+  <p class="small muted">Für die Einkommensteuer (Anlage V) zählt der Tag der Zahlung, für die Vorsteuer das Rechnungsdatum.{% if b.bezahlt_am %} Bezahlt am <strong>{{ b.bezahlt_am }}</strong>{% if b.bezahlt_umsatz_id %} (laut Kontoumsatz){% endif %}.{% else %} Noch kein Zahltag.{% endif %}</p>
+  {% if errors.get('umsatz_id') or errors.get('bezahlt_am') %}<p class="error">{{ errors.get('umsatz_id') or errors.get('bezahlt_am') }}</p>{% endif %}
+  {% for k in kandidaten %}
+  <form method="post" action="/buecher/beleg/{{ b.id }}/bezahlt" class="row-form">
+    <input type="hidden" name="umsatz_id" value="{{ k.id }}">
+    <span class="small">{{ k.buchungstag }} · {{ k.konto }} · {{ euro(k.betrag_cent) }} · {{ k.gegenseite or "" }} {{ (k.zweck or "")|truncate(50) }}</span>
+    <button type="submit" class="secondary">Das ist die Zahlung</button>
+  </form>
+  {% endfor %}
+  <form method="post" action="/buecher/beleg/{{ b.id }}/bezahlt" class="row-form">
+    <div class="field"><label for="z-am">oder bezahlt am</label><input id="z-am" name="bezahlt_am" type="date" value="{{ werte.get('bezahlt_am', '') }}"></div>
+    <button type="submit" class="secondary">Eintragen</button>
+  </form>
+</section>
+
+{% if b.ust %}
+<section class="card narrow-wide">
+  <h2>Vorsteuer-Abzug</h2>
+  <p class="small muted">Welcher Anteil der Vorsteuer abziehbar ist, hängt bei gemischt genutzten Objekten von einer Aufteilung ab, die du festlegst (z. B. nach Flächen oder Umsätzen). Das Cockpit teilt nicht selbst auf und gibt keine Empfehlung; es übernimmt deine Angabe mit Datum und Begründung.</p>
+  <form method="post" action="/buecher/beleg/{{ b.id }}/vorsteuer">
+    <div class="row-form">
+      <div class="field{% if errors.get('prozent') %} has-error{% endif %}"><label for="v-p">abziehbar (%)</label><input id="v-p" name="prozent" inputmode="decimal" value="{{ werte.get('prozent', '') }}">{% if errors.get('prozent') %}<small class="error">{{ errors.prozent }}</small>{% endif %}</div>
+      <div class="field grow{% if errors.get('begruendung') %} has-error{% endif %}"><label for="v-b">Begründung</label><input id="v-b" name="begruendung" value="{{ werte.get('begruendung', '') }}">{% if errors.get('begruendung') %}<small class="error">{{ errors.begruendung }}</small>{% endif %}</div>
+    </div>
+    <button type="submit">Festlegen</button>
+  </form>
+  {% if antworten %}<h3>Bisherige Angaben</h3><ul class="small">{% for a in antworten %}<li>{{ a.created_at[:10] }}: {{ a.prozent }} % – {{ a.begruendung }}{% if loop.first %} (gilt){% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

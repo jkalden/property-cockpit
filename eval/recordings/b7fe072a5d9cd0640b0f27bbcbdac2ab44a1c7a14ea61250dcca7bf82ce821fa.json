@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Restaurant Fischerhaus (erfunden)\nKai 9, 00202 Ostermoor\nTisch 4   07.11.2026\n2 Men⟦?�⟧ des Tages   58,00\n1 Wasser gro⟦?�⟧   6,50\n2 Espresso   5,00\nSumme   69,50\nenth. MwSt 19%   11,10\nTrinkgeld   5,00\nGesamtbetrag   74,50"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1251,
+ "output_tokens": 167,
+ "kosten_usd": "0.004172",
+ "fehler": null,
+ "stufe": "sonnet"
+}

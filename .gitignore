@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Never in git: real data, secrets (PLAN.md section 5.1). Exception by the owner's decision of 2026-12-10: PLAN.md
+# and CLAUDE.md are tracked in the PRIVATE repository; the public demo never takes them (DEMO_ALLOWLIST.txt).
+.env
+deploy/n8n/.env
+*.db
+*.db-wal
+*.db-shm
+*.pcb
+data/
+secrets/
+Zeiterfassung-*.csv
+.claude/

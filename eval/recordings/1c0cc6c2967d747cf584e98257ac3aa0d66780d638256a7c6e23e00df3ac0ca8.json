@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "NORDTANK LINDHAGEN (erfunden)\nHafenstr. 2, 00101 Lindhagen\n14.10.2026 17:42\nSuper E10 36,21 l x 1,719\nBetrag EUR 62,24\ndarin MwSt 19 % 9,94\nNetto 52,30\nKartenzahlung girocard"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1171,
+ "output_tokens": 131,
+ "kosten_usd": "0.003652",
+ "fehler": null,
+ "stufe": "sonnet"
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Aufgaben · Cockpit{% endblock %}
+{% block main %}
+<h1>Aufgaben</h1>
+<section class="card">
+  <form method="post" action="/aufgaben" class="row-form">
+    <div class="field grow{% if errors.get('titel') %} has-error{% endif %}"><label for="a-titel">Neue Aufgabe</label>
+      <input id="a-titel" name="titel" type="text" value="{{ values.get('titel', '') }}">
+      {% if errors.get('titel') %}<small class="error">{{ errors.titel }}</small>{% endif %}</div>
+    <div class="field"><label for="a-faellig">fällig am</label><input id="a-faellig" name="faellig_am" type="date" value="{{ values.get('faellig_am', '') }}"></div>
+    <button type="submit">Anlegen</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Offen <span class="muted">({{ offen|length }})</span></h2>
+  {% for a in offen %}
+  <div class="entry">
+    <div class="entry-head">
+      <span class="date{% if a.faellig_am and a.faellig_am < heute %} error{% endif %}">{{ a.faellig_am or "ohne Datum" }}</span>
+      <a href="/e/aufgabe/{{ a.id }}">{{ a.titel }}</a>
+      <form method="post" action="/aufgabe/{{ a.id }}/erledigt" class="inline"><button type="submit" class="link">erledigt</button></form>
+    </div>
+    {% if a.beschreibung %}<p class="small muted">{{ a.beschreibung }}</p>{% endif %}
+  </div>
+  {% else %}<p class="muted">Nichts offen.</p>{% endfor %}
+  <p class="muted small">Fristen stehen im <a href="/kalender">Kalender</a> und brauchen keine eigene Aufgabe.</p>
+</section>
+{% if erledigt %}
+<section class="card">
+  <h2>Zuletzt erledigt</h2>
+  <ul>{% for a in erledigt %}<li><a href="/e/aufgabe/{{ a.id }}">{{ a.titel }}</a> <span class="muted">{{ a.status }} {{ a.erledigt_am or "" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

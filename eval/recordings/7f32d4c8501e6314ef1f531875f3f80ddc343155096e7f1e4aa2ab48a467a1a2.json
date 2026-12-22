@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Restaurantquittung Fischerhaus",
+  "absender": "Restaurant Fischerhaus",
+  "datum_text": "07.11.2026",
+  "brutto_text": "74,50",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "11,10"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Restaurantquittung als Kaufnachweis; die unsicheren Stellen betreffen nur Artikelbezeichnungen, aber MwSt (11,10 auf 69,50) und Trinkgeld im Gesamtbetrag sollten kurz geprüft werden."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2288,
+ "output_tokens": 235,
+ "kosten_usd": "0.006926",
+ "fehler": null,
+ "stufe": "sonnet"
+}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Jahreserklärungen {{ jahr }} · Cockpit{% endblock %}
+{% block main %}
+<h1>Jahreserklärungen {{ jahr }}</h1>
+<p class="muted small">Arbeitsblätter zum Abtippen in Mein ELSTER, Zeile für Zeile mit den Buchungen dahinter. Das Cockpit bereitet vor, berät nicht und übermittelt nichts. Was eine steuerliche Wertung braucht, trägst du unter <a href="/erklaerungen/angaben?jahr={{ jahr }}">Angaben</a> und <a href="/erklaerungen/kategorien">Kategorien</a> ein.</p>
+<p class="small"><a href="/erklaerungen?jahr={{ jahr - 1 }}">← {{ jahr - 1 }}</a> · <a href="/erklaerungen?jahr={{ jahr + 1 }}">{{ jahr + 1 }} →</a></p>
+{% for z in zeilen %}
+<section class="card">
+  <h2>{{ z.rt.kuerzel }} <span class="muted small">{{ z.rt.name }}</span></h2>
+  {% if z.rt.art == "gmbh" %}<p class="small muted">Jahresabschluss und Steuererklärungen der GmbH entstehen weiter in der Buchhaltungssoftware.</p>{% endif %}
+  <ul>{% for b in z.blaetter %}<li><a href="{{ b.link }}">{{ b.titel }}</a>
+    <span class="small muted">{% if not b.fall %}Entwurf{% elif b.fall.status == "uebermittelt" %}übermittelt am {{ b.fall.uebermittelt_am }}{% else %}bestätigt, nicht übermittelt{% endif %}</span></li>
+  {% else %}<li class="muted small">Keine Arbeitsblätter für {{ jahr }} (keine Buchungen oder kein Steuerkonto mit Umsatzsteuer).</li>{% endfor %}
+  {% if z.rt.art == "person" %}<li><a href="/erklaerungen/person/{{ z.rt.id }}/{{ jahr }}">Einkünfte im Überblick, Handel aus mail-to-ledger</a></li>{% endif %}</ul>
+  {% if z.rt.art != "gmbh" %}<form method="post" action="/erklaerungen/export/{{ z.rt.id }}/{{ jahr }}" class="inline"><button type="submit" class="link">Exportpaket {{ jahr }} (ZIP)</button></form>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

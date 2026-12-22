@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Beitragsrechnung Gebäudeversicherung 2027",
+  "absender": "Küstenversicherung AG",
+  "datum_text": "10.11.2026",
+  "brutto_text": "1.499,40",
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "HK",
+  "sicher": true,
+  "begruendung": "Beitragsrechnung über eine Gebäudeversicherung, die zu zahlen ist; die 19 % sind Versicherungsteuer und daher keine Umsatzsteuer, und die Anschrift Hafenkante 3 gehört zum Objekt HK."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2334,
+ "output_tokens": 841,
+ "kosten_usd": "0.0006539",
+ "fehler": null,
+ "stufe": "haiku"
+}

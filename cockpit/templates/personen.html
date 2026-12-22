@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Personen {{ jahr }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/ueberblick">← Überblick</a></p>
+<h1>Personen gegenübergestellt</h1>
+<p class="muted small">Anteil an den Objektwerten heute (durchgerechnet über Gesellschaften, auf deine Wertansätze, ohne Darlehen, die das Cockpit nicht kennt), Einkünfte {{ jahr }} wie in der Jahresübersicht der Person und die Steuer laut Bescheid, wie du sie eingetragen hast. Das Cockpit berechnet keine Einkommensteuer.</p>
+<p class="small">Jahr: <a href="/ueberblick/personen?jahr={{ jahr - 1 }}">{{ jahr - 1 }}</a> · <strong>{{ jahr }}</strong> · <a href="/ueberblick/personen?jahr={{ jahr + 1 }}">{{ jahr + 1 }}</a></p>
+
+<div class="grid-2">
+{% for p in leute %}
+<section class="card">
+  <h2>{{ p.rt.kuerzel }} <span class="small muted">{{ p.rt.name }}</span></h2>
+  <dl class="facts">
+    <dt>Anteil an Objektwerten</dt><dd>{{ euro(p.vermoegen_cent) }}{% if not p.vermoegen_vollstaendig %} <span class="small warn">⚠ unvollständig, siehe unten</span>{% endif %}</dd>
+    <dt>Einkünfte {{ jahr }}</dt><dd>{% if not p.einkuenfte %}<span class="muted">keine im Cockpit</span>{% elif p.einkuenfte_cent is none %}unvollständig, siehe unten{% else %}{{ euro(p.einkuenfte_cent) }}{% endif %}</dd>
+    <dt>Steuer laut Bescheid {{ jahr }}</dt><dd>{% if p.steuer %}{{ euro(p.steuer.wert_cent) }} <span class="small muted">(deine Angabe vom {{ p.steuer.created_at[:10] }}: {{ p.steuer.begruendung }})</span>{% else %}<a href="/erklaerungen/angaben?jahr={{ jahr }}">nicht eingetragen</a>{% endif %}</dd>
+  </dl>
+  <h3>Objekte</h3>
+  <table class="cards"><thead><tr><th>Objekt</th><th class="num">Anteil</th><th class="num">Wertansatz</th><th class="num">Anteil am Wert</th></tr></thead>
+    <tbody>{% for w in p.werte %}<tr><td data-label="Objekt"><a href="/ueberblick/objekt/{{ w.objekt_id }}">{{ w.objekt }}</a><br><span class="small muted">{{ w.pfad|join("; ") }}</span></td>
+      <td data-label="Anteil" class="num">{{ fmt(w.anteil) }}</td>
+      <td data-label="Wertansatz" class="num">{% if w.wert %}{{ euro(w.wert.wert_cent) }}<br><span class="small muted">{{ methoden[w.wert.methode] }}, {{ w.wert.stichtag }}</span>{% else %}<span class="warn">keiner</span>{% endif %}</td>
+      <td data-label="Anteil am Wert" class="num">{{ euro(w.cent) if w.cent is not none else "–" }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Keine Objekte.</td></tr>{% endfor %}</tbody></table>
+  <h3>Einkünfte {{ jahr }}</h3>
+  <table class="cards"><tbody>{% for e in p.einkuenfte %}<tr><td data-label="Einkunft"><a href="{{ e.link }}">{{ e.text }}</a><br><span class="small muted">{{ e.quelle }}</span></td><td data-label="Betrag" class="num">{{ euro(e.cent) if e.cent is not none else "fehlt" }}</td></tr>
+    {% else %}<tr><td class="muted">Keine Einkünfte im Cockpit.</td></tr>{% endfor %}</tbody></table>
+  {% if p.offen %}<p class="small warn">⚠ {{ p.offen|map(attribute="text")|join("; ") }}</p>{% endif %}
+</section>
+{% else %}<p class="muted">Keine Personen erfasst.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, bet_table, unklar, zeitraum %}
+{% block title %}{{ title }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/stammdaten#{{ ent.key }}">← Stammdaten</a></p>
+<h1>{{ ent.label }}: {{ title }}</h1>
+{% if row.archiviert_am %}<p class="warn">Archiviert am {{ row.archiviert_am }}.</p>{% endif %}
+
+{% if ent.key == "rechtstraeger" %}
+<section class="card">
+  <div class="head-row"><h2>Gesellschafter / Beteiligte</h2>
+    {% if row.art != "person" %}<a class="btn" href="/neu/beteiligung?ziel=rt:{{ row.id }}">Gesellschafter hinzufügen</a>{% endif %}</div>
+  {% if row.art == "person" %}<p class="muted">Eine Person hat keine Gesellschafter.</p>
+  {% else %}{{ bet_table(gesellschafter, show_ziel=False) }}{% endif %}
+</section>
+<section class="card">
+  <div class="head-row"><h2>Hält Anteile an</h2>
+    <a class="btn" href="/neu/beteiligung?halter_id={{ row.id }}">Beteiligung hinzufügen</a></div>
+  {{ bet_table(haelt, show_halter=False) }}
+</section>
+<section class="card">
+  <div class="head-row"><h2>Steuerkonten</h2><a class="btn" href="/neu/steuerkonto?rechtstraeger_id={{ row.id }}">Neu</a></div>
+  <table><thead><tr><th>Finanzamt</th><th>Steuernummer</th><th>Steuerarten</th><th>USt-VA</th></tr></thead><tbody>
+  {% for s in steuerkonten %}<tr><td><a href="/e/steuerkonto/{{ s.id }}">{{ s.finanzamt or "unklar" }}</a></td><td>{{ unklar(s.steuernummer) }}</td><td>{{ unklar(s.steuerarten) }}</td><td>{{ s.ust_zeitraum }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">keins</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="card">
+  <div class="head-row"><h2>Konten</h2><a class="btn" href="/neu/konto?inhaber_id={{ row.id }}">Neu</a></div>
+  <table><thead><tr><th>Bezeichnung</th><th>Bank</th><th>IBAN</th><th>Abruf</th></tr></thead><tbody>
+  {% for k in konten %}<tr><td><a href="/e/konto/{{ k.id }}">{{ k.bezeichnung }}</a></td><td>{{ unklar(k.bank) }}</td><td>{{ unklar(k.iban_kurz) }}</td><td>{{ k.zugriff }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">keins</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+
+{% if ent.key == "objekt" %}
+<section class="card">
+  <div class="head-row"><h2>Eigentümer</h2><a class="btn" href="/neu/beteiligung?ziel=obj:{{ row.id }}">Eigentümer hinzufügen</a></div>
+  {{ bet_table(eigentuemer, show_ziel=False) }}
+  <p class="muted">Wer mittelbar wie viel hält, steht unter <a href="/anteile">Anteile</a>.</p>
+</section>
+<section class="card">
+  <div class="head-row"><h2>Einheiten</h2><a class="btn" href="/neu/einheit?objekt_id={{ row.id }}">Neu</a></div>
+  <table><thead><tr><th>Kürzel</th><th>Bezeichnung</th><th>Art</th><th>m²</th><th>USt-Option heute</th></tr></thead><tbody>
+  {% for e in einheiten %}<tr><td><a href="/e/einheit/{{ e.id }}">{{ e.kuerzel }}</a></td><td>{{ e.bezeichnung }}</td><td>{{ e.art }}</td><td>{{ unklar(e.flaeche_m2) }}</td><td>{{ unklar(e.ust if e.ust != "unklar" else none) }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">keine</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+
+{% if ent.key == "einheit" %}
+<section class="card">
+  <h2>Umsatzsteuer-Option (§ 9 UStG)</h2>
+  <table><thead><tr><th>Option</th><th>gültig</th><th>Quelle</th></tr></thead><tbody>
+  {% for u in ust %}<tr{% if u.gueltig_bis %} class="past"{% endif %}><td>{{ u.option }}</td><td>{{ zeitraum(u.gueltig_von, u.gueltig_bis) }}</td><td>{{ unklar(u.quelle) }}</td></tr>
+  {% else %}<tr><td colspan="3"><span class="unklar">unklar</span>, noch nichts erfasst</td></tr>{% endfor %}
+  </tbody></table>
+  <form method="post" action="/e/einheit/{{ row.id }}/ust" class="row-form">
+    <div class="field"><label for="u-option">Option</label>
+      <select id="u-option" name="option">{% for v, l in ja_nein %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field{% if ust_errors.get('ab') %} has-error{% endif %}"><label for="u-ab">ab</label><input id="u-ab" name="ab" type="date">
+      {% if ust_errors.get('ab') %}<small class="error">{{ ust_errors.ab }}</small>{% endif %}</div>
+    <div class="field"><label for="u-quelle">Quelle</label><input id="u-quelle" name="quelle" type="text"></div>
+    <button type="submit">{{ "Ändern ab" if ust else "Setzen" }}</button>
+  </form>
+  <p class="muted">Eine Änderung beendet den bisherigen Eintrag am Vortag; nichts wird überschrieben.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Angaben</h2>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/e/{{ ent.key }}/{{ row.id }}">
+    {% for f in ent.fields %}{{ field(f, values, errors, opts) }}{% endfor %}
+    <button type="submit">Speichern</button>
+  </form>
+  <p class="muted">Jede Änderung steht mit altem und neuem Wert im Protokoll.</p>
+</section>
+
+{% if not row.archiviert_am %}
+<form method="post" action="/e/{{ ent.key }}/{{ row.id }}/archivieren" class="danger-zone">
+  <button type="submit" class="secondary">Archivieren</button>
+  <small class="muted">Archivieren blendet den Eintrag aus; gelöscht wird nichts.</small>
+</form>
+{% endif %}
+{% endblock %}

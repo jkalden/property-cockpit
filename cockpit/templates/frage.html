@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Frag Claude · Cockpit{% endblock %}
+{% block main %}
+<h1>Frag Claude</h1>
+<p class="muted small">Claude kann hier nur lesen: sechs Werkzeuge auf einer schreibgeschützten Datenbank, kein Dokumenttext. Jede Zahl in der Antwort muss aus einem Werkzeug-Ergebnis stammen, sonst lautet die Antwort „Steht nicht in den Daten.“ Keine Steuer- oder Rechtsberatung.</p>
+{% if not an %}<p class="card warn small">Nicht verfügbar: Dafür braucht es die KI-Freigabe für diesen Datenordner und den API-Schlüssel im Tresor (<code>python -m cockpit ki-freigabe --erteilen</code>).</p>{% endif %}
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+<section class="card narrow-wide">
+  <form method="post" action="/frage">
+    <div class="field"><label for="f-q">Frage</label><textarea id="f-q" name="frage" rows="3" maxlength="1000" placeholder="Welche Mieten sind im November offen?">{{ frage }}</textarea></div>
+    <button type="submit"{% if not an %} disabled{% endif %}>Fragen</button>
+  </form>
+</section>
+{% if erg %}
+<section class="card">
+  <h2>Antwort</h2>
+  <p class="prewrap">{{ erg.antwort }}</p>
+  {% if erg.unbelegt %}<p class="small warn">Die Antwort des Modells enthielt Zahlen ohne Quelle in den Daten ({{ erg.unbelegt|join(", ") }}) und wurde deshalb verworfen.</p>
+  <details><summary class="small">verworfene Antwort</summary><p class="small muted">{{ erg.roh }}</p></details>{% endif %}
+  <p class="small muted">{{ erg.runden }} Schritt(e), {{ "%.4f"|format(erg.kosten_usd) }} USD · Werkzeuge: {% for a in erg.aufrufe %}{{ a.name }}{% if a.fehler %} (Fehler){% endif %}{% if not loop.last %}, {% endif %}{% else %}keine{% endfor %}</p>
+</section>
+{% endif %}
+<p class="muted small">KI bisher insgesamt: {{ nutzung.aufrufe }} Aufrufe, {{ "%.4f"|format(nutzung.kosten_usd) }} USD.</p>
+{% endblock %}

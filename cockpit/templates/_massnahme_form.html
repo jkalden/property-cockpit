@@ -1,0 +1,21 @@
+{% macro feld(name, label, errors, cls="") %}<div class="field {{ cls }}{% if errors.get(name) %} has-error{% endif %}"><label for="m-{{ name }}">{{ label }}</label>{{ caller() }}{% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}</div>{% endmacro %}
+{% macro massnahme_felder(werte, errors, objekte, einheiten, status, arten_l) %}
+<div class="row-form">
+  {% call feld("titel", "Maßnahme", errors, "grow") %}<input id="m-titel" name="titel" value="{{ werte.get('titel', '') }}">{% endcall %}
+</div>
+<div class="row-form">
+  {% call feld("objekt_id", "Objekt", errors) %}<select id="m-objekt_id" name="objekt_id"><option value="">–</option>{% for v, l in objekte %}<option value="{{ v }}"{% if werte.get('objekt_id') == v|string %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endcall %}
+  {% call feld("einheit_id", "Einheit (optional)", errors) %}<select id="m-einheit_id" name="einheit_id"><option value="">ganzes Objekt</option>{% for v, l in einheiten %}<option value="{{ v }}"{% if werte.get('einheit_id') == v|string %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endcall %}
+  {% call feld("art", "Art (deine Einordnung)", errors) %}<select id="m-art" name="art">{% for k, t in arten_l %}<option value="{{ k }}"{% if werte.get('art', 'unklar') == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% endcall %}
+  {% call feld("status", "Status", errors) %}<select id="m-status" name="status">{% for k, t in status %}<option value="{{ k }}"{% if werte.get('status', 'geplant') == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% endcall %}
+</div>
+<div class="row-form">
+  {% call feld("geplant_fuer", "Geplant für", errors) %}<input id="m-geplant_fuer" name="geplant_fuer" value="{{ werte.get('geplant_fuer', '') }}" placeholder="JJJJ oder JJJJ-MM">{% endcall %}
+  {% call feld("kosten_plan", "Geplante Kosten (€)", errors) %}<input id="m-kosten_plan" name="kosten_plan" inputmode="decimal" value="{{ werte.get('kosten_plan', '') }}">{% endcall %}
+  {% call feld("kosten_plan_quelle", "Woher der Betrag", errors, "grow") %}<input id="m-kosten_plan_quelle" name="kosten_plan_quelle" value="{{ werte.get('kosten_plan_quelle', '') }}" placeholder="Angebot vom …, eigene Schätzung …">{% endcall %}
+  {% call feld("erledigt_am", "Erledigt am", errors) %}<input id="m-erledigt_am" name="erledigt_am" value="{{ werte.get('erledigt_am', '') }}" placeholder="TT.MM.JJJJ">{% endcall %}
+</div>
+<div class="row-form">
+  {% call feld("notiz", "Notiz", errors, "grow") %}<input id="m-notiz" name="notiz" value="{{ werte.get('notiz', '') }}">{% endcall %}
+</div>
+{% endmacro %}

@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Rechnung Dachreparatur Lagerhalle",
+  "absender": "Dachdecker Beispiel GmbH",
+  "datum_text": "20.10.2026",
+  "brutto_text": "1.190,00",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "190,00"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "HK",
+  "sicher": true,
+  "begruendung": "Rechnung für ausgeführte Reparatur an der Lagerhalle am Hafenkante 3, also Objekt HK, mit ausgewiesener 19 % Umsatzsteuer."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2390,
+ "output_tokens": 217,
+ "kosten_usd": "0.0003475",
+ "fehler": null,
+ "stufe": "haiku"
+}

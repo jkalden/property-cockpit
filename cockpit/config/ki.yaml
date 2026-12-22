@@ -1,0 +1,43 @@
+# Models and prices for the inbox. Prices in USD per million tokens, as published on 2026-11-03
+# (claude-api skill, Current Models). Check them before trusting a cost figure.
+stufen:
+  - name: haiku
+    modell: claude-haiku-5-5
+    effort: low
+    preis_in: 0.10
+    preis_out: 0.50
+  - name: sonnet
+    modell: claude-sonnet-5-5
+    effort: medium
+    preis_in: 2.00
+    preis_out: 10.00
+  - name: opus
+    modell: claude-opus-5-5
+    effort: high
+    preis_in: 4.00
+    preis_out: 20.00
+
+# Reading photos and scans (vision). Values read from a transcription always go to the owner anyway.
+transkription:
+  name: sonnet
+  modell: claude-sonnet-5-5
+  effort: medium
+  preis_in: 2.00
+  preis_out: 10.00
+
+# "Frag Claude" (milestone 11): read-only tools on a read-only database; at most this many model turns and this much
+# money per question.
+frage:
+  name: frage
+  modell: claude-sonnet-5-5
+  effort: medium
+  preis_in: 2.00
+  preis_out: 10.00
+  max_runden: 6
+  budget_usd: 0.20
+
+# Upper limit per processing run (all documents of one upload or one scheduled run together).
+budget_usd_pro_lauf: 0.50
+
+# Text sent to a model is cut to this many characters (receipts and letters are far shorter).
+max_zeichen: 12000

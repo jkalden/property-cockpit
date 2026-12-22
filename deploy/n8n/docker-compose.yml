@@ -1,0 +1,44 @@
+# n8n for the cockpit: the clock that triggers the app's runs (PLAN.md section 1.3).
+# Its own compose project next to Job-Radar, so it can move to the VPS on its own.
+# Everything binds to 127.0.0.1. n8n holds no bank, mail or tax credential. It knows the webhook secret (as an
+# encrypted n8n credential of type "Crypto", entered by the owner), which can only start the runs in cockpit/jobs.py,
+# deliver market data the app checks against its catalog, and fetch the daily summary; and the owner's GENESIS token
+# (public statistics). Environment access in expressions stays BLOCKED (n8n default since 2.0): unblocking it would
+# show every variable of this container, including N8N_ENCRYPTION_KEY, to every workflow.
+#
+# NOT STARTED YET: starting it needs the owner's OK (PLAN.md section 7, F2).
+#   docker compose -f deploy/n8n/docker-compose.yml --env-file deploy/n8n/.env up -d
+name: cockpit-n8n
+
+volumes:
+  n8n_data:
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    restart: unless-stopped
+    environment:
+      # SQLite inside the volume: the workflows are few and exported to the repo anyway.
+      DB_TYPE: sqlite
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+    ports:
+      - "127.0.0.1:5690:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  n8n-runner:
+    image: n8nio/runners:${N8N_VERSION}
+    restart: unless-stopped
+    environment:
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+    depends_on:
+      - n8n

@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Vergleichsvorschlag Kaution Seeweg prüfen",
+  "absender": "Rechtsanwältin Beispiel",
+  "datum_text": "30.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "SW",
+  "sicher": true,
+  "begruendung": "Die Anwältin bittet um eine Stellungnahme zum Vergleichsvorschlag innerhalb von zwei Wochen, also muss der Empfänger antworten; ein festes Datum steht nicht da."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2291,
+ "output_tokens": 206,
+ "kosten_usd": "0.0003321",
+ "fehler": null,
+ "stufe": "haiku"
+}

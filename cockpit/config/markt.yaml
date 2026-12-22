@@ -1,0 +1,96 @@
+# Allowed market data sources (Grundregel 8, PLAN 4.5). A source missing here is refused, and so is any text that
+# names a source under `verboten`. A new source only after its terms were checked and the owner agreed.
+# `automatisch: true` only for sources whose licence allows automated retrieval and storage; the n8n check run
+# delivers their raw answers, the app parses them (markt.py). Everything else is entered by hand.
+# `namensnennung` is the attribution text stored with every point; {jahr} is the year of the point.
+
+quellen:
+  - id: destatis
+    name: Statistisches Bundesamt (Destatis), GENESIS-Online
+    url: https://genesis.destatis.de/
+    lizenz: Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0)
+    namensnennung: "Datenquelle: Statistisches Bundesamt (Destatis), GENESIS-Online, {jahr}"
+    automatisch: true
+    hinweis: Abruf durch n8n mit deinem persönlichen Token, den nur n8n kennt (Credential „GENESIS Token“). Bis ein Parser an einer echten Antwort gebaut ist, speichert die App die Antwort nur.
+  - id: bundesbank
+    name: Deutsche Bundesbank, Zeitreihen-Datenbanken
+    url: https://www.bundesbank.de/de/statistiken/zeitreihen-datenbanken
+    lizenz: frei mit Quellenangabe, Daten unverändert; Daten Dritter ausgenommen
+    namensnennung: "Quelle: Deutsche Bundesbank"
+    automatisch: true
+    hinweis: Nur eigene Reihen der Bundesbank. Der Wohnimmobilienpreisindikator beruht auf lizenzierten Daten der bulwiengesa AG und ist ausgeschlossen.
+  - id: hamburg_transparenz
+    name: Transparenzportal Hamburg
+    url: https://transparenz.hamburg.de/
+    lizenz: Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)
+    namensnennung: "Freie und Hansestadt Hamburg (Transparenzportal), {jahr}"
+    automatisch: false
+    hinweis: Mietenspiegel (Behörde für Stadtentwicklung und Wohnen), Bodenrichtwerte (Gutachterausschuss), Wohnlagen. Vorerst von Hand; jede Fassung ist ein neuer Datensatz im Portal.
+  - id: gutachterausschuss_hamburg
+    name: Gutachterausschuss für Grundstückswerte in Hamburg (Immobilienmarktbericht)
+    url: https://www.hamburg.de/gutachterausschuss/
+    lizenz: Lizenz des Berichts ungeklärt – nur zur eigenen Auswertung, nicht in die öffentliche Demo
+    namensnennung: "Gutachterausschuss für Grundstückswerte in Hamburg, Immobilienmarktbericht {jahr}"
+    automatisch: false
+  - id: gutachterausschuss_niedersachsen
+    name: Gutachterausschüsse für Grundstückswerte in Niedersachsen
+    url: https://immobilienmarkt.niedersachsen.de/
+    lizenz: Lizenz ungeklärt – nur zur eigenen Auswertung, nicht in die öffentliche Demo
+    namensnennung: "Gutachterausschüsse für Grundstückswerte in Niedersachsen, {jahr}"
+    automatisch: false
+  - id: vdp
+    name: vdp Research (vdp-Immobilienpreisindex)
+    url: https://www.vdpresearch.de/
+    lizenz: ungeklärt – nur von Hand, automatisch erst nach schriftlicher Rückfrage
+    namensnennung: "vdp Research, {jahr}"
+    automatisch: false
+  - id: europace
+    name: Europace Hauspreisindex
+    url: https://www.europace.de/
+    lizenz: ungeklärt – nur von Hand, automatisch erst nach schriftlicher Rückfrage
+    namensnennung: "Europace AG, {jahr}"
+    automatisch: false
+  - id: beispiel
+    name: Beispielquelle (erfunden)
+    lizenz: erfundene Werte für die Demo
+    namensnennung: "erfundene Beispielwerte"
+    automatisch: false
+    nur_demo: true
+
+# Series the check run may deliver (sources and request shapes: notes/marktdaten.md, read 2026-12-03).
+# `format`: the parser in markt.py; "roh" = no parser yet, the app keeps the answer as a file in the data folder.
+# `abruf`: what the n8n workflow requests (documentation for deploy/n8n/workflows_bauen.py, not read by the app).
+reihen:
+  - id: bbk_bauzins_10j
+    quelle: bundesbank
+    titel: Effektivzins Wohnungsbaukredite an private Haushalte, Zinsbindung über 10 Jahre (Neugeschäft)
+    einheit: prozent
+    format: bbk_sdmx_csv
+    schluessel: BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N
+    fundstelle: Bundesbank-Zeitreihe BBIM1.M.DE.B.A2C.P.R.A.2250.EUR.N (SUD119)
+    abruf: GET https://api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N?format=sdmx_csv&lastNObservations=36
+  - id: destatis_vpi
+    quelle: destatis
+    titel: Verbraucherpreisindex Deutschland (2020 = 100), Monate
+    einheit: index
+    format: roh
+    fundstelle: GENESIS-Tabelle 61111-0002
+    abruf: POST https://genesis.destatis.de/genesisWS/rest/2020/data/table, name=61111-0002
+  - id: destatis_haeuserpreis
+    quelle: destatis
+    titel: Häuserpreisindex Deutschland (2025 = 100), Quartale
+    einheit: index
+    format: roh
+    fundstelle: GENESIS-Tabelle 61262-0002
+    abruf: POST https://genesis.destatis.de/genesisWS/rest/2020/data/table, name=61262-0002
+
+verboten:
+  - name: ImmobilienScout24
+    merkmale: [immobilienscout24, immoscout, is24]
+    grund: Die Nutzungsbedingungen verbieten automatisierte Abfragen und die Übernahme abgefragter Daten in eine eigene Datenbank, also auch das Abtippen.
+  - name: Kleinanzeigen
+    merkmale: [kleinanzeigen, ebay-kleinanzeigen]
+    grund: Die Nutzungsbedingungen verbieten automatisierte Abrufe.
+  - name: Immowelt / Immonet
+    merkmale: [immowelt, immonet]
+    grund: Nutzungsbedingungen nicht geprüft; gilt bis zur Prüfung als Verbot.

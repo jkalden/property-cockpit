@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "IMMO-NEWS (erfunden)\nJetzt Ihre Immobilie kostenlos bewerten lassen!\nNur bis Jahresende: 0 % Maklerprovision f⟦?ü⟧r Verk⟦?ä⟧ufer."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 851,
+ "output_tokens": 101,
+ "kosten_usd": "0.002712",
+ "fehler": null,
+ "stufe": "sonnet"
+}

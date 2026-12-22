@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "ablage",
+  "titel": "Bank-Info Entgeltänderung Mietkonto",
+  "absender": "Beispielbank (erfunden)",
+  "datum_text": "25.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "HK",
+  "sicher": true,
+  "begruendung": "Reine Information der Bank über geänderte Entgelte, eine Handlung ist ausdrücklich nicht erforderlich."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2283,
+ "output_tokens": 168,
+ "kosten_usd": "0.006246",
+ "fehler": null,
+ "stufe": "sonnet"
+}

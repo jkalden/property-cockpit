@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Rechtsanw⟦?ä⟧ltin Beispiel (erfunden)\n30.11.2026\nIn der Sache Kaution Wohnung Seeweg 7\nDie Gegenseite hat Stellung genommen. Ich bitte Sie, mir binnen zwei Wochen nach Zug⟦?ang⟧\ndieses Schreibens mitzuteilen, ob Sie dem Vergleichsvorschlag zustimmen."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 971,
+ "output_tokens": 168,
+ "kosten_usd": "0.003622",
+ "fehler": null,
+ "stufe": "sonnet"
+}

@@ -1,0 +1,62 @@
+# systemd unit for the cockpit on the Linux server (milestone 13). Copy to /etc/systemd/system/cockpit.service.
+#
+# - Listens on 127.0.0.1:8040 only; Tailscale Serve terminates HTTPS and forwards to it (deploy/server/README.md).
+# - Settings (no secrets) come from /etc/cockpit/cockpit.env.
+# - Secrets come from systemd credentials, encrypted at rest with `systemd-creds encrypt` (decision F12 of the
+#   owner). systemd decrypts them when the service starts and hands them over as files in a private directory
+#   ($CREDENTIALS_DIRECTORY, specifier %d); the app reads them through COCKPIT_<NAME>_FILE (secretstore.py). They
+#   never appear in the environment, in the unit or in a log. The .cred files lie on the LUKS volume: a copy of the
+#   system disk (which holds systemd's host key) reveals nothing without the volume's passphrase.
+# - The data folder lives on the encrypted volume; the service does not start while it is not mounted, and it is
+#   not enabled at boot: deploy/server/volume.sh entsperren starts it after the owner unlocked the volume.
+[Unit]
+Description=Portfolio Cockpit
+After=network-online.target tailscaled.service
+Wants=network-online.target
+RequiresMountsFor=/srv/cockpit
+ConditionPathExists=/srv/cockpit/daten/cockpit-data.json
+
+[Service]
+Type=simple
+User=cockpit
+Group=cockpit
+WorkingDirectory=/opt/cockpit/app
+EnvironmentFile=/etc/cockpit/cockpit.env
+Environment=COCKPIT_KEYRING=0
+LoadCredentialEncrypted=db_key:/srv/cockpit/creds/db_key.cred
+LoadCredentialEncrypted=backup_passphrase:/srv/cockpit/creds/backup_passphrase.cred
+LoadCredentialEncrypted=webhook_secret:/srv/cockpit/creds/webhook_secret.cred
+Environment=COCKPIT_DB_KEY_FILE=%d/db_key
+Environment=COCKPIT_BACKUP_PASSPHRASE_FILE=%d/backup_passphrase
+Environment=COCKPIT_WEBHOOK_SECRET_FILE=%d/webhook_secret
+# Optional, once the owner has them (each needs its .cred file first):
+#LoadCredentialEncrypted=anthropic_api_key:/srv/cockpit/creds/anthropic_api_key.cred
+#Environment=COCKPIT_ANTHROPIC_API_KEY_FILE=%d/anthropic_api_key
+#LoadCredentialEncrypted=imap_password:/srv/cockpit/creds/imap_password.cred
+#Environment=COCKPIT_IMAP_PASSWORD_FILE=%d/imap_password
+#LoadCredentialEncrypted=bank_pin:/srv/cockpit/creds/bank_pin.cred
+#Environment=COCKPIT_BANK_PIN_FILE=%d/bank_pin
+#LoadCredentialEncrypted=fints_produkt_id:/srv/cockpit/creds/fints_produkt_id.cred
+#Environment=COCKPIT_FINTS_PRODUKT_ID_FILE=%d/fints_produkt_id
+ExecStartPre=/opt/cockpit/app/.venv/bin/python -m cockpit check
+ExecStart=/opt/cockpit/app/.venv/bin/python -m cockpit serve --port 8040
+Restart=on-failure
+RestartSec=5
+
+# hardening: read-only system, writable only where the cockpit keeps its data and backups
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/srv/cockpit
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

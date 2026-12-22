@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_vertrag_macros.html" import vertrag_felder, einheiten_box, bedingung_felder, text, err %}
+{% block title %}Vertrag {{ v.kuerzel }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/vertraege">← Verträge</a></p>
+<h1>Vertrag {{ v.kuerzel }}</h1>
+{% if v.archiviert_am %}<p class="warn">Archiviert am {{ v.archiviert_am }}.</p>{% endif %}
+{% if v.art == "ohne_vertrag" %}<p class="warn">Mietverhältnis ohne schriftlichen Vertrag.</p>{% endif %}
+
+<section class="card">
+  <h2>Miete heute</h2>
+  {% if aktuell %}
+  <dl class="facts">
+    <dt>Nettomiete</dt><dd>{% if aktuell.nettomiete_cent is not none %}{{ euro(aktuell.nettomiete_cent) }}{% else %}<span class="unklar">unklar</span>{% endif %}</dd>
+    <dt>Nebenkosten</dt><dd>{% if aktuell.nebenkosten_cent is not none %}{{ euro(aktuell.nebenkosten_cent) }}{% else %}<span class="unklar">unklar</span>{% endif %}</dd>
+    <dt>Umsatzsteuer</dt><dd>{{ aktuell.ust }}</dd>
+    <dt>fällig am</dt><dd>{% if aktuell.faellig_tag %}{{ aktuell.faellig_tag }}. des Monats{% else %}<span class="unklar">unklar</span>{% endif %}</dd>
+    <dt>gilt seit</dt><dd>{{ aktuell.gueltig_ab or "…" }}</dd>
+  </dl>
+  {% else %}<p class="unklar">Keine Bedingungen für heute erfasst.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Bedingungen im Zeitverlauf</h2>
+  <table><thead><tr><th>ab</th><th class="num">Nettomiete</th><th class="num">Nebenkosten</th><th>USt</th><th>Anpassung</th><th>Quelle</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for b in bedingungen %}
+    <tr{% if b.storniert_am %} class="past"{% endif %}>
+      <td>{{ b.gueltig_ab or "…" }}</td>
+      <td class="num">{{ euro(b.nettomiete_cent) or "unklar" }}</td><td class="num">{{ euro(b.nebenkosten_cent) or "unklar" }}</td>
+      <td>{{ b.ust }}</td><td>{{ b.anpassung }}</td><td>{{ b.quelle or "" }}</td>
+      <td>{% if b.storniert_am %}storniert: {{ b.storno_grund }}{% else %}{{ "bestätigt" if b.status == "bestaetigt" else "unklar" }}{% endif %}</td>
+      <td>{% if not b.storniert_am %}
+        <form method="post" action="/vertraege/{{ v.id }}/bedingung/{{ b.id }}/storno" class="inline-form">
+          <input name="grund" type="text" placeholder="Grund" aria-label="Grund für die Stornierung" required>
+          <button type="submit" class="link">stornieren</button></form>{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="muted">keine</td></tr>{% endfor %}
+  </tbody></table>
+  {{ err(bed_errors, "grund") }}
+  <h3>Neue Bedingungen ab einem Datum</h3>
+  <p class="muted">Ab dem Datum gilt die neue Zeile; die bisherige bleibt für die Zeit davor stehen.</p>
+  <form method="post" action="/vertraege/{{ v.id }}/bedingung">
+    {{ text("gueltig_ab", "ab *", "", bed_errors, type="date") }}
+    {{ bedingung_felder({}, bed_errors, ja_nein, anpassung_choices) }}
+    {{ text("quelle", "Quelle", "", bed_errors, hint="z. B. Nachtrag vom …, Indexanpassung, Schreiben vom …") }}
+    <button type="submit">Hinzufügen</button>
+  </form>
+</section>
+
+{% if belege %}
+<section class="card">
+  <h2>Herkunft der Werte (lease-desk)</h2>
+  <table><thead><tr><th>Feld</th><th>Wert</th><th>Zitat</th><th>Dokument, Seite</th></tr></thead><tbody>
+  {% for b in belege %}<tr><td>{{ b.label }}</td><td>{{ b.anzeige }}</td>
+    {% if b.ld_status == "owner_corrected" %}<td colspan="2">deine Korrektur in lease-desk ({{ b.ld_doc_id }})</td>
+    {% else %}<td class="quote">„{{ b.zitat }}"</td><td>{{ b.ld_doc_id }}, S. {{ b.seiten }}</td>{% endif %}</tr>{% endfor %}
+  </tbody></table>
+  <p class="muted small">Datei-Prüfsumme bei Übernahme: {{ v.ld_sha256[:12] if v.ld_sha256 else "" }}…</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Einheiten</h2>
+  <form method="post" action="/vertraege/{{ v.id }}/einheiten">
+    {{ einheiten_box(opts, sel, errors) }}
+    <button type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Angaben</h2>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/vertraege/{{ v.id }}">
+    {{ vertrag_felder(values, errors, opts, art_choices, status_choices) }}
+    <div class="field"><label for="v-notiz">Notiz</label><textarea id="v-notiz" name="notiz" rows="3">{{ values.get("notiz") or "" }}</textarea></div>
+    <button type="submit">Speichern</button>
+  </form>
+</section>
+
+{% if not v.archiviert_am %}
+<form method="post" action="/vertraege/{{ v.id }}/archivieren" class="danger-zone">
+  <button type="submit" class="secondary">Archivieren</button>
+  <small class="muted">Archivieren blendet den Vertrag aus; gelöscht wird nichts.</small>
+</form>
+{% endif %}
+{% endblock %}

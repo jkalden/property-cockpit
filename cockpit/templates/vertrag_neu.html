@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_vertrag_macros.html" import vertrag_felder, einheiten_box, bedingung_felder %}
+{% block title %}Vertrag von Hand anlegen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/vertraege">← Verträge</a></p>
+<section class="card narrow-wide">
+  <h1>Vertrag von Hand anlegen</h1>
+  <p class="muted">Für Mietverhältnisse ohne schriftlichen Vertrag oder bevor das PDF in lease-desk liegt. Leere Felder gelten als „unklar".</p>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/vertraege/neu">
+    {{ vertrag_felder(values, errors, opts, art_choices, status_choices) }}
+    {{ einheiten_box(opts, sel, errors) }}
+    <h2>Miete ab Beginn</h2>
+    {{ bedingung_felder(values, errors, ja_nein, anpassung_choices) }}
+    <button type="submit">Anlegen</button>
+  </form>
+</section>
+{% endblock %}

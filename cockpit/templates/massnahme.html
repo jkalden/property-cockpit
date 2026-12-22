@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_massnahme_form.html" import massnahme_felder %}
+{% block title %}{{ m.titel }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/massnahmen">← Maßnahmen</a> · <a href="/ueberblick/objekt/{{ m.objekt_id }}#massnahmen">{{ m.objekt }}</a></p>
+<h1>{{ m.titel }}</h1>
+
+<section class="card">
+  <dl class="facts">
+    <dt>Objekt</dt><dd>{{ m.objekt }}{% if m.einheit %} · {{ m.einheit }}{% endif %}</dd>
+    <dt>Art (deine Einordnung)</dt><dd>{{ arten[m.art] }}</dd>
+    <dt>Status</dt><dd>{{ status_text[m.status] }}{% if m.erledigt_am %} am {{ m.erledigt_am }}{% endif %}</dd>
+    <dt>Geplante Kosten</dt><dd>{% if m.kosten_plan_cent is not none %}{{ euro(m.kosten_plan_cent) }} <span class="small muted">({{ m.kosten_plan_quelle }})</span>{% else %}–{% endif %}</dd>
+    <dt>Ist laut Belegen</dt><dd>{% if ist.anzahl %}{{ euro(ist.brutto_cent) }} brutto, {{ ist.anzahl }} Beleg(e){% if ist.ohne_vst_cent is not none %}; ohne abziehbare Vorsteuer {{ euro(ist.ohne_vst_cent) }}{% else %} <span class="small warn">(Vorsteuer-Abzug bei {{ ist.offen }} Beleg(en) offen)</span>{% endif %}{% else %}noch kein Beleg zugeordnet{% endif %}</dd>
+  </dl>
+</section>
+
+<section class="card" id="belege">
+  <h2>Belege</h2>
+  {% if errors.get("beleg") %}<p class="error" role="alert">{{ errors.beleg }}</p>{% endif %}
+  <table class="cards"><thead><tr><th>Datum</th><th>Aussteller</th><th>Kategorie</th><th class="num">Brutto</th><th></th></tr></thead>
+    <tbody>{% for b in belege %}<tr><td data-label="Datum"><a href="/buecher/beleg/{{ b.id }}">{{ b.datum or "–" }}</a></td><td data-label="Aussteller">{{ b.aussteller or "–" }}</td>
+      <td data-label="Kategorie">{{ b.kategorie or "–" }}</td><td data-label="Brutto" class="num">{{ euro(b.brutto_cent) }}</td>
+      <td><form method="post" action="/massnahmen/{{ m.id }}/beleg" class="inline"><input type="hidden" name="beleg_id" value="{{ b.id }}"><input type="hidden" name="loesen" value="1"><button type="submit" class="secondary">Lösen</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Noch kein Beleg zugeordnet.</td></tr>{% endfor %}</tbody></table>
+  {% if kandidaten %}
+  <form method="post" action="/massnahmen/{{ m.id }}/beleg" class="row-form">
+    <div class="field grow"><label for="b-k">Beleg von {{ m.objekt }} zuordnen</label><select id="b-k" name="beleg_id">{% for b in kandidaten %}<option value="{{ b.id }}">{{ b.datum or "ohne Datum" }} · {{ b.aussteller or "ohne Aussteller" }} · {{ euro(b.brutto_cent) }}{% if b.kategorie %} · {{ b.kategorie }}{% endif %}</option>{% endfor %}</select></div>
+    <button type="submit">Zuordnen</button>
+  </form>
+  {% else %}<p class="small muted">Keine weiteren Belege von {{ m.objekt }} ohne Maßnahme.</p>{% endif %}
+</section>
+
+<section class="card narrow-wide">
+  <h2>Ändern</h2>
+  {% if errors and not errors.get("beleg") %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/massnahmen/{{ m.id }}">
+    {{ massnahme_felder(werte, errors, objekte, einheiten, status, arten_l) }}
+    <button type="submit">Speichern</button>
+  </form>
+</section>
+{% endblock %}

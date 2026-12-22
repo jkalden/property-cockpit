@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Karte · Cockpit{% endblock %}
+{% macro f(name, label, type="text", hint="", mode="") -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}"><label for="k-{{ name }}">{{ label }}</label>
+  <input id="k-{{ name }}" name="{{ name }}" type="{{ type }}"{% if mode %} inputmode="{{ mode }}"{% endif %} value="{{ werte.get(name, '') }}">
+  {% if hint %}<small class="muted">{{ hint }}</small>{% endif %}{% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}</div>
+{%- endmacro %}
+{% block main %}
+<p><a href="/eingang">← Eingang</a></p>
+<h1>{% if k.quelle == "mail" and k.entschieden_durch == "regel" %}Mail: {{ k.mail_betreff or "(ohne Betreff)" }}{% elif k.entschieden_durch == "regel" %}{{ (k.text or k.dateiname or "Dokument")|truncate(60) }}{% else %}{{ v.titel or k.dateiname or "Dokument" }}{% endif %}</h1>
+
+<section class="card">
+  <h2>Vorschlag</h2>
+  <p>{% if k.entschieden_durch == "regel" %}Durch eine Regel{% elif k.entschieden_durch == "pruefung" %}Keine Stufe hatte einen geprüften Vorschlag{% else %}Vorschlag von {{ k.entschieden_durch|capitalize }}{% if v.modell %} ({{ v.modell }}){% endif %}, von den Prüfungen bestätigt{% endif %}.</p>
+  {% if v.begruendung %}<p class="small muted">„{{ v.begruendung }}“</p>{% endif %}
+  {% if v.injection %}<p class="error">Dieses Dokument enthält Anweisungen an KI-Systeme. Es wurde an kein Modell geschickt. Prüfe es selbst.</p>{% endif %}
+  {% if v.aus_abschrift or k.text_quelle == "modell" %}<p class="warn small">Die Werte stammen aus einer Abschrift des Bildes. Bitte mit dem Dokument vergleichen.</p>{% endif %}
+  {% if k.zweifel %}<p class="warn small">Unsicher gelesen: {% for z in k.zweifel %}„{{ z }}“{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if k.pruefungen %}<ul class="small warn">{% for p in k.pruefungen %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+  {% if v.belege_im_text %}<p class="small muted">Im Dokument gefunden: {% for key, val in v.belege_im_text.items() %}{{ key }} „{{ val }}“{% if not loop.last %} · {% endif %}{% endfor %}{% if v.objekt_wie %} · Objekt: {{ v.objekt_wie }}{% endif %}</p>{% endif %}
+</section>
+
+{% if k.quelle == "mail" %}
+<section class="card" id="entwurf">
+  <h2>Mail</h2>
+  <p class="small">Von {{ k.mail_von or "?" }} · {{ k.mail_betreff or "(ohne Betreff)" }}</p>
+  {% if k.entwurf %}
+    <label for="k-entwurf">Antwortentwurf zum Kopieren</label>
+    <textarea id="k-entwurf" rows="8" readonly>{{ k.entwurf }}</textarea>
+    <p class="muted small">Das Cockpit versendet nichts. Prüfe den Text, ergänze die Platzhalter und schicke ihn aus deinem Mailprogramm.</p>
+  {% endif %}
+  {% if errors.get("entwurf") %}<p class="error">{{ errors.entwurf }}</p>{% endif %}
+  <form method="post" action="/eingang/{{ k.id }}/entwurf"><button type="submit" class="secondary-plain">{{ "Neuen Entwurf" if k.entwurf else "Antwort entwerfen" }}</button></form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Dokument</h2>
+  {% if k.mime and k.mime.startswith("image/") %}<img class="doc" src="/dokument/{{ k.dokument_id }}/datei" alt="Dokument {{ k.dateiname or '' }}">
+  {% elif k.mime == "application/pdf" %}<p><a class="btn" href="/dokument/{{ k.dokument_id }}/datei">PDF öffnen</a></p>{% endif %}
+  {% if k.text %}<details{% if k.form == "notiz" %} open{% endif %}><summary>Text</summary><pre class="doctext">{{ k.text }}</pre></details>{% endif %}
+</section>
+
+{% if k.status == "offen" %}
+<section class="card narrow-wide">
+  <h2>Entscheiden</h2>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/eingang/{{ k.id }}/annehmen">
+    <fieldset class="field{% if errors.get('art') %} has-error{% endif %}"><legend>Anlegen als</legend>
+      {% for val, label in [("beleg", "Beleg"), ("aufgabe", "Aufgabe"), ("termin", "Termin"), ("ablage", "Ablage")] %}
+      <label class="check"><input type="radio" name="art" value="{{ val }}"{% if werte.get("art") == val %} checked{% endif %}> {{ label }}</label>{% endfor %}
+      {% if errors.get('art') %}<small class="error">{{ errors.art }}</small>{% endif %}
+    </fieldset>
+    {{ f("titel", "Titel", hint="für Aufgabe und Termin") }}
+    {{ f("absender", "Absender / Aussteller") }}
+    <div class="field"><label for="k-objekt">Objekt</label><select id="k-objekt" name="objekt_id"><option value="">– keins –</option>
+      {% for val, label in opts.objekte %}<option value="{{ val }}"{% if werte.get("objekt_id")|string == val|string %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <h3>Beleg</h3>
+    <div class="row-form">{{ f("datum", "Belegdatum", "date") }}{{ f("brutto", "Gesamtbetrag (€)", mode="decimal", hint="Gutschrift mit Minus") }}</div>
+    {% for i in range(3) %}<div class="row-form">{{ f("ust_satz_" ~ i, "USt-Satz %", mode="numeric") }}{{ f("ust_betrag_" ~ i, "USt-Betrag (€)", mode="decimal") }}</div>{% endfor %}
+    <div class="row-form">
+      <div class="field"><label for="k-rt">Rechtsträger</label><select id="k-rt" name="rechtstraeger_id"><option value="">– unklar –</option>
+        {% for val, label in opts.rechtstraeger %}<option value="{{ val }}"{% if werte.get("rechtstraeger_id")|string == val|string %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      {{ f("kategorie", "Kategorie", hint="z. B. Instandhaltung, Kfz, Bürobedarf") }}
+    </div>
+    <h3>Aufgabe / Termin</h3>
+    <div class="row-form">{{ f("faellig_am", "fällig am / Tag", "date") }}{{ f("uhrzeit", "Uhrzeit") }}{{ f("ort", "Ort") }}</div>
+    <h3>Ablage</h3>
+    <div class="field"><label for="k-ab">Art</label><select id="k-ab" name="ablage_art">{% for val, label in opts.ablage %}<option value="{{ val }}"{% if werte.get("ablage_art") == val %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="k-notiz">Notiz</label><textarea id="k-notiz" name="notiz" rows="2">{{ werte.get("notiz", "") }}</textarea></div>
+    <p class="muted small">Es werden nur die Felder der gewählten Art verwendet.</p>
+    <button type="submit">Annehmen</button>
+  </form>
+  <form method="post" action="/eingang/{{ k.id }}/verwerfen" class="row-form danger-zone">
+    <div class="field grow{% if errors.get('grund') %} has-error{% endif %}"><label for="k-g">Verwerfen, weil</label><input id="k-g" name="grund" type="text">
+      {% if errors.get('grund') %}<small class="error">{{ errors.grund }}</small>{% endif %}</div>
+    <button type="submit" class="secondary">Verwerfen</button>
+  </form>
+</section>
+{% else %}<p class="muted">Schon entschieden: {{ k.status }}.</p>{% endif %}
+{% endblock %}

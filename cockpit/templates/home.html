@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Heute · Cockpit{% endblock %}
+{% block main %}
+<h1>Heute <span class="muted small">{{ ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][heute.weekday()] }}, {{ heute.strftime("%d.%m.%Y") }}</span></h1>
+
+{% if ablaeufe %}<p class="card alarm"><a href="/betrieb">{{ ablaeufe|length }} Ablauf/Abläufe überfällig – n8n prüfen oder von Hand starten</a></p>{% endif %}
+{% for h in bank_hinweise %}<p class="card warn small"><a href="/bank">{{ h }}</a></p>{% endfor %}
+
+<section class="card">
+  <div class="head-row"><h2>Fällig in den nächsten 14 Tagen</h2><a href="/kalender">Kalender</a></div>
+  {% for e in bald %}
+  <div class="entry entry-{{ e.art }}">
+    <div class="entry-head">
+      <span class="date{% if e.ueberfaellig %} error{% endif %}">{{ "überfällig " if e.ueberfaellig else "" }}{{ ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][e.datum.weekday()] }} {{ e.datum.strftime("%d.%m.") }}</span>
+      <a href="{{ e.link if e.art != 'frist' else '/kalender' }}">{{ e.titel }}</a>
+      {% if e.frist and e.frist.zieltermin %}<span class="muted small">Zieltermin {{ e.frist.zieltermin.strftime("%d.%m.") }}</span>{% endif %}
+    </div>
+  </div>
+  {% else %}<p class="muted">Nichts fällig.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <div class="head-row"><h2>Mieten</h2><a href="/mieten">Mietkontrolle</a></div>
+  {% for h in mieten %}<p class="{{ '' if loop.first and vorschlaege else 'small' }}"><a href="{{ h.link }}">{{ h.text }}</a></p>
+  {% else %}<p class="muted">Keine offenen Punkte.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <div class="head-row"><h2>Prüfliste</h2><a href="/pruefliste">öffnen</a></div>
+  <p>{{ pruef_offen }} offene Frage(n) · {{ pruef_hinweise }} Hinweis(e) aus den Daten</p>
+</section>
+
+<section class="card">
+  <h2>Schnell erfassen</h2>
+  <form method="post" action="/aufgaben" class="row-form">
+    <div class="field grow"><label for="h-a">Aufgabe</label><input id="h-a" name="titel" type="text" autocomplete="off"></div>
+    <div class="field"><label for="h-f">fällig am</label><input id="h-f" name="faellig_am" type="date"></div>
+    <button type="submit">Anlegen</button>
+  </form>
+  <p class="small"><a href="/neu/termin">Termin anlegen</a> · <a href="/mieten/import">Kontoauszug importieren</a></p>
+</section>
+{% endblock %}

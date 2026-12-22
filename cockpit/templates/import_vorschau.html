@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Import prüfen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/mieten/import">← neu hochladen</a></p>
+<h1>Import prüfen</h1>
+<p class="muted">{{ erg.zeilen|length }} Buchungen gelesen{% if erg.fehler %}, {{ erg.fehler|length }} Zeile(n) nicht lesbar{% endif %}. Erst „Importieren“ übernimmt sie; schon vorhandene werden übersprungen.</p>
+{% if erg.fehler %}
+<section class="card">
+  <h2>Nicht lesbare Zeilen</h2>
+  <p class="muted small">Oft Summen- oder Kontostandszeilen am Ende. Stimmt etwas nicht, die Spalten neu zuordnen.</p>
+  <ul class="small">{% for nr, msg in erg.fehler[:30] %}<li>Zeile {{ nr }}: {{ msg }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="card">
+  <div class="scroll"><table><thead><tr><th>Zeile</th><th>Buchungstag</th><th class="num">Betrag</th><th>Auftraggeber / Empfänger</th><th>IBAN</th><th>Zweck</th></tr></thead><tbody>
+  {% for z in zeilen %}<tr><td>{{ z.nr }}</td><td>{{ z.buchungstag }}</td><td class="num{% if z.betrag_cent < 0 %} muted{% endif %}">{{ euro(z.betrag_cent) }}</td><td>{{ z.gegenseite }}</td><td>{{ short_iban(z.gegen_iban) }}</td><td class="small">{{ z.zweck|truncate(80) }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <form method="post" action="/mieten/import/{{ token }}/bestaetigen">
+    <input type="hidden" name="konto_id" value="{{ konto_id }}">
+    <button type="submit">Importieren</button>
+  </form>
+</section>
+{% endblock %}

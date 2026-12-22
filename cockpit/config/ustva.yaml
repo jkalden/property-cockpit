@@ -1,0 +1,29 @@
+# Kennzahlen of the VAT pre-return (Umsatzsteuer-Voranmeldung), one catalog per year of the PERIOD.
+# Only what an official source shows goes in here. A year without an entry gets no draft: the form is not guessed.
+#
+# Field kinds the cockpit computes:
+#   bemessungsgrundlage  net amounts of the bookings / lease months with tax key `steuer` (ust19, ust7, frei_4_12);
+#                        with `satz` the tax on it is computed as well (for the result)
+#   vorsteuer            deductible input tax of the receipts dated in the period
+#   sondervorauszahlung  only in the last period of the year and only with Dauerfristverlängerung: the amount the
+#                        owner enters on the draft page (the cockpit does not compute it)
+#   ergebnis             output tax - input tax - Sondervorauszahlung
+# Other boxes of the form (§ 13b, § 15a, § 17, intra-EU ...) are not filled by the cockpit; bookings that would
+# belong there do not arise from rent and receipts as recorded here.
+
+jahre:
+  2026:
+    quelle: "BMF-Schreiben vom 29.12.2025, Vordruckmuster USt 1 A 2026 (bundesfinanzministerium.de, gelesen am 02.12.2026)"
+    rundung:
+      # USt 1 E 2026, Zeilen 13-16: Bemessungsgrundlagen "in vollen Euro (ohne Centbeträge)". Read as: cents are
+      # left off. Steuerbeträge: the form has columns EUR | Ct.
+      bemessungsgrundlage: euro_abrunden
+      steuer: cent
+    felder:
+      - {kz: "81", text: "Steuerpflichtige Umsätze zum Steuersatz von 19 % (Bemessungsgrundlage)", art: bemessungsgrundlage, steuer: ust19, satz: 19}
+      - {kz: "86", text: "Steuerpflichtige Umsätze zum Steuersatz von 7 % (Bemessungsgrundlage)", art: bemessungsgrundlage, steuer: ust7, satz: 7}
+      - {kz: "48", text: "Steuerfreie Umsätze ohne Vorsteuerabzug (u. a. Grundstücksvermietung, § 4 Nr. 12 UStG)", art: bemessungsgrundlage, steuer: frei_4_12}
+      - {kz: "66", text: "Vorsteuerbeträge aus Rechnungen von anderen Unternehmern", art: vorsteuer}
+      - {kz: "39", text: "Abzug der festgesetzten Sondervorauszahlung (Dauerfristverlängerung)", art: sondervorauszahlung}
+      - {kz: "83", text: "Verbleibende Umsatzsteuer-Vorauszahlung bzw. verbleibender Überschuss", art: ergebnis}
+    # Kz 10 (berichtigte Anmeldung, 1 = ja) is shown on the sheet when a filed return is corrected.

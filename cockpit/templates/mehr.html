@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mehr · Cockpit{% endblock %}
+{% block main %}
+<h1>Mehr</h1>
+<ul class="menu-list">
+  <li><a href="/ueberblick">Überblick und Objektberichte</a></li>
+  <li><a href="/ueberblick/personen">Personen gegenübergestellt</a></li>
+  <li><a href="/massnahmen">Maßnahmen und Investitionen</a></li>
+  <li><a href="/markt">Markt</a></li>
+  <li><a href="/frage">Frag Claude</a></li>
+  <li><a href="/pruefliste">Prüfliste</a></li>
+  <li><a href="/aufgaben">Aufgaben</a></li>
+  <li><a href="/ustva">Umsatzsteuer-Voranmeldung</a></li>
+  <li><a href="/buecher">Bücher</a></li>
+  <li><a href="/erklaerungen">Jahreserklärungen</a></li>
+  <li><a href="/belege">Belege</a></li>
+  <li><a href="/vertraege">Verträge</a></li>
+  <li><a href="/stammdaten">Stammdaten</a></li>
+  <li><a href="/anteile">Anteile</a></li>
+  <li><a href="/bank">Bank (Abruf und Freigabe)</a></li>
+  <li><a href="/mieten/import">Kontoauszug importieren</a></li>
+  <li><a href="/neu/termin">Termin anlegen</a></li>
+  <li><a href="/betrieb">Betrieb und Sicherheit</a></li>
+</ul>
+<form method="post" action="/logout"><button type="submit" class="secondary">Abmelden</button></form>
+{% endblock %}

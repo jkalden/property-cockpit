@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Rückruf Beispielbank Anschlussfinanzierung",
+  "absender": null,
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": "09.12.",
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Der Empfänger soll bis zum 09.12. eine Bank zurückrufen, also ist eine Handlung nötig."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2180,
+ "output_tokens": 157,
+ "kosten_usd": "0.0002965",
+ "fehler": null,
+ "stufe": "haiku"
+}

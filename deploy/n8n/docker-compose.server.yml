@@ -1,0 +1,43 @@
+# n8n for the cockpit ON THE LINUX SERVER (milestone 13). Same as docker-compose.yml, but in the host network:
+# on Linux a container cannot reach the app through host.docker.internal when the app listens on 127.0.0.1 only,
+# so n8n shares the host's network and calls http://127.0.0.1:8040 (workflows in workflows-server/).
+# n8n itself listens on 127.0.0.1 only; nothing is published to the internet (the firewall lets only Tailscale in).
+# Reach the editor through an SSH tunnel over Tailscale: ssh -L 5690:127.0.0.1:5678 <server>.
+# n8n's data (its credentials, encrypted with N8N_ENCRYPTION_KEY) and the env file with that key live on the LUKS
+# volume (/srv/cockpit/n8n, /srv/cockpit/n8n.env), so a copy of the system disk holds neither.
+#   docker compose -f deploy/n8n/docker-compose.server.yml --env-file /srv/cockpit/n8n.env up -d
+# Variables (docs.n8n.io, environment variables: deployment and task runners, read 2026-12-03):
+#   N8N_LISTEN_ADDRESS (default "::"), N8N_PORT (5678), N8N_RUNNERS_BROKER_LISTEN_ADDRESS (127.0.0.1),
+#   N8N_RUNNERS_BROKER_PORT (5679), N8N_RUNNERS_TASK_BROKER_URI (http://127.0.0.1:5679), launcher health port 5680.
+name: cockpit-n8n
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      DB_TYPE: sqlite
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      N8N_LISTEN_ADDRESS: 127.0.0.1
+      N8N_PORT: "5678"
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 127.0.0.1
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+    volumes:
+      - /srv/cockpit/n8n:/home/node/.n8n
+
+  n8n-runner:
+    image: n8nio/runners:${N8N_VERSION}
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_TASK_BROKER_URI: http://127.0.0.1:5679
+    depends_on:
+      - n8n

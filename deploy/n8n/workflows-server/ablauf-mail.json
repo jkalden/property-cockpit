@@ -1,0 +1,168 @@
+{
+  "name": "Cockpit Ablauf mail",
+  "nodes": [
+    {
+      "id": "edd2d525-ce9c-5772-ac76-47befa5c149b",
+      "name": "Zeitplan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a0e86f3e-ce8c-58fb-adaf-101af46107cb",
+      "name": "Zeitstempel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ts = String(Math.floor(Date.now() / 1000));\nreturn $input.all().map(i => ({ json: { ...i.json, ts, nachricht: `${ts}.mail` } }));"
+      }
+    },
+    {
+      "id": "e28c224c-6755-5a14-a00f-7929757cba13",
+      "name": "Signieren",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.nachricht }}",
+        "dataPropertyName": "signatur",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": null,
+          "name": "Cockpit Webhook"
+        }
+      }
+    },
+    {
+      "id": "ae74284a-3c79-5715-88af-80d1be88968c",
+      "name": "Cockpit aufrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8040/api/hooks/job/mail",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cockpit-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-Cockpit-Signature",
+              "value": "=sha256={{ $json.signatur }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e68d433e-a0db-5bbf-866d-bb63c5c2f37b",
+      "name": "Antwort prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const r = $input.first().json;\nif (r.statusCode !== 200) {\n  throw new Error(`Cockpit antwortet ${r.statusCode}: ${JSON.stringify(r.body).slice(0, 300)}`);\n}\nreturn [{ json: r.body }];"
+      }
+    }
+  ],
+  "connections": {
+    "Zeitplan": {
+      "main": [
+        [
+          {
+            "node": "Zeitstempel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeitstempel": {
+      "main": [
+        [
+          {
+            "node": "Signieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signieren": {
+      "main": [
+        [
+          {
+            "node": "Cockpit aufrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cockpit aufrufen": {
+      "main": [
+        [
+          {
+            "node": "Antwort prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "active": false
+}

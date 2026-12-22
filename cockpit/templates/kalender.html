@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Kalender · Cockpit{% endblock %}
+{% block main %}
+<div class="head-row"><h1>Kalender und Fristen</h1>
+  <span><a class="btn" href="/neu/termin">Termin</a> <a class="btn" href="/kalender.ics">.ics laden</a></span></div>
+<form method="get" action="/kalender" class="row-form">
+  <div class="field"><label for="k-tage">Zeitraum (Tage)</label><input id="k-tage" name="tage" type="text" inputmode="numeric" value="{{ tage }}"></div>
+  <label class="check"><input type="checkbox" name="vorher" value="1"{% if vorher %} checked{% endif %}> auch Fristen vor dem {{ start.strftime("%d.%m.%Y") }}</label>
+  <button type="submit">Anzeigen</button>
+</form>
+<p class="muted">Fristen werden im Code aus den Stammdaten berechnet und nennen ihre Rechtsquelle. Fällt eine Frist auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag.</p>
+{% if errors %}<p class="error" role="alert">{% for k, v in errors.items() %}{{ v }} {% endfor %}</p>{% endif %}
+
+{% for monat, liste in monate.items() %}
+<section class="card{% if monat == 'Überfällig' %} alarm{% endif %}">
+  {% if monat == "Vor Beginn der Verfolgung" %}<p class="muted small">Diese Fristen lagen vor dem {{ start.strftime("%d.%m.%Y") }}. Trage hier nur ein, was noch offen ist, etwa eine verlängerte Frist.</p>{% endif %}
+  <h2>{{ monat }}</h2>
+  {% for e in liste %}
+  <div class="entry entry-{{ e.art }}{% if e.frist and e.frist.status != 'offen' %} past{% endif %}">
+    <div class="entry-head">
+      <span class="date">{{ ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][e.datum.weekday()] }} {{ e.datum.strftime("%d.%m.") }}</span>
+      <a href="{{ e.link }}">{{ e.titel }}</a>
+      <span class="tag">{{ {"frist": "Frist", "info": "Info", "termin": "Termin", "aufgabe": "Aufgabe"}[e.art] }}</span>
+      {% if e.zusatz %}<span class="muted">{{ e.zusatz }}</span>{% endif %}
+    </div>
+    {% if e.frist %}
+    <details>
+      <summary>{% if e.frist.zieltermin and e.frist.status == "offen" %}Zieltermin {{ e.frist.zieltermin.strftime("%d.%m.") }} · {% endif %}{% if e.frist.verschiebung %}{{ e.frist.verschiebung }} · {% endif %}{% if e.frist.status != "offen" %}{{ e.frist.status }}{% if e.frist.grund %} ({{ e.frist.grund }}){% endif %} · {% endif %}Details</summary>
+      <p class="small"><strong>Rechtsquelle:</strong> {{ e.frist.rechtsquelle }}</p>
+      <p class="small"><strong>Empfehlung:</strong> {{ e.frist.empfehlung }}</p>
+      {% if e.frist.hinweis %}<p class="small warn">{{ e.frist.hinweis }}</p>{% endif %}
+      {% if e.frist.art == "frist" %}
+      <div class="row-form">
+        {% if e.frist.status == "offen" %}
+        <form method="post" action="/fristen/aktion" class="inline-form"><input type="hidden" name="schluessel" value="{{ e.frist.schluessel }}"><input type="hidden" name="status" value="erledigt">{% if vorher %}<input type="hidden" name="vorher" value="1">{% endif %}<button type="submit">Erledigt</button></form>
+        <form method="post" action="/fristen/aktion" class="inline-form"><input type="hidden" name="schluessel" value="{{ e.frist.schluessel }}"><input type="hidden" name="status" value="offen">{% if vorher %}<input type="hidden" name="vorher" value="1">{% endif %}
+          <input name="verschoben_auf" type="date" aria-label="verlängert bis"><input name="grund" type="text" placeholder="Grund" aria-label="Grund der Verlängerung"><button type="submit" class="link">verlängern</button></form>
+        <form method="post" action="/fristen/aktion" class="inline-form"><input type="hidden" name="schluessel" value="{{ e.frist.schluessel }}"><input type="hidden" name="status" value="entfallen">{% if vorher %}<input type="hidden" name="vorher" value="1">{% endif %}
+          <input name="grund" type="text" placeholder="Grund" aria-label="Grund, warum die Frist entfällt"><button type="submit" class="link">entfällt</button></form>
+        {% else %}
+        <form method="post" action="/fristen/aktion" class="inline-form"><input type="hidden" name="schluessel" value="{{ e.frist.schluessel }}"><input type="hidden" name="status" value="offen">{% if vorher %}<input type="hidden" name="vorher" value="1">{% endif %}<button type="submit" class="link">wieder öffnen</button></form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="muted">Keine Einträge im Zeitraum. Fristen entstehen aus den Steuerkonten (Steuerarten, Voranmeldungszeitraum, Land) und Verträgen.</p>
+{% endfor %}
+{% endblock %}

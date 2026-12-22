@@ -1,0 +1,66 @@
+{% macro err(errors, name) -%}{% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}{%- endmacro %}
+
+{% macro sel(name, label, options, value, errors, empty="– keiner –") -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="v-{{ name }}">{{ label }}</label>
+  <select id="v-{{ name }}" name="{{ name }}"><option value="">{{ empty }}</option>
+    {% for v, l in options %}<option value="{{ v }}"{% if value|string == v|string %} selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>{{ err(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro choice(name, label, choices, value, errors) -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="v-{{ name }}">{{ label }}</label>
+  <select id="v-{{ name }}" name="{{ name }}">
+    {% for v, l in choices %}<option value="{{ v }}"{% if (value or "unklar") == v %} selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>{{ err(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro text(name, label, value, errors, type="text", hint="", mode="") -%}
+<div class="field{% if errors.get(name) %} has-error{% endif %}">
+  <label for="v-{{ name }}">{{ label }}</label>
+  <input id="v-{{ name }}" name="{{ name }}" type="{{ type }}"{% if mode %} inputmode="{{ mode }}"{% endif %} value="{{ value if value is not none else '' }}">
+  {% if hint %}<small class="muted">{{ hint|safe }}</small>{% endif %}{{ err(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro vertrag_felder(values, errors, opts, art_choices, status_choices, hints={}) -%}
+{{ text("kuerzel", "Kürzel *", values.get("kuerzel"), errors, hint=hints.get("kuerzel", "")) }}
+{{ sel("mieter_id", "Mieter", opts.parteien, values.get("mieter_id"), errors) }}
+{{ text("mieter_neu", "… oder neuer Mieter (Name)", values.get("mieter_neu"), errors, hint=hints.get("mieter", "")) }}
+{{ sel("vermieter_id", "Vermieter", opts.rechtstraeger, values.get("vermieter_id"), errors) }}
+{% if hints.get("vermieter") %}<p class="muted small">{{ hints.vermieter|safe }}</p>{% endif %}
+{{ sel("konto_id", "Mietkonto (worauf die Miete eingeht)", opts.konten, values.get("konto_id"), errors, empty="– unklar –") }}
+<div class="row-form">
+  {{ text("beginn", "Beginn", values.get("beginn"), errors, type="date", hint=hints.get("beginn", "")) }}
+  {{ text("ende", "Ende der festen Laufzeit", values.get("ende"), errors, type="date", hint=hints.get("ende", "")) }}
+</div>
+<div class="row-form">
+  {{ choice("art", "Art", art_choices, values.get("art"), errors) }}
+  {{ choice("status", "Status", status_choices, values.get("status"), errors) }}
+</div>
+{%- endmacro %}
+
+{% macro einheiten_box(opts, sel_ids, errors) -%}
+<fieldset class="field{% if errors.get('einheiten') %} has-error{% endif %}">
+  <legend>Einheiten</legend>
+  {% for v, l in opts.einheiten %}<label class="check"><input type="checkbox" name="einheiten" value="{{ v }}"{% if v in sel_ids %} checked{% endif %}> {{ l }}</label>
+  {% else %}<p class="muted">Noch keine Einheiten erfasst.</p>{% endfor %}
+  {{ err(errors, "einheiten") }}
+</fieldset>
+{%- endmacro %}
+
+{% macro bedingung_felder(values, errors, ja_nein, anpassung_choices, hints={}) -%}
+<div class="row-form">
+  {{ text("nettomiete", "Nettomiete monatlich (€)", values.get("nettomiete"), errors, mode="decimal", hint=hints.get("nettomiete", "")) }}
+  {{ text("nebenkosten", "Nebenkosten-Vorauszahlung (€)", values.get("nebenkosten"), errors, mode="decimal", hint=hints.get("nebenkosten", "")) }}
+</div>
+<div class="row-form">
+  {{ choice("ust", "Umsatzsteuer auf die Miete", ja_nein, values.get("ust"), errors) }}
+  {{ text("faellig_tag", "fällig am (Tag des Monats)", values.get("faellig_tag"), errors, mode="numeric") }}
+  {{ choice("anpassung", "Mietanpassung", anpassung_choices, values.get("anpassung"), errors) }}
+</div>
+{% if hints.get("ust") or hints.get("anpassung") %}<p class="muted small">{{ hints.get("ust", "")|safe }} {{ hints.get("anpassung", "")|safe }}</p>{% endif %}
+{%- endmacro %}

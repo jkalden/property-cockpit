@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Farbenland (erfunden)\n20.11.2026\nWandfarbe wei⟦?▯⟧ 10 l\nRollen, Abdeckband\nSUMME EUR   1⟦??⟧8,⟦??⟧0\n(Bon zerknittert, Ziffern unleserlich)\nMwSt 19 %"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 1091,
+ "output_tokens": 125,
+ "kosten_usd": "0.003432",
+ "fehler": null,
+ "stufe": "sonnet"
+}

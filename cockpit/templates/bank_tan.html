@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Freigabe · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/bank">← Bank</a></p>
+<h1>Freigabe für {{ zugang }}</h1>
+<section class="card narrow">
+  <p>{{ a.text }}</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if a.mit_bild %}
+    <p class="warn">Dieses TAN-Verfahren zeigt ein Bild (photoTAN/QR). Das unterstützt das Cockpit nicht. Bitte in der Einrichtung ein App-Verfahren wählen (z. B. BestSign oder pushTAN).</p>
+  {% elif a.decoupled %}
+    <p class="small muted">Öffne die Banking-App auf dem Handy und gib den Vorgang dort frei. Dann hier bestätigen.</p>
+    <form method="post" action="/bank/tan/{{ vid }}"><button type="submit">In der App freigegeben</button></form>
+  {% else %}
+    <form method="post" action="/bank/tan/{{ vid }}">
+      <div class="field"><label for="b-tan">TAN</label><input id="b-tan" name="tan" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></div>
+      <button type="submit">Senden</button>
+    </form>
+  {% endif %}
+  <form method="post" action="/bank/tan/{{ vid }}/abbrechen"><button type="submit" class="secondary-plain">Abbrechen</button></form>
+  <p class="muted small">Die Freigabe gilt nur dem Lesen von Kontoständen und Umsätzen. Sie wird nirgends gespeichert. Nach zehn Minuten verfällt der Vorgang.</p>
+</section>
+{% endblock %}

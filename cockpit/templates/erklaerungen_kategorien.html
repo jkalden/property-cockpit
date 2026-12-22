@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Kategorien · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/erklaerungen">← Jahreserklärungen</a></p>
+<h1>Kategorien der Belege</h1>
+<p class="muted small">Zu welcher Werbungskosten-Art eine Kategorie gehört, ist eine steuerliche Wertung (z. B. Erhaltungsaufwand oder nicht). Du legst sie einmal je Kategorie fest; Belege einer Kategorie ohne Zuordnung bleiben in den Arbeitsblättern als offener Punkt stehen.</p>
+<section class="card">
+  {% if errors %}<p class="error" role="alert">{{ errors.values()|join(", ") }}</p>{% endif %}
+  {% for k in genutzt %}{% set z = zugeordnet.get(k.lower()) %}
+  <form method="post" action="/erklaerungen/kategorien" class="row-form">
+    <input type="hidden" name="kategorie" value="{{ k }}">
+    <strong class="grow">{{ k }}</strong>
+    <div class="field"><label for="k-{{ loop.index }}">gehört zu</label><select id="k-{{ loop.index }}" name="posten"><option value="">– offen –</option>{% for v, l in posten %}<option value="{{ v }}"{% if z and z.posten == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="kb-{{ loop.index }}">Begründung</label><input id="kb-{{ loop.index }}" name="begruendung" value="{{ z.begruendung if z and z.begruendung else '' }}"></div>
+    <button type="submit" class="secondary">Speichern</button>
+  </form>
+  {% else %}<p class="muted">Noch keine Belege mit Kategorie.</p>{% endfor %}
+</section>
+{% endblock %}

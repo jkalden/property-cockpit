@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "pruefung",
+  "titel": "Kassenbon Farbenland unleserlich",
+  "absender": "Farbenland (erfunden)",
+  "datum_text": "20.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Der Gesamtbetrag und der MwSt-Betrag sind unleserlich markiert, daher kann der Beleg nicht sicher erfasst werden."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2248,
+ "output_tokens": 174,
+ "kosten_usd": "0.006236",
+ "fehler": null,
+ "stufe": "sonnet"
+}

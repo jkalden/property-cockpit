@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_chart.html" import linie, spanne %}
+{% block title %}Markt · Cockpit{% endblock %}
+{% block main %}
+<h1>Markt</h1>
+<p class="muted small">Marktwerte nur aus erlaubten Quellen, jeder mit Stichtag, Fundstelle und Lizenzvermerk. Automatisch kommen nur die freigegebenen Reihen vom Prüflauf in n8n; alles andere trägst du von Hand ein. Immobilienportale sind ausgeschlossen.</p>
+
+<section class="card">
+  <h2>Eigene Miete gegen Marktspanne</h2>
+  {% for v in vergleiche %}
+  <div class="vergleich">
+    <p><a href="/ueberblick/objekt/{{ v.p.objekt_id }}">{{ v.p.objekt }}</a> · {{ v.p.titel }} <span class="small muted">({{ quellen[v.p.quelle].name if v.p.quelle in quellen else v.p.quelle }}, Stichtag {{ v.p.stichtag }})</span></p>
+    {{ spanne(v.geo, v.p.spanne_von, v.p.spanne_bis, v.eigen, fmt2, "€/m²") }}
+    {% if v.eigen is none %}<p class="small warn">Eigene Nettomiete je m² nicht berechenbar{% if v.vorbehalte %}: {{ v.vorbehalte|join("; ") }}{% endif %}</p>{% endif %}
+  </div>
+  {% else %}<p class="muted small">Noch keine Spanne in €/m² und Monat, die einem Objekt zugeordnet ist. Unten erfassen, mit Objekt.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <h2>Verläufe</h2>
+  <div class="grid-charts">
+  {% for r in verlaeufe %}{{ linie(r.geo, r.werte, r.titel ~ " · " ~ r.quelle.name, fmt, dict(einheiten).get(r.einheit, r.einheit)) }}
+  {% else %}<p class="muted small">Noch keine Reihe mit mindestens zwei Werten.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="card narrow-wide">
+  <h2>Marktwert erfassen</h2>
+  {% if errors and not errors.get("storno") %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/markt">
+    <div class="row-form">
+      <div class="field{% if errors.get('quelle') %} has-error{% endif %}"><label for="k-q">Quelle</label><select id="k-q" name="quelle"><option value="">–</option>{% for q in quellen.values() %}{% if not q.nur_demo or demo %}<option value="{{ q.id }}"{% if werte.get('quelle') == q.id %} selected{% endif %}>{{ q.name }}</option>{% endif %}{% endfor %}</select>{% if errors.get('quelle') %}<small class="error">{{ errors.quelle }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('objekt_id') %} has-error{% endif %}"><label for="k-o">Objekt (für den Vergleich)</label><select id="k-o" name="objekt_id"><option value="">–</option>{% for v, l in objekte %}<option value="{{ v }}"{% if werte.get('objekt_id') == v|string %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="row-form">
+      <div class="field grow{% if errors.get('titel') %} has-error{% endif %}"><label for="k-t">Was genau</label><input id="k-t" name="titel" value="{{ werte.get('titel', '') }}" placeholder="z. B. Mietenspiegel, Baujahr bis 1918, normale Lage, 41–66 m²">{% if errors.get('titel') %}<small class="error">{{ errors.titel }}</small>{% endif %}</div>
+    </div>
+    <div class="row-form">
+      <div class="field{% if errors.get('stichtag') %} has-error{% endif %}"><label for="k-s">Stichtag</label><input id="k-s" name="stichtag" value="{{ werte.get('stichtag', '') }}" placeholder="TT.MM.JJJJ">{% if errors.get('stichtag') %}<small class="error">{{ errors.stichtag }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('veroeffentlicht_am') %} has-error{% endif %}"><label for="k-v">Veröffentlicht am</label><input id="k-v" name="veroeffentlicht_am" value="{{ werte.get('veroeffentlicht_am', '') }}" placeholder="TT.MM.JJJJ">{% if errors.get('veroeffentlicht_am') %}<small class="error">{{ errors.veroeffentlicht_am }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('einheit') %} has-error{% endif %}"><label for="k-e">Einheit</label><select id="k-e" name="einheit"><option value="">–</option>{% for k, t in einheiten %}<option value="{{ k }}"{% if werte.get('einheit') == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% if errors.get('einheit') %}<small class="error">{{ errors.einheit }}</small>{% endif %}</div>
+    </div>
+    <div class="row-form">
+      <div class="field{% if errors.get('wert') %} has-error{% endif %}"><label for="k-w">Wert</label><input id="k-w" name="wert" inputmode="decimal" value="{{ werte.get('wert', '') }}">{% if errors.get('wert') %}<small class="error">{{ errors.wert }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('spanne_von') %} has-error{% endif %}"><label for="k-sv">oder Spanne von</label><input id="k-sv" name="spanne_von" inputmode="decimal" value="{{ werte.get('spanne_von', '') }}">{% if errors.get('spanne_von') %}<small class="error">{{ errors.spanne_von }}</small>{% endif %}</div>
+      <div class="field{% if errors.get('spanne_bis') %} has-error{% endif %}"><label for="k-sb">bis</label><input id="k-sb" name="spanne_bis" inputmode="decimal" value="{{ werte.get('spanne_bis', '') }}">{% if errors.get('spanne_bis') %}<small class="error">{{ errors.spanne_bis }}</small>{% endif %}</div>
+    </div>
+    <div class="row-form">
+      <div class="field grow{% if errors.get('fundstelle') %} has-error{% endif %}"><label for="k-f">Fundstelle</label><input id="k-f" name="fundstelle" value="{{ werte.get('fundstelle', '') }}" placeholder="Bericht und Seite, Tabelle oder Link">{% if errors.get('fundstelle') %}<small class="error">{{ errors.fundstelle }}</small>{% endif %}</div>
+    </div>
+    <button type="submit">Erfassen</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Alle Marktwerte</h2>
+  {% if errors.get("storno") %}<p class="error" role="alert">{{ errors.storno }}</p>{% endif %}
+  <table class="cards"><thead><tr><th>Was</th><th>Stichtag</th><th class="num">Wert</th><th>Quelle und Lizenz</th><th></th></tr></thead>
+    <tbody>{% for p in punkte %}<tr><td data-label="Was">{{ p.titel }}{% if p.objekt %} <span class="small muted">· {{ p.objekt }}</span>{% endif %}<br><span class="small muted">{{ "Prüflauf" if p.erfasst == "abruf" else "von Hand" }}{% if p.fundstelle %} · {{ p.fundstelle }}{% endif %}</span></td>
+      <td data-label="Stichtag" class="nowrap">{{ p.stichtag }}{% if p.veroeffentlicht_am %}<br><span class="small muted">veröff. {{ p.veroeffentlicht_am }}</span>{% endif %}</td>
+      <td data-label="Wert" class="num">{% if p.wert is not none %}{{ fmt(p.wert) }}{% else %}{{ fmt(p.spanne_von) }} – {{ fmt(p.spanne_bis) }}{% endif %} <span class="small muted">{{ dict(einheiten).get(p.einheit, p.einheit) }}</span></td>
+      <td data-label="Quelle" class="small">{{ p.lizenz }}</td>
+      <td><form method="post" action="/markt/{{ p.id }}/storno" class="inline-form"><input name="grund" placeholder="Grund" aria-label="Grund der Stornierung"> <button type="submit" class="secondary">Stornieren</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Noch keine Marktwerte.</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="card">
+  <h2>Quellen</h2>
+  <table class="cards"><thead><tr><th>Quelle</th><th>Lizenz</th><th>Abruf</th><th>Hinweis</th></tr></thead>
+    <tbody>{% for q in quellen.values() %}{% if not q.nur_demo or demo %}<tr><td data-label="Quelle">{% if q.url %}<a href="{{ q.url }}" rel="noopener noreferrer">{{ q.name }}</a>{% else %}{{ q.name }}{% endif %}</td><td data-label="Lizenz" class="small">{{ q.lizenz }}</td>
+      <td data-label="Abruf">{{ "automatisch (Prüflauf)" if q.automatisch else "von Hand" }}</td><td data-label="Hinweis" class="small">{{ q.hinweis or "" }}</td></tr>{% endif %}{% endfor %}</tbody></table>
+  <h3>Ausgeschlossen</h3>
+  <ul class="small">{% for v in verboten %}<li><strong>{{ v.name }}</strong>: {{ v.grund }}</li>{% endfor %}</ul>
+  <h3>Prüflauf</h3>
+  <table class="cards small"><thead><tr><th>Zeit</th><th>Reihe</th><th class="num">neu</th><th class="num">revidiert</th><th>Ergebnis</th></tr></thead>
+    <tbody>{% for a in abrufe %}<tr><td data-label="Zeit">{{ a.at[:16]|replace("T", " ") }}</td><td data-label="Reihe">{{ reihen[a.reihe].titel if a.reihe in reihen else a.reihe }}</td><td data-label="neu" class="num">{{ a.neu }}</td><td data-label="revidiert" class="num">{{ a.geaendert }}</td><td data-label="Ergebnis" class="{{ 'warn' if a.fehler else '' }}">{{ a.fehler or "ok" }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Noch keine Lieferung vom Prüflauf (n8n ist noch nicht eingerichtet).</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

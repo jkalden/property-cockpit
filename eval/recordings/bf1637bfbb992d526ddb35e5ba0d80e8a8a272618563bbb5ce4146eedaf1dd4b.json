@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Kassenbon Backstube Morgenrot",
+  "absender": "Backstube Morgenrot",
+  "datum_text": "03.11.2026",
+  "brutto_text": "12,40",
+  "ust": [
+   {
+    "satz": 7,
+    "betrag_text": "0,81"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "LW",
+  "sicher": false,
+  "begruendung": "Kassenbon mit Gesamtbetrag und ausgewiesener MwSt, also ein Nachweis einer Zahlung; unsicher sind das Wort Brötchen und die Zuordnung zur Filiale Lindenweg."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2253,
+ "output_tokens": 632,
+ "kosten_usd": "0.0005413",
+ "fehler": null,
+ "stufe": "haiku"
+}

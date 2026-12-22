@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Quittung Schlüsseldienst Zylindertausch",
+  "absender": "Schl⟦?unleserlich⟧sseldienst Fix (erfunden)",
+  "datum_text": "28.11.2026",
+  "brutto_text": "89,25",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "14,25"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "SW",
+  "sicher": true,
+  "begruendung": "Quittung über bar bezahlten Zylindertausch in der Wohnung Seeweg 7, Betrag und MwSt sind klar lesbar; nur im Absendernamen ist ein Buchstabe unsicher."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2241,
+ "output_tokens": 239,
+ "kosten_usd": "0.006872",
+ "fehler": null,
+ "stufe": "sonnet"
+}

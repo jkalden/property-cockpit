@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Kündigung Lagerhalle bestätigen",
+  "absender": "Kistenlager Nord",
+  "datum_text": "27.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "HK",
+  "sicher": false,
+  "begruendung": "Der Brief verlangt die schriftliche Bestätigung des Eingangs einer Kündigung, also muss etwas getan werden; einige Wörter sind unsicher gelesen und es steht kein Frist-Datum für die Antwort da."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2426,
+ "output_tokens": 548,
+ "kosten_usd": "0.0005166",
+ "fehler": null,
+ "stufe": "haiku"
+}

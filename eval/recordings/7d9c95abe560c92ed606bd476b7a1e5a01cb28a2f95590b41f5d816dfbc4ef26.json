@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "termin",
+  "titel": "Abnahme Dach Lagerhalle Hafenkante",
+  "absender": "Dachdecker",
+  "datum_text": "05.01.2027",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": "05.01.2027",
+  "uhrzeit_text": "14 Uhr",
+  "objekt": "HK",
+  "sicher": true,
+  "begruendung": "Ein Treffen zur Dachabnahme an einem bestimmten Tag und einer Uhrzeit ist ein Termin."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2180,
+ "output_tokens": 173,
+ "kosten_usd": "0.0003045",
+ "fehler": null,
+ "stufe": "haiku"
+}

@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Kassenbon Backstube Morgenrot",
+  "absender": "Backstube Morgenrot (erfunden)",
+  "datum_text": "03.11.2026",
+  "brutto_text": "12,40",
+  "ust": [
+   {
+    "satz": 7,
+    "betrag_text": "0,81"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "LW",
+  "sicher": true,
+  "begruendung": "Es handelt sich um einen Kassenbon als Nachweis eines bezahlten Einkaufs; die unsichere Stelle betrifft nur eine Artikelbezeichnung, nicht die Beträge."
+ },
+ "modell": "claude-opus-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2253,
+ "output_tokens": 690,
+ "kosten_usd": "0.022812",
+ "fehler": null,
+ "stufe": "opus"
+}

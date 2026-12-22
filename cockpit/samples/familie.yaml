@@ -1,0 +1,112 @@
+# Invented sample family. NOTHING HERE IS REAL.
+# Postcodes start with 00 (none exist in Germany); every mail address ends in .example.
+# Loaded into the database from milestone 1 on; until then the tests check that it is consistent.
+name: Familie Harmsen (erfunden)
+
+personen:
+  - id: KH
+    name: Klaus Harmsen
+    rolle: Vater
+  - id: OH
+    name: Ole Harmsen
+    rolle: Sohn, Geschäftsführer
+
+rechtstraeger:
+  - id: NUF
+    name: Nordufer Beispiel-Immobilien GmbH
+    art: GmbH
+    gesellschafter:
+      - {halter: KH, quote: "70"}
+      - {halter: OH, quote: "30"}
+  - id: GBR-HK
+    name: GbR Hafenkante 3 (erfunden)
+    art: GbR
+    gesellschafter:
+      - {halter: KH, quote: "50"}
+      - {halter: NUF, quote: "50"}
+  - id: GBR-LW
+    name: GbR Lindenweg 12 (erfunden)
+    art: GbR
+    gesellschafter:
+      - {halter: OH, quote: "75"}
+      - {halter: KH, quote: "25"}
+
+objekte:
+  - id: HK
+    name: Gewerbehof Hafenkante
+    eigentuemer: GBR-HK
+    anschrift: Hafenkante 3, 00101 Lindhagen
+    einheiten:
+      - {id: HK-1, art: Gewerbe, nutzung: Fahrradwerkstatt, flaeche_m2: 180, ust_option: true}
+      - {id: HK-2, art: Lager, nutzung: Lagerhalle, flaeche_m2: 420, ust_option: true}
+      - {id: HK-3, art: Wohnung, nutzung: Wohnung, flaeche_m2: 68, ust_option: false}
+  - id: LW
+    name: Praxishaus Lindenweg
+    eigentuemer: GBR-LW
+    anschrift: Lindenweg 12, 00202 Ostermoor
+    einheiten:
+      - {id: LW-1, art: Gewerbe, nutzung: Physiotherapiepraxis, flaeche_m2: 140, ust_option: false}
+      - {id: LW-2, art: Gewerbe, nutzung: Bäckerei-Filiale, flaeche_m2: 75, ust_option: true}
+  - id: SW
+    name: Wohnung Seeweg
+    eigentuemer: OH
+    anschrift: Seeweg 7, 00303 Brookstedt
+    einheiten:
+      - {id: SW-1, art: Wohnung, nutzung: Wohnung, flaeche_m2: 54, ust_option: false}
+
+parteien:
+  - {id: M1, art: mieter, name: Speichenwerk Fahrräder (erfunden), mail: post@speichenwerk.example}
+  - {id: M2, art: mieter, name: Kistenlager Nord (erfunden), mail: info@kistenlager.example}
+  - {id: M3, art: mieter, name: Familie Ostrowski (erfunden), mail: ostrowski@mail.example}
+  - {id: M4, art: mieter, name: Physio am Lindenweg (erfunden), mail: praxis@physio-lindenweg.example}
+  - {id: M5, art: mieter, name: Backstube Morgenrot (erfunden), mail: filiale@morgenrot.example}
+  - {id: M6, art: mieter, name: Frau Petersen (erfunden), mail: petersen@mail.example}
+  - {id: B1, art: berater, name: Kanzlei Beispiel Steuerberatung (erfunden), mail: kanzlei@steuer.example}
+
+# Deliberately incomplete, so the demo's review list has something to show.
+steuerkonten:
+  - {rechtstraeger: NUF, finanzamt: Finanzamt Lindhagen (erfunden), steuerarten: "USt, KSt, GewSt", ust_zeitraum: jahr, dauerfrist: nein}
+  - {rechtstraeger: GBR-HK, finanzamt: Finanzamt Lindhagen (erfunden), steuerarten: "USt, Feststellung", ust_zeitraum: monat, dauerfrist: ja, versteuerung: ist}
+
+konten:
+  - {inhaber: GBR-HK, bezeichnung: Mietkonto Hafenkante, bank: Beispielbank (erfunden), zugriff: csv}
+  - {inhaber: GBR-LW, bezeichnung: Mietkonto Lindenweg, bank: Beispielbank (erfunden), zugriff: manuell}
+  # downloaded from the invented demo bank (samples/bank_demo.py); XX is not a country code
+  - {inhaber: NUF, bezeichnung: Geschäftskonto NUF, bank: Beispielbank (erfunden), iban: "XX66 0000 0000 0000 0066", zugriff: fints}
+
+# Leases with their rent account. "Mietkonto Lindenweg" has no import (access: manual), so the demo shows the
+# yes/no question there. Amounts are invented.
+vertraege:
+  - {kuerzel: HK-RAD, einheiten: [HK-1], mieter: M1, vermieter: GBR-HK, konto: Mietkonto Hafenkante, beginn: "2024-04-01", nettomiete: "1500,00", nebenkosten: "250,00", ust: ja, faellig_tag: 3, anpassung: keine}
+  - {kuerzel: HK-LAGER, einheiten: [HK-2], mieter: M2, vermieter: GBR-HK, konto: Mietkonto Hafenkante, beginn: "2025-01-01", nettomiete: "2100,00", nebenkosten: "300,00", ust: ja, faellig_tag: 3, anpassung: keine}
+  - {kuerzel: HK-WHG, einheiten: [HK-3], mieter: M3, vermieter: GBR-HK, konto: Mietkonto Hafenkante, beginn: "2023-08-01", nettomiete: "720,00", nebenkosten: "180,00", ust: nein, faellig_tag: 3, anpassung: keine}
+  - {kuerzel: LW-PHYSIO, einheiten: [LW-1], mieter: M4, vermieter: GBR-LW, konto: Mietkonto Lindenweg, beginn: "2022-01-01", nettomiete: "1650,00", nebenkosten: "260,00", ust: nein, faellig_tag: 3, anpassung: keine}
+
+# Values entered by the owner (invented). Seeweg has none on purpose: the overview shows "kein Wertansatz".
+wertansaetze:
+  - {objekt: HK, stichtag: "2021-06-30", wert: "1.450.000,00", methode: kaufpreis, quelle: Kaufvertrag (erfunden)}
+  - {objekt: LW, stichtag: "2025-03-31", wert: "920.000,00", methode: gutachten, quelle: Verkehrswertgutachten (erfunden)}
+
+massnahmen:
+  - {objekt: HK, einheit: HK-2, titel: Dach der Lagerhalle sanieren, art: instandhaltung, status: geplant, geplant_fuer: "2027-05", kosten_plan: "38.000,00", kosten_plan_quelle: Angebot Dachdecker (erfunden)}
+  - {objekt: LW, titel: Barrierefreier Zugang zur Praxis, art: investition, status: geplant, geplant_fuer: "2027", kosten_plan: "24.500,00", kosten_plan_quelle: eigene Schätzung nach Gespräch mit dem Mieter (erfunden)}
+
+# Invented market points (source "beispiel", accepted in demo folders only): two ranges to compare the own rents
+# with, and a short invented index series for the line chart.
+marktpunkte:
+  - {titel: "Gewerbemieten Lindhagen, Hallen und Werkstätten (erfunden)", objekt: HK, stichtag: "2025-12-31", spanne_von: "5,50", spanne_bis: "8,00", einheit: eur_m2_monat}
+  - {titel: "Praxis- und Ladenmieten Ostermoor (erfunden)", objekt: LW, stichtag: "2025-12-31", spanne_von: "9,00", spanne_bis: "13,50", einheit: eur_m2_monat}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2024-03-31", wert: "100", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2024-06-30", wert: "101,2", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2024-09-30", wert: "100,8", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2024-12-31", wert: "102,5", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2025-03-31", wert: "103,9", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2025-06-30", wert: "104,4", einheit: index}
+  - {titel: "Preisindex Gewerbe Nord (erfunden)", stichtag: "2025-09-30", wert: "106,1", einheit: index}
+
+vorgaenge:
+  - {titel: Dach der Lagerhalle sanieren, objekt: HK, beschreibung: Drei Angebote einholen und mit Kistenlager Nord einen Termin abstimmen.}
+
+pruefpunkte:
+  - {kuerzel: D1, frage: "Gilt die USt-Option der Bäckerei auch für die neue Nebenfläche?", blockiert: UStVA GbR Lindenweg}
+  - {kuerzel: D2, frage: "Wem gehört der Stellplatz hinter der Wohnung Seeweg?", blockiert: Stammdaten Seeweg}

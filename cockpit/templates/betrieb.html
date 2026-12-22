@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Betrieb · Cockpit{% endblock %}
+{% block main %}
+<h1>Betrieb</h1>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+
+<section class="card">
+  <h2>Sicherheit</h2>
+  <dl class="facts">
+    <dt>Datenordner</dt><dd>{{ "echte Daten" if sicherheit.kind == "real" else "Demo" }} <span class="muted">({{ sicherheit.data_id }})</span></dd>
+    <dt>Datenbank verschlüsselt</dt>
+    <dd>{% if sicherheit.db_encrypted %}ja{% elif sicherheit.kind == "demo" %}nein (Demo, nur erfundene Daten){% else %}<strong class="error">nein</strong>{% endif %}</dd>
+    <dt>Tresor</dt><dd>{{ sicherheit.keyring }}</dd>
+    <dt>Zugriff übers VPN</dt><dd>{% if sicherheit.tailscale_login %}nur mit deinem Tailscale-Konto{% else %}<span class="muted">kein Tailscale-Konto hinterlegt</span>{% endif %}{% if sicherheit.secure_cookie %} · HTTPS{% endif %}</dd>
+    <dt>Letztes Backup</dt>
+    <dd>{% if sicherheit.last_backup %}{{ sicherheit.last_backup.at }} <span class="muted">{{ sicherheit.last_backup.note }}</span>{% else %}<strong class="warn">noch keins</strong>{% endif %}</dd>
+  </dl>
+  <h3>Zugangsdaten</h3>
+  <p class="muted small">Nur wo sie liegen, nie ihr Wert.</p>
+  <table><thead><tr><th>Name</th><th>gesetzt</th><th>Quelle</th></tr></thead><tbody>
+  {% for s in sicherheit.secrets %}<tr><td>{{ s.name }}</td><td>{{ "ja" if s.set else "nein" }}</td><td>{{ s.source }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<section class="card">
+  <h2>Abläufe</h2>
+  <p class="muted">n8n stößt die Abläufe über einen signierten Aufruf an; ausgeführt werden sie hier, mit den Zugangsdaten aus dem Tresor. Bleibt ein Anstoß aus, steht eine Warnung auf der Übersicht.</p>
+  <table><thead><tr><th>Ablauf</th><th>alle</th><th>zuletzt</th><th>von n8n zuletzt</th><th></th></tr></thead><tbody>
+  {% for j in jobs %}
+    <tr>
+      <td>{{ j.titel }}{% if j.ueberfaellig %} <strong class="warn">überfällig</strong>{% endif %}</td>
+      <td>{{ j.intervall_h }} h</td>
+      <td>{% if j.letzter %}{{ j.letzter.start[:16]|replace("T", " ") }} {% if j.letzter.ok %}ok{% elif j.letzter.ok == 0 %}<span class="error">Fehler: {{ j.letzter.fehler }}</span>{% else %}läuft{% endif %}{% else %}<span class="muted">nie</span>{% endif %}</td>
+      <td>{{ j.letzter_n8n[:16]|replace("T", " ") if j.letzter_n8n else "nie" }}</td>
+      <td><form method="post" action="/betrieb/ablauf/{{ j.name }}" class="inline"><button type="submit" class="link">jetzt starten</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody></table>
+</section>
+
+<section class="card">
+  <h2>Kalender-Abo fürs iPhone</h2>
+  {% if abo_url %}
+  <p class="warn">Diese Adresse wird nur jetzt angezeigt. Wer sie kennt, sieht die Termine und Fristen (nur Titel und Datum, keine Beträge); sie funktioniert nur über das VPN.</p>
+  <p><code class="break">{{ abo_url }}</code></p>
+  <p class="muted small">iPhone: Einstellungen → Kalender → Accounts → Account hinzufügen → Andere → Kalenderabo hinzufügen.</p>
+  {% else %}
+  <p class="muted">{{ "Ein Abo ist eingerichtet." if abo else "Noch kein Abo." }} Eine neue Adresse macht die alte ungültig.</p>
+  {% endif %}
+  <form method="post" action="/betrieb/kalender-abo"><button type="submit">{{ "Neue Abo-Adresse erzeugen" if abo else "Abo-Adresse erzeugen" }}</button></form>
+</section>
+
+<section class="card">
+  <h2>Fristen verfolgen ab</h2>
+  <form method="post" action="/betrieb/fristen-ab" class="row-form">
+    <div class="field"><label for="b-ab">Datum</label><input id="b-ab" name="fristen_ab" type="date" value="{{ fristen_ab }}"></div>
+    <button type="submit">Speichern</button>
+  </form>
+  <p class="muted small">Frühere Fristen gelten nicht als überfällig, weil das Cockpit nicht wissen kann, ob sie eingehalten wurden. Einblenden lassen sie sich im <a href="/kalender?vorher=1">Kalender</a>, etwa um eine Verlängerung einzutragen.</p>
+</section>
+
+<section class="card">
+  <h2>Mieteingänge prüfen ab</h2>
+  <form method="post" action="/betrieb/mieten-ab" class="row-form">
+    <div class="field"><label for="b-mab">Monat (JJJJ-MM)</label><input id="b-mab" name="mieten_ab" value="{{ mieten_ab }}"></div>
+    <button type="submit">Speichern</button>
+  </form>
+  <p class="muted small">Der erste Monat, für den Kontoauszüge vorliegen. Frühere Monate bewertet das Cockpit nicht, sonst gälten sie alle als unbezahlt.</p>
+</section>
+
+<section class="card">
+  <h2>Interner Zieltermin für die UStVA</h2>
+  <form method="post" action="/betrieb/zieltag" class="row-form">
+    <div class="field"><label for="b-ziel">Tag im Fristmonat</label><input id="b-ziel" name="zieltag" type="text" inputmode="numeric" value="{{ zieltag }}"></div>
+    <button type="submit">Speichern</button>
+  </form>
+  <p class="muted small">Gesetzlich gilt der 10. (mit Dauerfristverlängerung einen Monat später). Der Zieltermin ist dein eigener Puffer; fällt er auf ein Wochenende, gilt der Werktag davor.</p>
+</section>
+
+<section class="card">
+  <h2>Protokoll</h2>
+  <table><thead><tr><th>Zeit (UTC)</th><th>Wer</th><th>Was</th><th>Notiz</th></tr></thead><tbody>
+  {% for e in sicherheit.entries %}<tr><td class="small">{{ e.at[:16]|replace("T", " ") }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td><td class="small">{{ e.note or "" }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Noch keine Einträge.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

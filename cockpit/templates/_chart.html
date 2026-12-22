@@ -1,0 +1,57 @@
+{# A bar chart rendered on the server: one series, no JavaScript. Hover shows a native tooltip per bar; the table
+   below the chart is the accessible view of the same numbers. Colours from app.css (--series, validated light/dark). #}
+{% macro balken(c, reihe, titel, euro) -%}
+<figure class="chart">
+  <svg viewBox="0 0 {{ c.breite }} {{ c.hoehe }}" role="img" aria-label="{{ titel }}" class="chart-svg">
+    {% for g in c.gitter %}<line x1="{{ c.links }}" x2="{{ c.rechts }}" y1="{{ g.y }}" y2="{{ g.y }}" class="chart-grid"/>
+    <text x="{{ c.links - 6 }}" y="{{ g.y + 4 }}" text-anchor="end" class="chart-axis">{{ euro(g.cent)|replace(",00 €", " €") }}</text>{% endfor %}
+    <line x1="{{ c.links }}" x2="{{ c.rechts }}" y1="{{ c.basis }}" y2="{{ c.basis }}" class="chart-base"/>
+    {% for b in c.bars %}<g class="chart-hit"><rect x="{{ b.slot_x }}" y="8" width="{{ b.slot_w }}" height="{{ c.basis - 8 }}" class="chart-target"/>
+      {% if b.h > 0 %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="4" class="chart-bar"/>
+      <rect x="{{ b.x }}" y="{{ c.basis - b.fuss }}" width="{{ b.w }}" height="{{ b.fuss }}" class="chart-bar"/>{% endif %}
+      <title>{{ b.monat }}: {{ euro(b.cent) }}</title></g>
+    {% if loop.index0 % 2 == 1 or loop.last %}<text x="{{ b.x + b.w / 2 }}" y="{{ c.hoehe - 6 }}" text-anchor="middle" class="chart-axis">{{ b.label }}</text>{% endif %}{% endfor %}
+  </svg>
+  <figcaption class="small muted">{{ titel }}</figcaption>
+  <details><summary class="small">als Tabelle</summary>
+    <table class="small"><thead><tr><th>Monat</th><th class="num">Betrag</th></tr></thead>
+      <tbody>{% for m, cent in reihe %}<tr><td>{{ m }}</td><td class="num">{{ euro(cent) }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{# One line (2 px) with a recessive grid, an end dot, and a native tooltip per point (hover dot on a larger hit
+   target). One series per chart: different index bases go into separate small charts, never onto a second axis. #}
+{% macro linie(c, werte, titel, fmt, einheit) -%}
+<figure class="chart">
+  {% if c.leer %}<p class="muted small">Noch keine Werte.</p>{% else %}
+  <svg viewBox="0 0 {{ c.breite }} {{ c.hoehe }}" role="img" aria-label="{{ titel }}" class="chart-svg">
+    {% for g in c.gitter %}<line x1="{{ c.links }}" x2="{{ c.rechts }}" y1="{{ g.y }}" y2="{{ g.y }}" class="chart-grid"/>
+    <text x="{{ c.links - 6 }}" y="{{ g.y + 4 }}" text-anchor="end" class="chart-axis">{{ fmt(g.wert) }}</text>{% endfor %}
+    <polyline points="{{ c.pfad }}" class="chart-line"/>
+    <circle cx="{{ c.letzter.x }}" cy="{{ c.letzter.y }}" r="4" class="chart-dot"/>
+    {% for p in c.punkte %}<g class="chart-hit"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="10" class="chart-target"/>
+      <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" class="chart-pt"/><title>{{ p.stichtag }}: {{ fmt(p.wert) }} {{ einheit }}</title></g>{% endfor %}
+    {% for p in c.achse %}<text x="{{ p.x }}" y="{{ c.hoehe - 4 }}" text-anchor="{{ 'start' if loop.first and not loop.last else 'end' }}" class="chart-axis">{{ p.stichtag[:7] }}</text>{% endfor %}
+  </svg>{% endif %}
+  <figcaption class="small muted">{{ titel }}</figcaption>
+  <details><summary class="small">als Tabelle</summary>
+    <table class="small"><thead><tr><th>Stichtag</th><th class="num">Wert</th></tr></thead>
+      <tbody>{% for s, w in werte|reverse %}<tr><td>{{ s }}</td><td class="num">{{ fmt(w) }} {{ einheit }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{# A market range as a band on a scale from 0, with a marker for the own value. Labels wear text colours. #}
+{% macro spanne(g, von, bis, eigen, fmt, einheit) -%}
+<svg viewBox="0 0 {{ g.breite }} 46" role="img" aria-label="Spanne {{ fmt(von) }} bis {{ fmt(bis) }} {{ einheit }}{% if eigen is not none %}, eigene Miete {{ fmt(eigen) }}{% endif %}" class="chart-svg">
+  <line x1="{{ g.x_null }}" x2="{{ g.x_max }}" y1="24" y2="24" class="chart-grid"/>
+  <text x="{{ g.x_null }}" y="44" text-anchor="start" class="chart-axis">0</text>
+  {% if g.ende_frei %}<text x="{{ g.x_max }}" y="44" text-anchor="end" class="chart-axis">{{ fmt(g.oben) }} {{ einheit }}</text>{% endif %}
+  <g class="chart-hit"><rect x="{{ g.x_von }}" y="16" width="{{ [g.w, 2]|max }}" height="16" rx="4" class="chart-band"/><title>Markt: {{ fmt(von) }} bis {{ fmt(bis) }} {{ einheit }}</title></g>
+  <text x="{{ g.x_von }}" y="44" text-anchor="middle" class="chart-axis">{{ fmt(von) }}</text>
+  <text x="{{ g.x_von + g.w }}" y="44" text-anchor="middle" class="chart-axis">{{ fmt(bis) }}</text>
+  {% if g.x_eigen is not none %}<g class="chart-hit"><line x1="{{ g.x_eigen }}" x2="{{ g.x_eigen }}" y1="10" y2="38" class="chart-eigen"/><title>eigene Nettomiete: {{ fmt(eigen) }} {{ einheit }}</title></g>
+  <text x="{{ g.x_eigen }}" y="9" text-anchor="middle" class="chart-label">eigen {{ fmt(eigen) }}</text>{% endif %}
+</svg>
+{%- endmacro %}

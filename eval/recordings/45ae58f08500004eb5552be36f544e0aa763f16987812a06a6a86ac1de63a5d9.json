@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "termin",
+  "titel": "Gutachter-Besichtigung Sturmschaden",
+  "absender": "Küstenversicherung AG",
+  "datum_text": "30.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": "20.12.2026",
+  "uhrzeit_text": "14:00 Uhr",
+  "objekt": "HK",
+  "sicher": false,
+  "begruendung": "Das Schreiben kündigt eine Besichtigung am 20.12.2026 um 14:00 Uhr an; der Absendername ist jedoch an einer Stelle unsicher gelesen."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2261,
+ "output_tokens": 563,
+ "kosten_usd": "0.0005076",
+ "fehler": null,
+ "stufe": "haiku"
+}

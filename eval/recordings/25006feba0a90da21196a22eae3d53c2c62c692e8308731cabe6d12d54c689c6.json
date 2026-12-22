@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "K⟦?ü⟧stenversicherung AG (erfunden) ⟦?–⟧ Schadenabteilung\n30.11.2026\nIhr Schaden 2026-S-123 (Sturm, Hafenkante 3)\nUnser Gutachter besichtigt den Schaden am 20.12.2026 um 14:00 Uhr vor Ort."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 891,
+ "output_tokens": 135,
+ "kosten_usd": "0.003132",
+ "fehler": null,
+ "stufe": "sonnet"
+}

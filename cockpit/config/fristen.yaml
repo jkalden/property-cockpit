@@ -1,0 +1,49 @@
+# Deadline rules. Each names its legal source; the dates are computed in cockpit/fristen.py.
+# Texts are fixed recommendations per kind of deadline, written by hand, not by a model. No tax advice.
+
+ustva:
+  rechtsquelle: "§ 18 Abs. 1 UStG (10. Tag nach Ablauf des Voranmeldungszeitraums); § 108 Abs. 3 AO"
+  rechtsquelle_dfv: "§§ 46-48 UStDV (Dauerfristverlängerung: einen Monat später)"
+  empfehlung: "Mieteingänge des Zeitraums prüfen, Belege vollständig erfassen, Voranmeldung vorbereiten und übermitteln; Zahlung so anweisen, dass sie bis zur Frist eingeht."
+
+sondervorauszahlung:
+  rechtsquelle: "§ 47 und § 48 Abs. 1 UStDV (Antrag bis zum Termin der Voranmeldung für Januar); § 108 Abs. 3 AO"
+  empfehlung: "Antrag auf Dauerfristverlängerung mit Sondervorauszahlung (1/11 der Vorauszahlungen des Vorjahres) übermitteln und zahlen."
+
+jahreserklaerung:
+  rechtsquelle: "§ 149 Abs. 2 AO (sieben Monate nach Ablauf des Kalenderjahres); § 108 Abs. 3 AO"
+  empfehlung: "Arbeitsblatt der Erklärung prüfen, offene Belege klären, Erklärung übermitteln. Eine Fristverlängerung hier mit Grund eintragen."
+  namen:
+    ust: "Umsatzsteuererklärung"
+    kst: "Körperschaftsteuererklärung"
+    gewst: "Gewerbesteuererklärung"
+    feststellung: "Feststellungserklärung"
+    est: "Einkommensteuererklärung"
+
+minijob_zahlung:
+  rechtsquelle: "§ 23 Abs. 1 Satz 2 SGB IV (drittletzter Bankarbeitstag des Monats der Beschäftigung); Pauschsteuer 2 % ebenso, § 40a Abs. 6 EStG"
+  empfehlung: "Beiträge, Umlagen und Pauschsteuer an die Minijob-Zentrale zahlen oder den Lastschrifteinzug prüfen; maßgebend ist der Eingang auf deren Konto."
+  hinweis: "Bankarbeitstage nach der Minijob-Zentrale: ohne Wochenende, Feiertage in NRW, 24.12. und 31.12."
+
+minijob_nachweis:
+  rechtsquelle: "§ 28f Abs. 3 Satz 1 SGB IV (zwei Arbeitstage vor Fälligkeit); Minijob-Zentrale: bis 24 Uhr des Tages vor dem fünftletzten Bankarbeitstag"
+  empfehlung: "Beitragsnachweis für den Monat an die Minijob-Zentrale übermitteln (mit Steuernummer, wenn die Pauschsteuer enthalten ist)."
+  hinweis: "Keine Lohnsteuer-Anmeldung berechnet: angenommen ist die Pauschsteuer von 2 % über die Minijob-Zentrale. Bei 20 % pauschal oder individueller Lohnsteuer kommt die Lohnsteuer-Anmeldung zum 10. dazu (§ 41a EStG)."
+
+minijob_jahresmeldung:
+  rechtsquelle: "§ 10 DEÜV (Jahresmeldung bis 15. Februar); § 28a Abs. 2a SGB IV (UV-Jahresmeldung bis 16. Februar)"
+  empfehlung: "Jahresmeldung und UV-Jahresmeldung für das Vorjahr an die Minijob-Zentrale übermitteln."
+  hinweis: "Ohne Verschiebung bei Wochenende oder Feiertag angezeigt; ob § 26 SGB X hier verschiebt, ist nicht geprüft."
+
+offenlegung:
+  rechtsquelle: "§ 325 Abs. 1a HGB (spätestens ein Jahr nach dem Abschlussstichtag)"
+  empfehlung: "Jahresabschluss beim Unternehmensregister einreichen."
+  hinweis: "Ohne Verschiebung bei Wochenende oder Feiertag angezeigt; ob § 108 Abs. 3 AO oder § 193 BGB hier gilt, ist nicht geprüft."
+
+vertragsende:
+  rechtsquelle: "Mietvertrag (Ende der festen Laufzeit)"
+  empfehlung: "Verlängerungs-, Options- und Kündigungsfristen in lease-desk prüfen; sie liegen vor diesem Datum."
+
+mietstufe:
+  rechtsquelle: "Mietvertrag (Staffel, Nachtrag oder Anpassung)"
+  empfehlung: "Ab diesem Monat den neuen Betrag beim Mieteingang erwarten; der Mieter zahlt oft zunächst den alten weiter."

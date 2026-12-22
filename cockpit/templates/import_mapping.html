@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Spalten zuordnen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/mieten/import">← neu hochladen</a></p>
+<h1>Spalten zuordnen</h1>
+<p class="muted">Erkannt: {{ delim }} als Trennzeichen, Zeichensatz {{ enc }}. Gib an, welche Spalte was enthält; das gilt künftig für dieses Konto, solange die Kopfzeile gleich bleibt.</p>
+
+<section class="card">
+  <h2>Die ersten Zeilen der Datei</h2>
+  <div class="scroll"><table class="raw"><tbody>
+  {% for r in rows %}<tr{% if loop.index0 == kopfzeile %} class="hdr"{% endif %}><th>{{ loop.index0 }}</th>{% for c in r %}<td>{{ c|truncate(40) }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="card narrow-wide">
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/mieten/import/{{ token }}/spalten">
+    <input type="hidden" name="konto_id" value="{{ konto_id }}">
+    <div class="row-form">
+      <div class="field{% if errors.get('kopfzeile') %} has-error{% endif %}"><label for="m-kz">Kopfzeile ist Zeile</label><input id="m-kz" name="kopfzeile" inputmode="numeric" value="{{ kopfzeile }}"></div>
+      <button type="submit" name="nur_kopfzeile" value="1" class="secondary">Kopfzeile übernehmen</button>
+    </div>
+    {% for name, label in felder %}
+    <div class="field{% if errors.get(name) %} has-error{% endif %}"><label for="m-{{ name }}">{{ label }}</label>
+      <select id="m-{{ name }}" name="{{ name }}"><option value="">– keine –</option>
+        {% for c in header %}<option value="{{ loop.index0 }}"{% if values.get(name)|string == loop.index0|string %} selected{% endif %}>{{ loop.index0 }}: {{ c|truncate(40) }}</option>{% endfor %}
+      </select>{% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}</div>
+    {% endfor %}
+    <div class="row-form">
+      <div class="field{% if errors.get('datumsformat') %} has-error{% endif %}"><label for="m-df">Datumsformat</label>
+        <select id="m-df" name="datumsformat">{% for v, l in formate %}<option value="{{ v }}"{% if values.get('datumsformat') == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field{% if errors.get('dezimal') %} has-error{% endif %}"><label for="m-dz">Dezimalzeichen</label>
+        <select id="m-dz" name="dezimal"><option value=","{% if values.get('dezimal') == ',' %} selected{% endif %}>Komma (1.234,56)</option><option value="."{% if values.get('dezimal') == '.' %} selected{% endif %}>Punkt (1234.56)</option></select></div>
+    </div>
+    <button type="submit">Speichern und Vorschau</button>
+  </form>
+</section>
+{% endblock %}

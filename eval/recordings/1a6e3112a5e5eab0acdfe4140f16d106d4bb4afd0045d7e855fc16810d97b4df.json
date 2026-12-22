@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "termin",
+  "titel": "Termin Steuerberater Kanzlei",
+  "absender": null,
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": "17.12.",
+  "uhrzeit_text": "9 Uhr",
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Das Dokument nennt einen festen Termin mit Tag und Uhrzeit, ohne Objektbezug."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2169,
+ "output_tokens": 149,
+ "kosten_usd": "0.0002914",
+ "fehler": null,
+ "stufe": "haiku"
+}

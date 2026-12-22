@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Unterlagen für Einkommensteuererklärung 2025 senden",
+  "absender": "Kanzlei Beispiel Steuerberatung (erfunden)",
+  "datum_text": "29.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": "15.01.202⟦?6⟧",
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Die Kanzlei bittet um Nebenkostenabrechnung 2025 und Belege zu Erhaltungsaufwendungen bis zum 15.01.202 mit unsicher gelesener letzter Ziffer, daher Aufgabe mit unsicherem Fälligkeitsdatum."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2342,
+ "output_tokens": 584,
+ "kosten_usd": "0.0005262",
+ "fehler": null,
+ "stufe": "haiku"
+}

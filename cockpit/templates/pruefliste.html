@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Prüfliste · Cockpit{% endblock %}
+{% block main %}
+<h1>Prüfliste</h1>
+
+<section class="card">
+  <div class="head-row"><h2>Offene Fragen <span class="muted">({{ offen|length }})</span></h2><a class="btn" href="/neu/pruefpunkt">Neu</a></div>
+  {% for p in offen %}
+  <div class="pp">
+    <p><strong>{{ p.kuerzel or ("#" ~ p.id) }}</strong> {{ p.frage }}{% if p.blockiert %} <span class="muted">· blockiert: {{ p.blockiert }}</span>{% endif %}</p>
+    <form method="post" action="/e/pruefpunkt/{{ p.id }}/antwort" class="row-form">
+      <div class="field grow"><label for="pp-{{ p.id }}">Antwort</label><input id="pp-{{ p.id }}" name="antwort" type="text"></div>
+      <button type="submit">Erledigt</button>
+      <a href="/e/pruefpunkt/{{ p.id }}">bearbeiten</a>
+    </form>
+  </div>
+  {% else %}<p class="muted">Keine offenen Fragen.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <h2>Automatische Hinweise <span class="muted">({{ hints|length }})</span></h2>
+  <p class="muted">Aus den Stammdaten berechnet; sie verschwinden, sobald die Angaben vollständig sind.</p>
+  <ul class="hints">
+  {% for h in hints %}<li class="{{ h.schwere }}"><a href="{{ h.link }}">{{ h.text }}</a></li>
+  {% else %}<li class="muted">Keine.</li>{% endfor %}
+  </ul>
+</section>
+
+{% if erledigt %}
+<section class="card">
+  <h2>Erledigt <span class="muted">({{ erledigt|length }})</span></h2>
+  <table><thead><tr><th>Frage</th><th>Antwort</th><th>am</th><th></th></tr></thead><tbody>
+  {% for p in erledigt %}
+    <tr><td><strong>{{ p.kuerzel or ("#" ~ p.id) }}</strong> {{ p.frage }}</td><td>{{ p.antwort }}</td><td>{{ p.erledigt_am }}</td>
+      <td><form method="post" action="/e/pruefpunkt/{{ p.id }}/wieder-oeffnen" class="inline"><button type="submit" class="link">wieder öffnen</button></form></td></tr>
+  {% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+{% endblock %}

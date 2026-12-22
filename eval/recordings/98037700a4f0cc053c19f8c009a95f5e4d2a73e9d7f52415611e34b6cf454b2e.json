@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "pruefung",
+  "titel": "Kassenbon Backstube Morgenrot",
+  "absender": "Backstube Morgenrot",
+  "datum_text": "03.11.2026",
+  "brutto_text": "12,40",
+  "ust": [
+   {
+    "satz": 7,
+    "betrag_text": "0,81"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Kassenbon wäre ein Beleg, aber die Positionen sind nicht stimmig (5,80+2,40+4,20 ergibt 12,40, die Position Brötchen ist jedoch unsicher gelesen) und ein Bezug zum Objekt ist unklar, daher Prüfung."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2253,
+ "output_tokens": 244,
+ "kosten_usd": "0.006946",
+ "fehler": null,
+ "stufe": "sonnet"
+}

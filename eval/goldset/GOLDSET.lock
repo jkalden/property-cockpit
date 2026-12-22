@@ -1,0 +1,8 @@
+{
+  "file": "dokumente.yaml",
+  "sha256": "d37bbd7409ca2323389ad5015f40a77547547079c9cd92ed20957e6f337602f1",
+  "documents": 30,
+  "test": 22,
+  "dev": 8,
+  "locked_at": "2026-12-02T13:03:35+00:00"
+}

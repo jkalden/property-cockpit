@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Neuen Betrag Speichenwerk schriftlich bestätigen lassen",
+  "absender": null,
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Die eigene Telefonnotiz verlangt, die telefonisch genannte Änderung von 1.500 auf 1.600 netto ab Januar schriftlich bestätigen zu lassen; ein Objekt wird nicht genannt."
+ },
+ "modell": "claude-opus-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2186,
+ "output_tokens": 506,
+ "kosten_usd": "0.018864",
+ "fehler": null,
+ "stufe": "opus"
+}

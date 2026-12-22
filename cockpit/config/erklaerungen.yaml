@@ -1,0 +1,86 @@
+# Lines of the annual returns the cockpit prepares worksheets for, one catalog per form and year, each with its source.
+# Read on 02.12.2026; [B] primary source read, [B*] official form read in an unchanged copy on a third-party site,
+# [U] not verified. A line without a verified number has `zeile: null` / `kz: null` and is shown as "nicht belegt".
+# A year without a catalog gets no worksheet: forms are not guessed.
+#
+# Values (`wert`):
+#   posten:<key>        a Posten from erklaerungen.jahreswerte (cash basis, § 11 EStG)
+#   summe_einnahmen     all income Posten;   summe_wk  all expense Posten;   ueberschuss  income - expenses
+#   ust:<key>           annual VAT: bmg_ust19, bmg_ust7, bmg_frei, steuer, vorsteuer, verbleibend, soll, abschluss
+# Amounts are shown in euro and cent; rounding to full euros is not applied, since no source for these forms was read.
+
+formulare:
+  ust_jahr:
+    titel: Umsatzsteuererklärung (USt 2 A)
+    fuer: ust                      # tax accounts with a VAT pre-return
+    jahre:
+      2025:
+        quelle: "BMF-Schreiben vom 09.12.2024, Vordruckmuster USt 2 A 2025 [B*, amtlicher Text in unveränderter Kopie]"
+        felder:
+          - {zeile: "22", kz: "177", text: "Steuerpflichtige Umsätze 19 % (Bemessungsgrundlage)", wert: "ust:bmg_ust19"}
+          - {zeile: "25", kz: "275", text: "Steuerpflichtige Umsätze 7 % (Bemessungsgrundlage)", wert: "ust:bmg_ust7"}
+          - {zeile: "37", kz: null, text: "Summe Umsatzsteuer", wert: "ust:steuer"}
+          - {zeile: "46", kz: "286", text: "Steuerfreie Umsätze ohne Vorsteuerabzug, § 4 Nr. 12 UStG", wert: "ust:bmg_frei"}
+          - {zeile: "79", kz: "320", text: "Vorsteuerbeträge aus Rechnungen", wert: "ust:vorsteuer"}
+          - {zeile: "118", kz: "816", text: "Verbleibende Umsatzsteuer / verbleibender Überschuss", wert: "ust:verbleibend"}
+          - {zeile: "119", kz: null, text: "Vorauszahlungssoll (einschließlich Sondervorauszahlung)", wert: "ust:soll"}
+          - {zeile: "120", kz: "820", text: "Abschlusszahlung / Erstattung", wert: "ust:abschluss"}
+      2026:
+        quelle: "BMF-Schreiben vom 29.12.2025, GZ III C 3 - S 7344/00040/008/034, Vordruckmuster USt 2 A 2026 [B]"
+        felder:
+          - {zeile: "24", kz: "177", text: "Steuerpflichtige Umsätze 19 % (Bemessungsgrundlage)", wert: "ust:bmg_ust19"}
+          - {zeile: "27", kz: "275", text: "Steuerpflichtige Umsätze 7 % (Bemessungsgrundlage)", wert: "ust:bmg_ust7"}
+          - {zeile: "41", kz: null, text: "Summe Umsatzsteuer", wert: "ust:steuer"}
+          - {zeile: "51", kz: "286", text: "Steuerfreie Umsätze ohne Vorsteuerabzug, § 4 Nr. 12 UStG", wert: "ust:bmg_frei"}
+          - {zeile: "85", kz: "320", text: "Vorsteuerbeträge aus Rechnungen", wert: "ust:vorsteuer"}
+          - {zeile: "124", kz: "816", text: "Verbleibende Umsatzsteuer / verbleibender Überschuss", wert: "ust:verbleibend"}
+          - {zeile: "125", kz: null, text: "Vorauszahlungssoll (einschließlich Sondervorauszahlung)", wert: "ust:soll"}
+          - {zeile: "126", kz: "820", text: "Abschlusszahlung / Erstattung", wert: "ust:abschluss"}
+
+  anlage_v:
+    titel: Anlage V (Einkommensteuer, je Grundstück)
+    fuer: person
+    jahre:
+      2025:
+        quelle: "Amtlicher Vordruck Anlage V 2025, Stand September 2025 [B*, unveränderte Kopie]"
+        felder:
+          - {zeile: "13-15", kz: "01", text: "Mieteinnahmen für Wohnungen", wert: "posten:miete_wohnung"}
+          - {zeile: "16-18", kz: "02", text: "Mieteinnahmen für andere Räume", wert: "posten:miete_andere"}
+          - {zeile: "20", kz: "04", text: "Umlagen (laufend)", wert: "posten:umlagen"}
+          - {zeile: "27", kz: "09", text: "Vereinnahmte Umsatzsteuer", wert: "posten:ust_vereinnahmt"}
+          - {zeile: "28", kz: "10", text: "Vom Finanzamt erstattete Umsatzsteuer", wert: "posten:ust_vom_fa"}
+          - {zeile: null, kz: null, text: "Summe der Einnahmen", wert: "summe_einnahmen"}
+          - {zeile: "33-35", kz: "30", text: "AfA Gebäude (deine Angabe)", wert: "posten:afa"}
+          - {zeile: "46-48", kz: "33", text: "Schuldzinsen", wert: "posten:schuldzinsen"}
+          - {zeile: "55", kz: "36", text: "Erhaltungsaufwand, im Jahr voll abziehbar", wert: "posten:erhaltung"}
+          - {zeile: "73-75", kz: "52", text: "Umgelegte Kosten", wert: "posten:umgelegt"}
+          - {zeile: "76-78", kz: "48", text: "Nicht umgelegte Kosten", wert: "posten:nicht_umgelegt"}
+          - {zeile: "79", kz: "58", text: "An das Finanzamt gezahlte Umsatzsteuer", wert: "posten:ust_an_fa"}
+          - {zeile: "80-82", kz: "49", text: "Sonstige Kosten", wert: "posten:sonstige_wk"}
+          - {zeile: "83", kz: null, text: "Summe der Werbungskosten", wert: "summe_wk"}
+          - {zeile: "84", kz: "59", text: "In den Werbungskosten enthaltene Vorsteuer", wert: "posten:vorsteuer_gezahlt"}
+          - {zeile: "85", kz: null, text: "Überschuss", wert: "ueberschuss"}
+
+  fe_v_objekt:
+    titel: Anlage FE-V-Objekt (Feststellung, je Grundstück)
+    fuer: gemeinschaft             # partnerships; the result is split to the partners
+    jahre:
+      2025:
+        quelle: "Anleitung zur Feststellungserklärung 2025, Stand September 2025 [B*], ELSTER-Hilfe Feststellung 2025 [B]; Kennzahlen nicht gefunden"
+        felder:
+          - {zeile: "11-13", kz: null, text: "Mieteinnahmen für Wohnungen", wert: "posten:miete_wohnung"}
+          - {zeile: "14-16", kz: null, text: "Mieteinnahmen für andere Räume (ohne Umlagen und USt)", wert: "posten:miete_andere"}
+          - {zeile: "18", kz: null, text: "Umlagen (laufend)", wert: "posten:umlagen"}
+          - {zeile: "25", kz: null, text: "Vereinnahmte Umsatzsteuer", wert: "posten:ust_vereinnahmt"}
+          - {zeile: null, kz: null, text: "Vom Finanzamt erstattete Umsatzsteuer (Zeile nicht belegt)", wert: "posten:ust_vom_fa"}
+          - {zeile: null, kz: null, text: "Summe der Einnahmen", wert: "summe_einnahmen"}
+          - {zeile: "31-33", kz: null, text: "AfA Gebäude (deine Angabe)", wert: "posten:afa"}
+          - {zeile: "44-46", kz: null, text: "Schuldzinsen", wert: "posten:schuldzinsen"}
+          - {zeile: "53-71", kz: null, text: "Erhaltungsaufwand", wert: "posten:erhaltung"}
+          - {zeile: "72-74", kz: null, text: "Umgelegte Kosten", wert: "posten:umgelegt"}
+          - {zeile: "75-77", kz: null, text: "Nicht umgelegte Kosten", wert: "posten:nicht_umgelegt"}
+          - {zeile: null, kz: null, text: "An das Finanzamt gezahlte Umsatzsteuer (Zeile nicht belegt)", wert: "posten:ust_an_fa"}
+          - {zeile: "79-81", kz: null, text: "Sonstige Kosten", wert: "posten:sonstige_wk"}
+          - {zeile: null, kz: null, text: "Summe der Werbungskosten", wert: "summe_wk"}
+          - {zeile: null, kz: null, text: "Überschuss", wert: "ueberschuss"}
+        verteilung: "Anlage FE-V, Zeilen 3/4 (laufende Einkünfte je Beteiligtem) [B*]; Anlage FB, Zeile 3: fortlaufende Nummer je Beteiligtem, in Folgejahren beibehalten [B*]"

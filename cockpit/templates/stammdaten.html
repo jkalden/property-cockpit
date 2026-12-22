@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import unklar %}
+{% block title %}Stammdaten · Cockpit{% endblock %}
+{% block main %}
+<h1>Stammdaten</h1>
+<p class="muted">Leere Felder gelten als „unklar". Beteiligungen legst du beim jeweiligen Rechtsträger oder Objekt an.</p>
+{% for ent, cols, rows in sections %}
+<section class="card" id="{{ ent.key }}">
+  <div class="head-row"><h2>{{ ent.plural }} <span class="muted">({{ rows|length }})</span></h2>
+    <a class="btn" href="/neu/{{ ent.key }}">Neu</a></div>
+  {% if rows %}
+  <table>
+    <thead><tr>{% for c, label in cols %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>{% for c, label in cols %}<td>{% if loop.first %}<a href="/e/{{ ent.key }}/{{ r.id }}">{{ r[c] if r[c] else r._title }}</a>{% else %}{{ unklar(r[c]) }}{% endif %}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Noch nichts erfasst.</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

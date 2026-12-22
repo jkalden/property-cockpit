@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Mieterhöhung Speichenwerk schriftlich bestätigen lassen",
+  "absender": null,
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Die Telefonnotiz verlangt eine Handlung (schriftliche Bestätigung einholen), ein Objekt wird aber nicht genannt und kein Datum steht da."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2186,
+ "output_tokens": 179,
+ "kosten_usd": "0.006162",
+ "fehler": null,
+ "stufe": "sonnet"
+}

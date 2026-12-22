@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<title>{% block title %}Cockpit{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body{% if logged_in %} class="with-tabbar"{% endif %}>
+{% if demo %}<div class="banner">DEMO · alle Daten sind erfunden</div>{% endif %}
+<header class="top">
+  <a class="brand" href="/">Cockpit</a>
+  {% if logged_in %}
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/"{% if path == "/" %} aria-current="page"{% endif %}>Heute</a>
+    <a href="/eingang"{% if path.startswith("/eingang") %} aria-current="page"{% endif %}>Eingang</a>
+    <a href="/kalender"{% if path.startswith("/kalender") %} aria-current="page"{% endif %}>Kalender</a>
+    <a href="/mieten"{% if path.startswith("/mieten") %} aria-current="page"{% endif %}>Mieten</a>
+    <a href="/aufgaben"{% if path.startswith("/aufgaben") %} aria-current="page"{% endif %}>Aufgaben</a>
+    <a href="/vertraege"{% if path.startswith("/vertraege") %} aria-current="page"{% endif %}>Verträge</a>
+    <a href="/stammdaten"{% if path.startswith("/stammdaten") or path.startswith("/e/") or path.startswith("/neu/") %} aria-current="page"{% endif %}>Stammdaten</a>
+    <a href="/anteile"{% if path == "/anteile" %} aria-current="page"{% endif %}>Anteile</a>
+    <a href="/pruefliste"{% if path == "/pruefliste" %} aria-current="page"{% endif %}>Prüfliste</a>
+    <a href="/betrieb"{% if path == "/betrieb" %} aria-current="page"{% endif %}>Betrieb</a>
+    <form method="post" action="/logout" class="inline"><button type="submit" class="link">Abmelden</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">Version {{ version }}</footer>
+{% if logged_in %}
+<nav class="tabbar" aria-label="Schnellnavigation">
+  <a href="/"{% if path == "/" %} aria-current="page"{% endif %}><span class="ic" aria-hidden="true">◉</span>Heute</a>
+  <a href="/eingang"{% if path.startswith("/eingang") %} aria-current="page"{% endif %}><span class="ic" aria-hidden="true">＋</span>Eingang</a>
+  <a href="/mieten"{% if path.startswith("/mieten") %} aria-current="page"{% endif %}><span class="ic" aria-hidden="true">€</span>Mieten</a>
+  <a href="/kalender"{% if path.startswith("/kalender") %} aria-current="page"{% endif %}><span class="ic" aria-hidden="true">▦</span>Kalender</a>
+  <a href="/mehr"{% if path == "/mehr" %} aria-current="page"{% endif %}><span class="ic" aria-hidden="true">≡</span>Mehr</a>
+</nav>
+{% endif %}
+</body>
+</html>

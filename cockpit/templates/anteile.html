@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Anteile · Cockpit{% endblock %}
+{% block main %}
+<h1>Anteile je Objekt</h1>
+<form method="get" action="/anteile" class="row-form">
+  <div class="field"><label for="a-tag">Stichtag</label><input id="a-tag" name="stichtag" type="date" value="{{ tag }}"></div>
+  <button type="submit">Berechnen</button>
+</form>
+<p class="muted">Durchgerechnet über alle am Stichtag gültigen Beteiligungen. Ist eine Quote auf dem Weg unklar, ist der Anteil unklar.</p>
+{% for o, lst in result %}
+<section class="card">
+  <h2><a href="/e/objekt/{{ o.id }}">{{ o.kuerzel }} · {{ o.name }}</a></h2>
+  {% if lst %}
+  <table>
+    <thead><tr><th>Wer</th><th class="num">Anteil</th><th>Weg</th><th>Hinweis</th></tr></thead>
+    <tbody>
+    {% for a in lst %}
+      <tr><td>{{ a.halter }}</td><td class="num">{% if a.anteil is none %}<span class="unklar">unklar</span>{% else %}{{ fmt(a.anteil) }}{% endif %}</td>
+        <td>{% for p in a.pfad %}{{ p }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td><td class="muted">{{ a.unklar_grund }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="warn">Kein Eigentümer erfasst.</p>{% endif %}
+</section>
+{% else %}<p class="muted">Noch keine Objekte erfasst.</p>{% endfor %}
+{% endblock %}

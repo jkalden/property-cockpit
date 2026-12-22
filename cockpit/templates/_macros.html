@@ -1,0 +1,51 @@
+{% macro field(f, values, errors, opts) -%}
+{% set v = values.get(f.name) %}
+{% set v = "" if v is none else v|string %}
+<div class="field{% if errors.get(f.name) %} has-error{% endif %}">
+  <label for="f-{{ f.name }}">{{ f.label }}{% if f.required %} *{% endif %}</label>
+  {% if f.kind == "textarea" %}
+    <textarea id="f-{{ f.name }}" name="{{ f.name }}" rows="3">{{ v }}</textarea>
+  {% elif f.kind == "choice" %}
+    <select id="f-{{ f.name }}" name="{{ f.name }}">
+      {% for val, label in f.choices %}<option value="{{ val }}"{% if v == val or (not v and val == "unklar") %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  {% elif f.kind == "ref" %}
+    <select id="f-{{ f.name }}" name="{{ f.name }}">
+      <option value="">{{ "– bitte wählen –" if f.required else "– keiner –" }}</option>
+      {% for val, label in opts[f.ref] %}<option value="{{ val }}"{% if v == val|string %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  {% elif f.kind == "date" %}
+    <input id="f-{{ f.name }}" name="{{ f.name }}" type="date" value="{{ v }}">
+  {% elif f.kind == "decimal" %}
+    <input id="f-{{ f.name }}" name="{{ f.name }}" type="text" inputmode="decimal" value="{{ v }}">
+  {% else %}
+    <input id="f-{{ f.name }}" name="{{ f.name }}" type="text" value="{{ v }}">
+  {% endif %}
+  {% if f.help %}<small class="muted">{{ f.help }}</small>{% endif %}
+  {% if errors.get(f.name) %}<small class="error">{{ errors[f.name] }}</small>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro unklar(v) -%}{% if v is none or v == "" %}<span class="unklar">unklar</span>{% else %}{{ v }}{% endif %}{%- endmacro %}
+
+{% macro zeitraum(von, bis) -%}{{ von or "…" }} bis {{ bis or "offen" }}{%- endmacro %}
+
+{% macro bet_table(rows, show_halter=True, show_ziel=True) -%}
+<table>
+  <thead><tr>{% if show_halter %}<th>Halter</th>{% endif %}{% if show_ziel %}<th>an</th>{% endif %}<th>Quote</th><th>gültig</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in rows %}
+    <tr{% if b.gueltig_bis %} class="past"{% endif %}>
+      {% if show_halter %}<td>{{ b.halter_kuerzel }}</td>{% endif %}
+      {% if show_ziel %}<td>{{ b.ziel_rt_kuerzel or ("Objekt " ~ b.ziel_objekt_kuerzel) }}</td>{% endif %}
+      <td>{% if b.quote %}{{ b.quote }} %{% else %}<span class="unklar">unklar</span>{% endif %}</td>
+      <td>{{ zeitraum(b.gueltig_von, b.gueltig_bis) }}</td>
+      <td>{{ "bestätigt" if b.status == "bestaetigt" else "unklar" }}</td>
+      <td><a href="/e/beteiligung/{{ b.id }}">öffnen</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">keine</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}

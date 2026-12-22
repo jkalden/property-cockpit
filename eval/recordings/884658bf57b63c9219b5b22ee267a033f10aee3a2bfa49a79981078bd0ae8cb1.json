@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "aufgabe",
+  "titel": "Kaution Familie Ostrowski klären",
+  "absender": null,
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Eigene Notiz mit der Aufforderung, die Kautionsrückzahlung zu klären; kein Datum und kein Objekt genannt."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2155,
+ "output_tokens": 155,
+ "kosten_usd": "0.000293",
+ "fehler": null,
+ "stufe": "haiku"
+}

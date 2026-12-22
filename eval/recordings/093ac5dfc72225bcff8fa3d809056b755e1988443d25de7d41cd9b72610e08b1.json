@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "pruefung",
+  "titel": "Unterlagen für Einkommensteuererklärung 2025 senden",
+  "absender": "Kanzlei Beispiel Steuerberatung (erfunden)",
+  "datum_text": "29.11.2026",
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": false,
+  "begruendung": "Es sind Unterlagen zu senden (eigentlich eine Aufgabe), aber die Frist \"15.01.202⟦?6⟧\" ist unsicher gelesen und läge vor dem Erfassungsdatum, daher muss das geprüft werden."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2342,
+ "output_tokens": 625,
+ "kosten_usd": "0.010934",
+ "fehler": null,
+ "stufe": "sonnet"
+}

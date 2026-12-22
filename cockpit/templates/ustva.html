@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Umsatzsteuer-Voranmeldung · Cockpit{% endblock %}
+{% block main %}
+<h1>Umsatzsteuer-Voranmeldung</h1>
+<p class="muted small">Das Cockpit bereitet vor und rechnet nachvollziehbar; es übermittelt nichts und berät nicht. Ablauf je Zeitraum: Mieten prüfen → Entwurf ansehen → bestätigen → Blatt in Mein ELSTER abtippen → hier als übermittelt markieren.</p>
+{% for k in konten %}
+<section class="card">
+  <h2>{{ k.steuerkonto.rt }} <span class="muted small">{{ k.steuerkonto.finanzamt or "" }} · {{ {"monat": "monatlich", "quartal": "vierteljährlich"}[k.steuerkonto.ust_zeitraum] }} · Versteuerung {{ k.steuerkonto.versteuerung }}</span></h2>
+  <table class="cards">
+    <thead><tr><th>Zeitraum</th><th>Stand</th></tr></thead>
+    <tbody>{% for z in k.zeitraeume %}<tr>
+      <td data-label="Zeitraum"><a href="/ustva/{{ k.steuerkonto.id }}/{{ z.zeitraum }}">{{ z.zeitraum }}</a></td>
+      <td data-label="Stand">{% if not z.fall %}<span class="muted">Entwurf</span>{% elif z.fall.status == "uebermittelt" %}übermittelt am {{ z.fall.uebermittelt_am }}{% if z.fall.berichtigt %} (berichtigt){% endif %}{% else %}<span class="warn">bestätigt, noch nicht übermittelt</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% else %}<p class="card muted">Kein Steuerkonto mit monatlicher oder vierteljährlicher Voranmeldung in den Stammdaten.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Eingang · Cockpit{% endblock %}
+{% block main %}
+<h1>Eingang</h1>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+{% if not ki_an %}<p class="card warn small">Die KI ist für diesen Datenordner nicht freigegeben: Dokumente landen ohne Vorschlag in der Prüfung, Fotos und Scans ohne Abschrift.</p>{% endif %}
+
+<section class="card">
+  <h2>Hinzufügen</h2>
+  <form method="post" action="/eingang/hochladen" enctype="multipart/form-data">
+    <div class="field"><label for="e-d">Fotos, Scans oder PDFs (mehrere möglich)</label>
+      <input id="e-d" name="dateien" type="file" multiple accept="image/*,.heic,application/pdf"></div>
+    <div class="field"><label for="e-n">oder eine Notiz (z. B. vom Telefonat)</label>
+      <textarea id="e-n" name="notiz" rows="3" placeholder="Anruf Frau …: …"></textarea></div>
+    <button type="submit">Aufnehmen</button>
+  </form>
+  <p class="muted small">Fotos werden ohne Ortsangabe und Kameradaten gespeichert. Nichts wird gebucht oder angelegt, bevor du eine Karte annimmst.</p>
+</section>
+
+{% if wartend %}
+<section class="card">
+  <div class="head-row"><h2>In Arbeit <span class="muted">({{ wartend|length }})</span></h2>
+    <form method="post" action="/eingang/verarbeiten" class="inline"><button type="submit" class="link">jetzt verarbeiten</button></form></div>
+  <ul class="small">{% for d in wartend %}<li>{{ d.dateiname or d.form }} <span class="muted">{{ d.erfasst_am }}</span>{% if d.fehler %} <span class="error">· {{ d.fehler }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Karten zum Entscheiden <span class="muted">({{ karten|length }})</span></h2>
+  {% for k in karten %}
+  <div class="entry">
+    <div class="entry-head">
+      <span class="tag">{{ {"beleg": "Beleg", "aufgabe": "Aufgabe", "termin": "Termin", "ablage": "Ablage", "pruefung": "Prüfen"}[k.art] }}</span>
+      <a href="/eingang/{{ k.id }}">{% if k.quelle == "mail" and k.entschieden_durch == "regel" %}Mail: {{ k.mail_betreff or "(ohne Betreff)" }}{% elif k.entschieden_durch == "regel" %}{{ (k.text or k.dateiname or "Dokument")|truncate(60) }}{% else %}{{ k.vorschlag.titel or k.vorschlag.absender or k.dateiname or "Dokument" }}{% endif %}</a>
+      {% if k.vorschlag.brutto_cent is not none %}<span>{{ euro(k.vorschlag.brutto_cent) }}</span>{% endif %}
+      {% if k.vorschlag.faellig_am %}<span class="muted small">{{ k.vorschlag.faellig_am }}{% if k.vorschlag.uhrzeit %} {{ k.vorschlag.uhrzeit }}{% endif %}</span>{% endif %}
+      <span class="muted small">{{ "Regel" if k.entschieden_durch == "regel" else k.entschieden_durch }}</span>
+    </div>
+    {% if k.art == "pruefung" and k.grund %}<p class="small warn">{{ k.grund }}</p>{% endif %}
+  </div>
+  {% else %}<p class="muted">Keine offenen Karten.</p>{% endfor %}
+</section>
+
+{% if unbekannte %}
+<section class="card">
+  <h2>Mails von unbekannten Absendern <span class="muted">({{ unbekannte|length }})</span></h2>
+  <p class="muted small">Gelesen wurden nur Absender, Betreff und Datum. Erst wenn du einen Absender zulässt, liest das Cockpit seine Mails ganz; „ignorieren“ löscht die Kopfzeilen (etwa private Mails).</p>
+  {% for m in unbekannte %}
+  <div class="entry">
+    <div class="entry-head"><span class="date">{{ m.datum or "" }}</span><strong>{{ m.absender_name or m.absender }}</strong><span class="muted small">{{ m.absender }}</span></div>
+    <p class="small">{{ m.betreff or "(ohne Betreff)" }}</p>
+    <form method="post" action="/mail/absender" class="row-form">
+      <div class="field"><label for="ma-{{ m.id }}">für</label>
+        <select id="ma-{{ m.id }}" name="muster"><option value="{{ m.absender }}">{{ m.absender }}</option>{% if "@" in m.absender %}<option value="@{{ m.absender.split('@')[1] }}">alle von @{{ m.absender.split('@')[1] }}</option>{% endif %}</select></div>
+      <button type="submit" name="wahl" value="zulassen">Zulassen</button>
+      <button type="submit" name="wahl" value="ignorieren" class="secondary">Ignorieren</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if mailstatus.eingerichtet %}<p class="muted small">Postfach {{ mailstatus.user }}: zuletzt gelesen {{ (mailstatus.letzter_lauf or "nie")[:16]|replace("T", " ") }}{% if mailstatus.letzter_fehler %} · <span class="error">{{ mailstatus.letzter_fehler }}</span>{% endif %}
+  <form method="post" action="/mail/abrufen" class="inline"><button type="submit" class="link">jetzt lesen</button></form></p>{% endif %}
+
+<p class="muted small">KI bisher: {{ nutzung.aufrufe }} Aufrufe, {{ "%.4f"|format(nutzung.kosten_usd) }} USD. <a href="/belege">Belege</a></p>
+{% endblock %}

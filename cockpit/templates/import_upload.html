@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kontoauszug importieren · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/mieten">← Mietkontrolle</a></p>
+<section class="card narrow-wide">
+  <h1>Kontoauszug importieren</h1>
+  <p class="muted">CSV-Export aus dem Online-Banking, höchstens 5 MB. Beim ersten Mal ordnest du die Spalten zu; danach erkennt das Cockpit das Format des Kontos wieder. Schon importierte Buchungen werden nicht doppelt angelegt.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/mieten/import" enctype="multipart/form-data">
+    <div class="field"><label for="i-k">Konto</label>
+      <select id="i-k" name="konto_id"><option value="">– bitte wählen –</option>{% for v, l in konten %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="i-d">Datei</label><input id="i-d" name="datei" type="file" accept=".csv,.txt,text/csv"></div>
+    <button type="submit">Hochladen und prüfen</button>
+  </form>
+  {% if not konten %}<p class="warn">Noch kein Konto erfasst: zuerst unter Stammdaten → Konten anlegen.</p>{% endif %}
+</section>
+{% endblock %}

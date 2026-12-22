@@ -1,0 +1,704 @@
+{
+  "name": "Cockpit Markt-Prüflauf (alle 14 Tage)",
+  "nodes": [
+    {
+      "id": "cfd36106-405a-5659-9b4f-b15efd9c9fc5",
+      "name": "Zeitplan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 14,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "582c169c-893b-5354-8057-a940b0f958eb",
+      "name": "Abruf bbk_bauzins_10j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.statistiken.bundesbank.de/rest/data/BBIM1/M.DE.B.A2C.P.R.A.2250.EUR.N",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "sdmx_csv"
+            },
+            {
+              "name": "lastNObservations",
+              "value": "36"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "inhalt"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c3e0f851-be07-52ea-92f1-f4d957a1a842",
+      "name": "Hash bbk_bauzins_10j",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.inhalt }}",
+        "dataPropertyName": "inhalt_sha",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "8be02412-a3cf-5d33-bb7a-8d23bc7949a1",
+      "name": "Zeitstempel bbk_bauzins_10j",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ts = String(Math.floor(Date.now() / 1000));\nreturn $input.all().map(i => ({ json: { ...i.json, ts, nachricht: `${ts}.markt.bbk_bauzins_10j.${i.json.inhalt_sha}` } }));"
+      }
+    },
+    {
+      "id": "6b4d9be0-519e-5892-bcd0-2bc905a8c561",
+      "name": "Signieren bbk_bauzins_10j",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.nachricht }}",
+        "dataPropertyName": "signatur",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": null,
+          "name": "Cockpit Webhook"
+        }
+      }
+    },
+    {
+      "id": "49b46cb6-5378-5aa9-9d99-ff4e0dac0548",
+      "name": "Liefern bbk_bauzins_10j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8040/api/hooks/markt/bbk_bauzins_10j",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cockpit-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-Cockpit-Signature",
+              "value": "=sha256={{ $json.signatur }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inhalt: $json.inhalt }) }}"
+      }
+    },
+    {
+      "id": "97961c12-4297-5f2f-8109-7529612f929f",
+      "name": "Antwort prüfen bbk_bauzins_10j",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const r = $input.first().json;\nif (r.statusCode !== 200) {\n  throw new Error(`Cockpit antwortet ${r.statusCode}: ${JSON.stringify(r.body).slice(0, 300)}`);\n}\nreturn [{ json: r.body }];"
+      }
+    },
+    {
+      "id": "55f0d52c-f119-5f9f-bafa-9257735cd645",
+      "name": "Abruf destatis_vpi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://genesis.destatis.de/genesisWS/rest/2020/data/table",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "61111-0002"
+            },
+            {
+              "name": "area",
+              "value": "all"
+            },
+            {
+              "name": "startyear",
+              "value": "={{ $now.year - 3 }}"
+            },
+            {
+              "name": "language",
+              "value": "de"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "inhalt"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "GENESIS Token"
+        }
+      }
+    },
+    {
+      "id": "4ef5ee54-2810-592a-9d97-704061f58b42",
+      "name": "Hash destatis_vpi",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.inhalt }}",
+        "dataPropertyName": "inhalt_sha",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "599e551c-da93-5a55-9ef1-cf63135fec1f",
+      "name": "Zeitstempel destatis_vpi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ts = String(Math.floor(Date.now() / 1000));\nreturn $input.all().map(i => ({ json: { ...i.json, ts, nachricht: `${ts}.markt.destatis_vpi.${i.json.inhalt_sha}` } }));"
+      }
+    },
+    {
+      "id": "b3f07cfa-8a47-5747-834d-428f799ec986",
+      "name": "Signieren destatis_vpi",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.nachricht }}",
+        "dataPropertyName": "signatur",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": null,
+          "name": "Cockpit Webhook"
+        }
+      }
+    },
+    {
+      "id": "b8100f9c-5335-528a-b2b8-7fc63a42ccaf",
+      "name": "Liefern destatis_vpi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8040/api/hooks/markt/destatis_vpi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cockpit-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-Cockpit-Signature",
+              "value": "=sha256={{ $json.signatur }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inhalt: $json.inhalt }) }}"
+      }
+    },
+    {
+      "id": "f193ba10-88af-5cb5-ad78-d02c7edce6fd",
+      "name": "Antwort prüfen destatis_vpi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const r = $input.first().json;\nif (r.statusCode !== 200) {\n  throw new Error(`Cockpit antwortet ${r.statusCode}: ${JSON.stringify(r.body).slice(0, 300)}`);\n}\nreturn [{ json: r.body }];"
+      }
+    },
+    {
+      "id": "4fd54c65-90c2-50ee-9af1-0ee637997271",
+      "name": "Abruf destatis_haeuserpreis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://genesis.destatis.de/genesisWS/rest/2020/data/table",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "61262-0002"
+            },
+            {
+              "name": "area",
+              "value": "all"
+            },
+            {
+              "name": "startyear",
+              "value": "={{ $now.year - 3 }}"
+            },
+            {
+              "name": "language",
+              "value": "de"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "inhalt"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "GENESIS Token"
+        }
+      }
+    },
+    {
+      "id": "7aa6a1f6-74d6-5ede-b28f-5fd6ca893450",
+      "name": "Hash destatis_haeuserpreis",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        400
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.inhalt }}",
+        "dataPropertyName": "inhalt_sha",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "b4e27100-4638-5376-affd-ac6544a331c7",
+      "name": "Zeitstempel destatis_haeuserpreis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ts = String(Math.floor(Date.now() / 1000));\nreturn $input.all().map(i => ({ json: { ...i.json, ts, nachricht: `${ts}.markt.destatis_haeuserpreis.${i.json.inhalt_sha}` } }));"
+      }
+    },
+    {
+      "id": "25f2464b-4f81-547f-9564-96b55d685e84",
+      "name": "Signieren destatis_haeuserpreis",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        880,
+        400
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $json.nachricht }}",
+        "dataPropertyName": "signatur",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": null,
+          "name": "Cockpit Webhook"
+        }
+      }
+    },
+    {
+      "id": "e1c820d3-d2e7-596d-ae17-0ee33c484207",
+      "name": "Liefern destatis_haeuserpreis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8040/api/hooks/markt/destatis_haeuserpreis",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cockpit-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-Cockpit-Signature",
+              "value": "=sha256={{ $json.signatur }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inhalt: $json.inhalt }) }}"
+      }
+    },
+    {
+      "id": "5b7cf2fc-f2d9-5b3c-a7c1-5da02a1fd915",
+      "name": "Antwort prüfen destatis_haeuserpreis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const r = $input.first().json;\nif (r.statusCode !== 200) {\n  throw new Error(`Cockpit antwortet ${r.statusCode}: ${JSON.stringify(r.body).slice(0, 300)}`);\n}\nreturn [{ json: r.body }];"
+      }
+    }
+  ],
+  "connections": {
+    "Zeitplan": {
+      "main": [
+        [
+          {
+            "node": "Abruf bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Abruf destatis_vpi",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Abruf destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abruf bbk_bauzins_10j": {
+      "main": [
+        [
+          {
+            "node": "Hash bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash bbk_bauzins_10j": {
+      "main": [
+        [
+          {
+            "node": "Zeitstempel bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeitstempel bbk_bauzins_10j": {
+      "main": [
+        [
+          {
+            "node": "Signieren bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signieren bbk_bauzins_10j": {
+      "main": [
+        [
+          {
+            "node": "Liefern bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liefern bbk_bauzins_10j": {
+      "main": [
+        [
+          {
+            "node": "Antwort prüfen bbk_bauzins_10j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abruf destatis_vpi": {
+      "main": [
+        [
+          {
+            "node": "Hash destatis_vpi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash destatis_vpi": {
+      "main": [
+        [
+          {
+            "node": "Zeitstempel destatis_vpi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeitstempel destatis_vpi": {
+      "main": [
+        [
+          {
+            "node": "Signieren destatis_vpi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signieren destatis_vpi": {
+      "main": [
+        [
+          {
+            "node": "Liefern destatis_vpi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liefern destatis_vpi": {
+      "main": [
+        [
+          {
+            "node": "Antwort prüfen destatis_vpi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abruf destatis_haeuserpreis": {
+      "main": [
+        [
+          {
+            "node": "Hash destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash destatis_haeuserpreis": {
+      "main": [
+        [
+          {
+            "node": "Zeitstempel destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeitstempel destatis_haeuserpreis": {
+      "main": [
+        [
+          {
+            "node": "Signieren destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signieren destatis_haeuserpreis": {
+      "main": [
+        [
+          {
+            "node": "Liefern destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liefern destatis_haeuserpreis": {
+      "main": [
+        [
+          {
+            "node": "Antwort prüfen destatis_haeuserpreis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "active": false
+}

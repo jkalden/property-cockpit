@@ -1,0 +1,27 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Bürobedarf Rechnung 2026-4410",
+  "absender": "Bürohaus Papier & Co. (erfunden)",
+  "datum_text": "26.11.2026",
+  "brutto_text": "100,00",
+  "ust": [
+   {
+    "satz": 19,
+    "betrag_text": "15,97"
+   }
+  ],
+  "faellig_text": "06.12.2026",
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Rechnung über gekaufte Büroartikel mit ausgewiesener USt, daher ein Beleg."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2267,
+ "output_tokens": 193,
+ "kosten_usd": "0.0003232",
+ "fehler": null,
+ "stufe": "haiku"
+}

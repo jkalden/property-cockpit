@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ ent.label }} anlegen · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/stammdaten#{{ ent.key }}">← Stammdaten</a></p>
+<section class="card narrow-wide">
+  <h1>{{ ent.label }} anlegen</h1>
+  {% if errors %}<p class="error" role="alert">Bitte die markierten Felder prüfen.</p>{% endif %}
+  <form method="post" action="/neu/{{ ent.key }}">
+    {% for f in ent.fields %}{{ field(f, values, errors, opts) }}{% endfor %}
+    <button type="submit">Anlegen</button>
+  </form>
+</section>
+{% endblock %}

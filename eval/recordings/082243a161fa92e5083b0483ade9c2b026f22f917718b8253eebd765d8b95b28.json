@@ -1,0 +1,31 @@
+{
+ "data": {
+  "art": "beleg",
+  "titel": "Rechnung Gartenbau Innenhof Hafenkante",
+  "absender": "Gartenbau Grünzeug",
+  "datum_text": "17.11.2026",
+  "brutto_text": "571,00",
+  "ust": [
+   {
+    "satz": 7,
+    "betrag_text": "14,00"
+   },
+   {
+    "satz": 19,
+    "betrag_text": "57,00"
+   }
+  ],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": "HK",
+  "sicher": true,
+  "begruendung": "Rechnung über Pflanzen und Pflegearbeiten am Objekt Hafenkante 3 mit ausgewiesener Umsatzsteuer, die bezahlt werden muss."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2298,
+ "output_tokens": 234,
+ "kosten_usd": "0.0003468",
+ "fehler": null,
+ "stufe": "haiku"
+}

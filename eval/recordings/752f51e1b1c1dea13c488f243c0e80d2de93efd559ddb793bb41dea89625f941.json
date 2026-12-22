@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Schl⟦?unleserlich⟧sseldienst Fix (erfunden)\nQuittung\nDatum 28.11.2026\nZylinder getauscht, Wohnung Seeweg 7\nBetrag bar erhalten: 89,25 EUR inkl. 19 % MwSt (14,25)"
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 971,
+ "output_tokens": 117,
+ "kosten_usd": "0.003112",
+ "fehler": null,
+ "stufe": "sonnet"
+}

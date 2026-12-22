@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ b.titel }} {{ b.jahr }} · Cockpit{% endblock %}
+{% block main %}
+<p class="noprint"><a href="/erklaerungen?jahr={{ b.jahr }}">← Jahreserklärungen {{ b.jahr }}</a></p>
+<h1>{{ b.titel }} {{ b.jahr }}</h1>
+<p>{{ b.rechtstraeger.name }}{% if b.objekt %} · {{ b.objekt.kuerzel }} {{ b.objekt.name }}{% endif %}</p>
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+<p class="small muted">{% if b.katalog %}Zeilen laut {{ b.katalog.quelle }}.{% endif %} Beträge in Euro und Cent; ob und wie auf volle Euro zu runden ist, steht im Vordruck. Vorbereitet vom Cockpit, keine Steuerberatung.</p>
+
+{% if b.offen %}
+<section class="card warn noprint">
+  <h2>Vor dem Bestätigen zu klären</h2>
+  <ul>{% for h in b.offen %}<li><a href="{{ h.link }}">{{ h.text }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if geaendert %}<p class="card alarm noprint">Die Daten haben sich seit der Bestätigung (Fassung {{ fall.fassung }}) geändert.</p>{% endif %}
+
+<section class="card">
+  <table class="cards">
+    <thead><tr><th>Zeile</th><th>Kz</th><th>Bezeichnung</th><th class="num">Betrag</th></tr></thead>
+    <tbody>{% for z in b.zeilen %}<tr>
+      <td data-label="Zeile">{{ z.zeile or "nicht belegt" }}</td><td data-label="Kz">{{ z.kz or "–" }}</td>
+      <td data-label="Bezeichnung">{{ z.text }}{% if z.erlaeuterung %}<br><span class="small muted">{{ z.erlaeuterung }}</span>{% endif %}
+        {% if z.belege %}<details class="noprint"><summary class="small">{{ z.belege|length }} Posten</summary><ul class="small">{% for p in z.belege %}<li>{{ p.text }}: {{ euro(p.cent) }}</li>{% endfor %}</ul></details>{% endif %}</td>
+      <td data-label="Betrag" class="num">{{ euro(z.wert_cent) if z.wert_cent is not none else "fehlt" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+{% if b.verteilung %}
+<section class="card">
+  <h2>Verteilung auf die Beteiligten</h2>
+  {% if b.katalog.verteilung %}<p class="small muted">{{ b.katalog.verteilung }}</p>{% endif %}
+  <table class="cards"><thead><tr><th>Beteiligter</th><th class="num">Quote</th><th class="num">Anteil am Überschuss</th></tr></thead>
+    <tbody>{% for a, v in b.verteilung %}<tr><td data-label="Beteiligter">{{ a.halter }}</td><td data-label="Quote" class="num">{{ a.quote }} %</td><td data-label="Anteil" class="num">{{ euro(v) }}</td></tr>{% endfor %}</tbody></table>
+  <p class="small muted">Nach den Beteiligungen, die das ganze Jahr galten. Rundungsdifferenzen in Cent gehen an den größten Anteil.</p>
+</section>
+{% endif %}
+
+<section class="card noprint">
+  {% if b.fertig and (not fall or geaendert) %}<form method="post" action="{{ basis }}/bestaetigen"><button type="submit">Arbeitsblatt bestätigen</button></form>{% endif %}
+  {% if fall %}<p class="small">Fassung {{ fall.fassung }}, bestätigt am {{ fall.bestaetigt_am[:10] }}{% if fall.uebermittelt_am %} · übermittelt am {{ fall.uebermittelt_am }}{% endif %}</p>
+    {% if fall.status == "bestaetigt" %}<form method="post" action="{{ basis }}/uebermittelt" class="row-form">
+      <div class="field"><label for="e-am">In Mein ELSTER übermittelt am</label><input id="e-am" name="am" type="date" value="{{ heute }}"></div>
+      <button type="submit" class="secondary">Als übermittelt markieren</button></form>{% endif %}{% endif %}
+</section>
+{% endblock %}

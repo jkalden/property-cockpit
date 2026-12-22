@@ -1,0 +1,22 @@
+{
+ "data": {
+  "art": "ablage",
+  "titel": "Werbung Immobilienbewertung",
+  "absender": "IMMO-NEWS",
+  "datum_text": null,
+  "brutto_text": null,
+  "ust": [],
+  "faellig_text": null,
+  "uhrzeit_text": null,
+  "objekt": null,
+  "sicher": true,
+  "begruendung": "Reine Werbung ohne Forderung oder Aufgabe, nichts zu tun."
+ },
+ "modell": "claude-haiku-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 2229,
+ "output_tokens": 139,
+ "kosten_usd": "0.0002924",
+ "fehler": null,
+ "stufe": "haiku"
+}

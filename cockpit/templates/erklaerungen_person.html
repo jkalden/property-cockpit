@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Einkünfte {{ rt.kuerzel }} {{ jahr }} · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/erklaerungen?jahr={{ jahr }}">← Jahreserklärungen {{ jahr }}</a></p>
+<h1>Einkünfte {{ rt.kuerzel }} {{ jahr }}</h1>
+{% if meldung %}<p class="card" role="status">{{ meldung }}</p>{% endif %}
+{% if fehler %}<p class="card alarm" role="alert">{{ fehler }}</p>{% endif %}
+<p class="muted small">Was das Cockpit für die Einkommensteuererklärung von {{ rt.name }} kennt: eigene Vermietung, Anteile an vermietenden Gemeinschaften (aus deren bestätigten Feststellungen) und der Handel laut mail-to-ledger. Mittelbare Beteiligungen über eine GmbH sind keine Einkünfte der Person und fehlen hier. Keine Steuerberatung.</p>
+
+{% if offen %}
+<section class="card warn">
+  <h2>Offen</h2>
+  <ul>{% for h in offen %}<li><a href="{{ h.link }}">{{ h.text }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <table class="cards">
+    <thead><tr><th>Was</th><th>Woher</th><th class="num">Betrag</th></tr></thead>
+    <tbody>{% for e in einkuenfte %}<tr>
+      <td data-label="Was">{% if e.link %}<a href="{{ e.link }}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}</td>
+      <td data-label="Woher" class="small">{{ e.quelle }}</td>
+      <td data-label="Betrag" class="num">{{ euro(e.cent) if e.cent is not none else "fehlt" }}</td>
+    </tr>{% else %}<tr><td colspan="3" class="muted">Nichts für {{ jahr }} erfasst.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section class="card narrow-wide" id="handel">
+  <h2>Handel laut mail-to-ledger</h2>
+  {% if ml %}
+    <p class="small">Import vom {{ ml.import.created_at[:10] }} ({{ ml.import.dateiname or "Datei" }}, {{ ml.import.zeilen }} Zeilen): Einnahmen {{ euro(ml.einnahmen) }}, Ausgaben {{ euro(ml.ausgaben) }}, Saldo <strong>{{ euro(ml.netto) }}</strong>.</p>
+    <details><summary class="small">nach Kategorie</summary><ul class="small">{% for k in ml.kategorien %}<li>{{ "Eingang" if k.richtung == "in" else "Ausgang" }} · {{ k.kategorie }}: {{ euro(k.cent) }}</li>{% endfor %}</ul></details>
+    <form method="post" action="/erklaerungen/person/{{ rt.id }}/{{ jahr }}/einkunftsart">
+      <p class="small muted">Welche Einkunftsart das ist, legst du fest (mail-to-ledger und das Cockpit werten das nicht).{% if art %} Bisher: <strong>{{ art.text }}</strong> ({{ art.created_at[:10] }}: {{ art.begruendung }}).{% endif %}</p>
+      <div class="row-form">
+        <div class="field grow"><label for="h-t">Einkunftsart</label><input id="h-t" name="text"></div>
+        <div class="field grow"><label for="h-b">Begründung</label><input id="h-b" name="begruendung"></div>
+      </div>
+      <button type="submit" class="secondary">Festlegen</button>
+    </form>
+  {% else %}<p class="small muted">Noch kein Import für {{ jahr }}.</p>{% endif %}
+  <form method="post" action="/erklaerungen/person/{{ rt.id }}/{{ jahr }}/mail-to-ledger" enctype="multipart/form-data">
+    <div class="field"><label for="h-d">Jahres-CSV aus mail-to-ledger (Books → CSV, Standard oder Excel-DE)</label><input id="h-d" name="datei" type="file" accept=".csv,text/csv"></div>
+    <button type="submit">Einlesen</button>
+  </form>
+</section>
+
+<form method="post" action="/erklaerungen/export/{{ rt.id }}/{{ jahr }}"><button type="submit" class="secondary">Exportpaket {{ jahr }} herunterladen (ZIP)</button></form>
+<p class="muted small">Das Paket enthält Buchungen, Angaben, bestätigte Arbeitsblätter, Voranmeldungen und Belegdateien. Es ist nicht verschlüsselt; du gibst es selbst weiter.</p>
+{% endblock %}

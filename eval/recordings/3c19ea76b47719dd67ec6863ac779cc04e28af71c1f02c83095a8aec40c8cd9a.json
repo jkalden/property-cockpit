@@ -1,0 +1,12 @@
+{
+ "data": {
+  "text": "Beispielbank (erfunden)\nLindhagen, 25.11.2026\nInformation zu Ihrem Konto Mietkonto Hafenkante\nab dem 01.01.2027 ⟦?▯ndern⟧ sich die Entgelte ⟦?f▯r⟧ beleghafte ⟦?▯berweisungen⟧.\nEine Handlung Ihrerseits ist nicht erforderlich."
+ },
+ "modell": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "input_tokens": 971,
+ "output_tokens": 157,
+ "kosten_usd": "0.003512",
+ "fehler": null,
+ "stufe": "sonnet"
+}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}lease-desk · Cockpit{% endblock %}
+{% block main %}
+<p><a href="/vertraege">← Verträge</a></p>
+<h1>Verträge aus lease-desk</h1>
+{% if error %}
+<section class="card"><p class="error">{{ error }}</p>
+  <p class="muted">Das Cockpit liest die lease-desk-Datenbank nur lesend. Den Pfad setzt <code>COCKPIT_LEASEDESK_DB</code>.</p></section>
+{% else %}
+<p class="muted">Nur lesend. Übernommen werden nur Werte, die lease-desk mit Zitat bestätigt hat; alles andere tippst du selbst ein.</p>
+<section class="card">
+  <table><thead><tr><th>Dokument</th><th>Art</th><th>Mieter laut Dokument</th><th>Nachträge</th><th></th></tr></thead><tbody>
+  {% for d in docs %}
+    <tr><td>{{ d.doc_id }} <span class="muted small">{{ d.filename }}</span></td><td>{{ d.doc_type or "unklar" }}</td>
+      <td>{{ d.term("tenant").value or "" }}</td><td>{{ d.amendments|length }}</td>
+      <td>{% if done[d.doc_id] %}<a href="/vertraege/{{ done[d.doc_id].id }}">übernommen als {{ done[d.doc_id].kuerzel }}</a>
+          {% elif d.doc_type == "lease" %}<a class="btn" href="/vertraege/lease-desk/{{ d.doc_id }}">prüfen und übernehmen</a>
+          {% else %}<span class="muted">kein Mietvertrag</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Keine Dokumente.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+{% endblock %}
