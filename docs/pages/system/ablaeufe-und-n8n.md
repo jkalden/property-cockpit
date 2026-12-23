@@ -2,7 +2,7 @@
 title: Abläufe und n8n
 type: system
 status: zu-pruefen
-updated: 2026-12-03
+updated: 2026-12-23
 code: [cockpit/jobs.py, cockpit/web_fristen.py, cockpit/web_markt.py, cockpit/app.py, cockpit/web.py, cockpit/bank.py, cockpit/templates/betrieb.html, deploy/n8n/docker-compose.yml, deploy/n8n/README.md, deploy/n8n/.env.example, deploy/n8n/workflows_bauen.py, tests/test_fristen.py, tests/test_n8n_workflows.py]
 quellen: [notes/marktdaten.md]
 ---
@@ -76,13 +76,16 @@ das JSON drumherum schreibt.
 - Eigenes Compose-Projekt `cockpit-n8n`: Dienst `n8n` (Version 3.4.3 aus `N8N_VERSION`, SQLite im Volume
   `n8n_data`, Diagnose aus, Zeitzone Europe/Berlin, Port nur `127.0.0.1:5690`) und ein externer Task-Runner.
 - **Keine Geheimnisse in der Umgebung**: das Webhook-Geheimnis ist ein n8n-Credential vom Typ Crypto
-  (`hmacSecret`), der GENESIS-Token ein Credential Header Auth; beide trägt der Eigentümer in n8n ein, verschlüsselt
+  (`hmacSecret`), der GENESIS-Token ein Credential Header Auth, das Bot-Token ein Credential Telegram API; alle trägt der Eigentümer in n8n ein, verschlüsselt
   mit `N8N_ENCRYPTION_KEY`. `N8N_BLOCK_ENV_ACCESS_IN_NODE` bleibt `true`: Freischalten zeigte jedem Workflow alle
   Variablen des Containers.
 - **Workflows** (`deploy/n8n/workflows/`, erzeugt von `workflows_bauen.py`): je Ablauf einer, Markt-Prüflauf (alle
-  14 Tage, je Katalogreihe abrufen → Hash → signieren → liefern), Tagesübersicht (täglich; der Sendeknoten fehlt,
-  bis der Kanal nach F11 feststeht), Wächter (stündlich `/healthz`; die Ausführung scheitert, wenn die App nicht mit
-  200 antwortet). Importiert unveröffentlicht, Credentials wählt der Eigentümer nach dem Import.
+  14 Tage, je Katalogreihe abrufen → Hash → signieren → liefern), Tagesübersicht (täglich 7 Uhr per Telegram),
+  Wächter (stündlich `/healthz`; je eine Telegram-Nachricht, wenn die App nicht mehr mit 200 antwortet und wenn sie
+  wieder läuft; der Stand wird erst nach dem Senden gemerkt, ein Fehlversuch wird also wiederholt). Importiert unveröffentlicht, Credentials wählt der Eigentümer nach dem Import.
+- **Telegram nur ausgehend**: Anzahlen und „App antwortet nicht / läuft wieder“, keine Namen, Beträge oder
+  Dokumente, weil Bot-Chats nicht Ende-zu-Ende-verschlüsselt sind. Kein Workflow liest Nachrichten an den Bot, er nimmt
+  keine Befehle an. Token und Chat-ID trägt der Eigentümer in n8n ein; Anleitung in `deploy/n8n/README.md`.
 - **Gestartet am 03.12.2026** (Freigabe des Eigentümers): n8n 3.4.3 und Runner laufen auf dem Desktop, Editor unter
   `http://127.0.0.1:5690`. Aus dem Container erreicht `http://host.docker.internal:8040` die App, obwohl sie nur auf
   127.0.0.1 lauscht (Docker Desktop); geprüft mit `/healthz` und dem Job-Hook. Konto, Zugangsdaten und Import der
@@ -100,7 +103,8 @@ Offene Punkte stehen in `docs/backlog.md`.
 - Hook und Betrieb-Knopf nehmen jeden Namen aus `JOBS` an, auch einen nicht aktiven Ablauf (`mail` ohne Postfach);
   der Lauf scheitert dann und steht als Fehler in `job_lauf`.
 - Der Ablauf `fristen` berechnet nichts Bleibendes; Fristen werden ohnehin bei jedem Seitenaufruf neu gerechnet.
-- Tagesübersicht ohne Kanal (F11); der Wächter meldet einen Ausfall nur in n8n selbst.
+- Telegram: noch keine Nachricht gesendet (Bot und Import fehlen). n8n läuft auf demselben Rechner wie die App: ist er
+  aus, kommt weder Übersicht noch Warnung; Stille heißt nicht, dass alles läuft.
 
 ## Tests
 
@@ -108,7 +112,7 @@ Offene Punkte stehen in `docs/backlog.md`.
 Hook-Host muss gelistet sein. `tests/test_mail.py` und `tests/test_bank.py`: Mail- bzw. Bank-Lauf zählt nur, wenn
 eingerichtet; der geplante Bank-Lauf wartet nie auf eine TAN. `tests/test_markt.py`: Markt- und
 Tagesübersicht-Hook. `tests/test_n8n_workflows.py`: Workflow-Dateien aktuell, ohne Geheimnis und `$env`, passend zur
-App; Compose-Datei mit gesperrtem `$env`.
+App; Telegram sendet nur den fertigen Text, der Wächter meldet jeden Wechsel einmal (braucht `node`); Compose-Datei mit gesperrtem `$env`.
 
 ## Verwandte Seiten
 

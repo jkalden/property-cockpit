@@ -11,6 +11,7 @@ started by hand on "Betrieb".
 |---|---|---|---|
 | Cockpit Webhook | Crypto (`hmacSecret`) | the cockpit's `webhook_secret` | start the runs in `jobs.JOBS`, deliver market answers the app checks against its catalog, fetch the daily summary (counts only) |
 | GENESIS Token | Header Auth (`username` = token) | the owner's personal GENESIS token | read public Destatis tables |
+| Cockpit Telegram | Telegram API | the token of the owner's own bot | write to the owner's chat; whoever has the token can also read what was written to the bot |
 
 Environment access in expressions stays blocked (`N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, the default since n8n 2.0):
 unblocking it would show every variable of the n8n container, including `N8N_ENCRYPTION_KEY`, to every workflow.
@@ -35,10 +36,28 @@ with the app. Edit the generator, not the JSON.
 |---|---|---|
 | `ablauf-fristen.json` … `ablauf-bank.json` | as in `jobs.JOBS` | triggers one run |
 | `markt-pruefung.json` | every 14 days, 06:15 | per catalog series: fetch, hash, sign, deliver |
-| `tagesuebersicht.json` | daily 07:00 | fetches the summary; **the channel node is missing until the owner chooses it (F11)** |
-| `waechter.json` | hourly | GET `/healthz`; the execution fails when the app does not answer 200 |
+| `tagesuebersicht.json` | daily 07:00 | fetches the summary (counts only) and sends it to the owner's Telegram chat |
+| `waechter.json` | hourly | GET `/healthz`; one Telegram message when the app stops answering, one when it is back |
 
 The app URL in the files is `http://host.docker.internal:8040`; change `APP` in the generator for another host.
+
+## Telegram (outgoing only)
+
+The bot sends counts and "app does not answer / is back", never names, amounts or documents: bot chats are not
+end-to-end encrypted. No workflow reads messages sent to the bot, so it takes no commands; approvals stay in the
+cockpit. n8n runs on the same computer as the app: when that is off, neither message comes. Silence is not an all-clear.
+
+1. In Telegram, write `/newbot` to `@BotFather`; it returns the token. Send your new bot any message.
+2. In n8n create the credential "Cockpit Telegram" (Telegram API) with the token.
+3. Find your chat id in PowerShell (the token is asked for and does not end up in the history):
+
+       $t = [pscredential]::new('x', (Read-Host -AsSecureString 'Token')).GetNetworkCredential().Password
+       (Invoke-RestMethod "https://api.telegram.org/bot$t/getUpdates").result.message.chat.id | Select-Object -Unique
+
+4. After importing `tagesuebersicht.json` and `waechter.json`, pick the credential and enter the chat id in both
+   Telegram nodes. Run the summary once by hand. The watchdog remembers its last state only once it is published.
+
+If the token leaks: `/revoke` at `@BotFather`, then enter the new one in n8n.
 
 ## Setting it up (after the owner's OK)
 
@@ -63,6 +82,7 @@ The app URL in the files is `http://host.docker.internal:8040`; change `APP` in 
 
 ## Still to verify
 
+- Sending through Telegram: node checked against the n8n 3.4.3 source, no message sent yet.
 - The import of these hand-written files into n8n 3.4.3, the form body of the GENESIS request and the token in the
   `username` header: checked against the n8n source and the GENESIS manual, not yet against a running instance.
 - GENESIS answers: the app keeps them as files (`markt-roh/` in the data folder) until a parser is built from a real

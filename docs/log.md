@@ -211,3 +211,16 @@ Chronologisch, nur anhängen, älteste Einträge oben. Format siehe [CLAUDE.md](
 - Live-Messung (`record`, Split `test`): 187 von 198 Feldern richtig, 8 falsch, 3 fehlen; 0,228 USD. Aufnahmen in
   `eval/recordings/`.
 - Seiten: [[demo]], [[goldset-und-messung]], [[befehle]], [[eingang-und-karten]], [[ki-stufen-und-kosten]].
+
+## [2026-12-23] entscheidung | Telegram für Tagesübersicht und Wächter
+
+- Kanal ist ein eigener Telegram-Bot über n8n, nur ausgehend: Anzahlen und „App antwortet nicht / läuft wieder“. Keine
+  Befehle an den Bot, weil sonst ein fremder Dienst Zugang zum Cockpit bekäme.
+- Der Wächter meldet nur Wechsel, nicht jede Stunde. Gesendet wurde noch nichts.
+- Seiten: [[ablaeufe-und-n8n]].
+
+## [2026-12-23] meilenstein | M6b: Demo im privaten GitHub-Repo
+
+- Verbotsliste abgesegnet, erster Commit und Push nach Freigabe; CI unter Ubuntu und Windows grün. Sichtbarkeit steht
+  noch aus.
+- Seiten: [[demo]].

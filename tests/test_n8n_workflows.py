@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,7 +19,7 @@ sys.path.insert(0, str(N8N))
 import workflows_bauen as WB  # noqa: E402
 
 ERLAUBT = {"n8n-nodes-base.scheduleTrigger", "n8n-nodes-base.code", "n8n-nodes-base.crypto",
-           "n8n-nodes-base.httpRequest"}
+           "n8n-nodes-base.httpRequest", "n8n-nodes-base.telegram"}
 
 
 @pytest.mark.parametrize("ordner,app", sorted(WB.ZIELE.items()))
@@ -45,7 +47,7 @@ def test_no_secret_no_env_only_known_nodes(name, wf):
         assert n["type"] in ERLAUBT, n["type"]
         for cred in (n.get("credentials") or {}).values():
             assert cred["id"] is None                                # picked by the owner after the import
-        assert set(n["credentials"]) <= {"crypto", "httpHeaderAuth"} if n.get("credentials") else True
+        assert set(n["credentials"]) <= {"crypto", "httpHeaderAuth", "telegramApi"} if n.get("credentials") else True
     namen = {n["name"] for n in wf["nodes"]}
     for quelle, ziel in wf["connections"].items():
         assert quelle in namen and all(z["node"] in namen for z in ziel["main"][0])
@@ -76,6 +78,40 @@ def test_paths_names_and_messages_match_the_app():
         assert (h["action"], h["type"], h["encoding"]) == ("hash", "SHA256", "hex")
     t = WB.tagesuebersicht()
     assert "`${ts}.tagesuebersicht`" in next(n for n in t["nodes"] if n["name"] == "Zeitstempel")["parameters"]["jsCode"]
+
+
+def test_telegram_only_sends_the_prepared_text():
+    for wf, vorher in ((WB.tagesuebersicht(), "Antwort prüfen"), (WB.waechter(), "Änderung prüfen")):
+        t = [n for n in wf["nodes"] if n["type"].endswith("telegram")]
+        assert len(t) == 1 and t[0]["parameters"] == {
+            "resource": "message", "operation": "sendMessage", "chatId": "", "text": "={{ $json.text }}",
+            "additionalFields": {"appendAttribution": False}}
+        assert wf["connections"][vorher]["main"][0][0]["node"] == "Telegram"
+    assert not any("telegramTrigger" in n["type"] for wf in WB.alle().values() for n in wf["nodes"])
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_the_watchdog_reports_each_change_once():
+    wf = WB.waechter()
+    assert next(n for n in wf["nodes"] if n["name"] == "Healthz")["onError"] == "continueRegularOutput"
+    assert wf["connections"]["Telegram"]["main"][0][0]["node"] == "Merken"       # remembered only after sending
+    js = f"""
+const speicher = {{}};
+const $getWorkflowStaticData = () => speicher;
+const pruefen = json => new Function('$input', '$getWorkflowStaticData', {json.dumps(WB.WAECHTER_JS)})(
+  {{ first: () => ({{ json }}) }}, $getWorkflowStaticData);
+const merken = a => new Function('$', '$getWorkflowStaticData', {json.dumps(WB.MERKEN_JS)})(
+  () => ({{ first: () => a[0] }}), $getWorkflowStaticData);
+const ok = {{ statusCode: 200 }}, weg = {{ error: 'ECONNREFUSED' }}, out = [];
+out.push(pruefen(ok).length, pruefen(weg).length);
+let a = pruefen(weg); out.push(a.length); merken(a);          // not sent the first time: tried again
+out.push(pruefen(weg).length, pruefen({{ statusCode: 503 }}).length);
+a = pruefen(ok); out.push(a[0].json.text); merken(a);
+out.push(pruefen(ok).length);
+console.log(JSON.stringify(out));"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == [0, 1, 1, 0, 0, "Cockpit läuft wieder.", 0]
 
 
 def test_the_compose_file_keeps_env_access_blocked_and_holds_no_secret():

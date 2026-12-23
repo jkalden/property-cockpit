@@ -7,7 +7,7 @@ erst dann in den Code. Regeln: [CLAUDE.md](CLAUDE.md) · Verlauf: [log.md](log.m
 
 | Seite | Worum es geht | Stand |
 |---|---|---|
-| [[ablaeufe-und-n8n]] | Wiederkehrende Läufe, Überfälligkeit, signierte Hooks, Workflows, warum n8n keine Zugangsdaten hält | zu prüfen · 2026-12-03 |
+| [[ablaeufe-und-n8n]] | Wiederkehrende Läufe, Überfälligkeit, signierte Hooks, Workflows, warum n8n keine Zugangsdaten hält, Telegram nur ausgehend | zu prüfen · 2026-12-23 |
 | [[architektur]] | Module, Weg einer Anfrage, echte und Demo-Daten, Konfigurationsdateien | stabil · 2026-12-02 |
 | [[backup-und-wiederherstellung]] | Verschlüsseltes Backup mit Schlüssel, Wiederherstellung mit Prüfung | stabil · 2026-12-03 |
 | [[datenbank]] | SQLCipher, Migrationen 1–14, Transaktionen, Protokoll nur anhängend | stabil · 2026-12-03 |

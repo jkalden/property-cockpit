@@ -3,7 +3,8 @@
 Node types, parameter names and type versions come from the n8n source read on 2026-12-03 (n8n 3.4.3; sources in
 notes/marktdaten.md). Every workflow signs its call to the cockpit with the Crypto node and the n8n credential
 "Cockpit Webhook" (type `crypto`, field `hmacSecret` = the cockpit's webhook_secret). The GENESIS token is the
-credential "GENESIS Token" (type `httpHeaderAuth`, header name `username`). Credential ids are left empty: after the
+credential "GENESIS Token" (type `httpHeaderAuth`, header name `username`), the bot token is "Cockpit Telegram" (type
+`telegramApi`); the chat id stays empty and is filled in after the import. Credential ids are left empty: after the
 import, pick the credential in each node once. Nothing here holds a secret. The files are imported unpublished
 (`active: false`); the owner publishes them.
 """
@@ -22,6 +23,7 @@ ZIELE = {
 APP = ZIELE["workflows"]
 HOOK_CRED = {"crypto": {"id": None, "name": "Cockpit Webhook"}}
 GENESIS_CRED = {"httpHeaderAuth": {"id": None, "name": "GENESIS Token"}}
+TELEGRAM_CRED = {"telegramApi": {"id": None, "name": "Cockpit Telegram"}}
 GENESIS = "https://genesis.destatis.de/genesisWS/rest/2020/data/table"
 BUNDESBANK = "https://api.statistiken.bundesbank.de/rest/data/"
 
@@ -71,6 +73,12 @@ class Bau:
             p.update({"sendBody": True, "contentType": "json", "specifyBody": "json", "jsonBody": body})
         return self.node(name, "n8n-nodes-base.httpRequest", 4.5, pos, p, nach=nach)
 
+    def telegram(self, pos, nach: str) -> str:
+        """Sends $json.text to the owner's chat. Outgoing only: no workflow listens to the bot."""
+        return self.node("Telegram", "n8n-nodes-base.telegram", 1.2, pos,
+                         {"resource": "message", "operation": "sendMessage", "chatId": "", "text": "={{ $json.text }}",
+                          "additionalFields": {"appendAttribution": False}}, TELEGRAM_CRED, nach)
+
     def pruefen(self, name: str, pos, nach: str) -> str:
         return self.code(name, pos,
                          "const r = $input.first().json;\n"
@@ -107,13 +115,25 @@ def ablauf(name: str) -> dict:
 
 
 def tagesuebersicht() -> dict:
-    b = Bau("tagesuebersicht", "Cockpit Tagesübersicht (Kanal fehlt: F11)")
+    b = Bau("tagesuebersicht", "Cockpit Tagesübersicht")
     s = b.zeitplan({"field": "days", "daysInterval": 1, "triggerAtHour": 7, "triggerAtMinute": 0})
     s = b.code("Zeitstempel", (220, 0), _zeitstempel("`${ts}.tagesuebersicht`"), s)
     s = b.signieren("Signieren", (440, 0), s)
     s = b.an_cockpit("Übersicht holen", (660, 0), "/api/hooks/tagesuebersicht", s)
-    b.pruefen("Antwort prüfen", (880, 0), s)          # the channel node (F11) follows here once the owner chose it
+    s = b.pruefen("Antwort prüfen", (880, 0), s)
+    b.telegram((1100, 0), s)
     return b.json()
+
+
+# One message when the app stops answering and one when it is back. The state is stored after sending, so a message
+# that could not be sent is tried again an hour later. n8n keeps it for published runs only, not for manual ones.
+WAECHTER_JS = """const laeuft = $input.first().json.statusCode === 200;
+const vorher = $getWorkflowStaticData('global').laeuft ?? true;
+if (laeuft === vorher) return [];
+const text = laeuft ? 'Cockpit läuft wieder.' : 'Cockpit antwortet nicht. Läuft die App, ist das Datenlaufwerk entsperrt?';
+return [{ json: { laeuft, text } }];"""
+MERKEN_JS = """$getWorkflowStaticData('global').laeuft = $('Änderung prüfen').first().json.laeuft;
+return [];"""
 
 
 def waechter() -> dict:
@@ -124,10 +144,10 @@ def waechter() -> dict:
                 "options": {"timeout": 15000, "response": {"response": {"neverError": True, "fullResponse": True,
                                                                          "responseFormat": "text",
                                                                          "outputPropertyName": "body"}}}}, nach=s)
-    b.code("Antwort prüfen", (440, 0),
-           "const r = $input.first().json;\n"
-           "if (r.statusCode !== 200) throw new Error(`Cockpit nicht bereit: ${r.statusCode}`);\n"
-           "return [{ json: { ok: true } }];", s)
+    b.nodes[-1]["onError"] = "continueRegularOutput"      # a stopped app is a connection error, not a status code
+    s = b.code("Änderung prüfen", (440, 0), WAECHTER_JS, s)
+    s = b.telegram((660, 0), s)
+    b.code("Merken", (880, 0), MERKEN_JS, s)
     return b.json()
 
 
@@ -196,7 +216,8 @@ def main() -> None:
         ziel = Path(__file__).parent / ordner
         ziel.mkdir(exist_ok=True)
         for name, wf in alle(app).items():
-            (ziel / name).write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (ziel / name).write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+                                    newline="\n")
             print(ziel / name)
 
 

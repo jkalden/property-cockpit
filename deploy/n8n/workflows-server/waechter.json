@@ -45,11 +45,12 @@
             }
           }
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
-      "id": "48e48b8b-781d-5202-b676-f8d556b29bbb",
-      "name": "Antwort prüfen",
+      "id": "ae1e2017-3194-5ae8-89d9-dcf440fb139a",
+      "name": "Änderung prüfen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -59,7 +60,47 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const r = $input.first().json;\nif (r.statusCode !== 200) throw new Error(`Cockpit nicht bereit: ${r.statusCode}`);\nreturn [{ json: { ok: true } }];"
+        "jsCode": "const laeuft = $input.first().json.statusCode === 200;\nconst vorher = $getWorkflowStaticData('global').laeuft ?? true;\nif (laeuft === vorher) return [];\nconst text = laeuft ? 'Cockpit läuft wieder.' : 'Cockpit antwortet nicht. Läuft die App, ist das Datenlaufwerk entsperrt?';\nreturn [{ json: { laeuft, text } }];"
+      }
+    },
+    {
+      "id": "0fbfe947-3669-58b9-89eb-a9b8d7853855",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": null,
+          "name": "Cockpit Telegram"
+        }
+      }
+    },
+    {
+      "id": "364707f0-9dfe-5ee8-8366-6c0146ba536a",
+      "name": "Merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "$getWorkflowStaticData('global').laeuft = $('Änderung prüfen').first().json.laeuft;\nreturn [];"
       }
     }
   ],
@@ -79,7 +120,29 @@
       "main": [
         [
           {
-            "node": "Antwort prüfen",
+            "node": "Änderung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Änderung prüfen": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Merken",
             "type": "main",
             "index": 0
           }
