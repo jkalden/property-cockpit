@@ -80,10 +80,15 @@ If the token leaks: `/revoke` at `@BotFather`, then enter the new one in n8n.
   as no webhook secret is set). The app accepts that host name for the hooks and `/healthz` only, when it is listed in
   `COCKPIT_WEBHOOK_HOSTS`.
 
+## Checked on the desktop (23.12.2026)
+
+- `tagesuebersicht.json` and `waechter.json` imported into n8n 3.4.3 and published; the summary fetched with a signed
+  call and delivered through Telegram.
+
 ## Still to verify
 
-- Sending through Telegram: node checked against the n8n 3.4.3 source, no message sent yet.
-- The import of these hand-written files into n8n 3.4.3, the form body of the GENESIS request and the token in the
-  `username` header: checked against the n8n source and the GENESIS manual, not yet against a running instance.
+- The import and a run of the other workflows, the form body of the GENESIS request and the token in the `username`
+  header: checked against the n8n source and the GENESIS manual, not yet against a running instance.
+- A watchdog message for a real outage; so far only the logic is tested.
 - GENESIS answers: the app keeps them as files (`markt-roh/` in the data folder) until a parser is built from a real
   answer. No GENESIS value is shown before that.

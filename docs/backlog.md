@@ -124,10 +124,10 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
   Token `catalogue/tables` bzw. `metadata/table` abfragen.
 - **Hamburger Mietenspiegel und Bodenrichtwerte nur von Hand**; im Portal ist jede Fassung ein neues Paket. Nächster
   Schritt: entscheiden, ob ein automatischer Abruf über CKAN (`latestVersion`) den Aufwand lohnt.
-- **n8n läuft, Workflows nicht importiert**: Import in 3.4.3, signierter Aufruf mit echtem Geheimnis und GENESIS-Anfrage
-  mit Token ungeprüft. Nächster Schritt: du legst Konto und Zugangsdaten an und importierst; dann prüfen wir zusammen.
-- **Telegram gebaut, noch nichts gesendet** (Tagesübersicht, Wächter). Nächster Schritt: du legst den Bot an, trägst
-  Token und Chat-ID in n8n ein und lässt die Übersicht einmal laufen (`deploy/n8n/README.md`).
+- **Eingang, Mail, Bank und Markt nicht importiert**; GENESIS-Anfrage mit Token ungeprüft. Nächster Schritt:
+  importieren, sobald API-Schlüssel, Postfach, FinTS und Token stehen.
+- **Wächter noch ohne echten Ausfall**. Nächster Schritt: Cockpit einmal über fünf nach der vollen Stunde beendet
+  lassen und beide Nachrichten abwarten.
 - **Indexmiete**: Mit dem Verbraucherpreisindex ließe sich die mögliche Anpassung einer Indexmiete zeigen. Nächster
   Schritt: nach dem GENESIS-Parser, als Hinweis ohne Rechtswertung.
 - **Frag Claude kennt die Marktwerte nicht** (kein Werkzeug). Nächster Schritt: bei Bedarf ein siebtes lesendes
@@ -146,6 +146,9 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 
 ## Erledigt
 
+- 2026-12-23 – Abläufe Fristen und Backup laufen aus n8n, beide veröffentlicht ([[ablaeufe-und-n8n]]).
+- 2026-12-23 – Telegram: Tagesübersicht im Testlauf angekommen, sie und der Wächter in n8n veröffentlicht
+  ([[ablaeufe-und-n8n]]).
 - 2026-12-23 – Erster Commit der Demo (F13), Remote und Push (F14, noch privat) ([[demo]]).
 - 2026-12-23 – Kanal für Tagesübersicht und Wächter: Telegram, nur ausgehend, nur Anzahlen ([[ablaeufe-und-n8n]]).
 - 2026-12-22 – Live-Messung des Eingangs gelaufen: 94,4 % der Felder richtig, 0,23 USD ([[goldset-und-messung]]).

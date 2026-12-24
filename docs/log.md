@@ -224,3 +224,14 @@ Chronologisch, nur anhängen, älteste Einträge oben. Format siehe [CLAUDE.md](
 - Verbotsliste abgesegnet, erster Commit und Push nach Freigabe; CI unter Ubuntu und Windows grün. Sichtbarkeit steht
   noch aus.
 - Seiten: [[demo]].
+
+## [2026-12-23] meilenstein | Tagesübersicht und Wächter laufen über Telegram
+
+- Der Eigentümer hat Bot, Zugangsdaten und Webhook-Geheimnis angelegt; die Übersicht kam im Testlauf an, beide
+  Workflows sind veröffentlicht. Import in n8n 3.4.3 und signierter Aufruf damit erstmals am laufenden System belegt.
+- Seiten: [[ablaeufe-und-n8n]].
+
+## [2026-12-23] meilenstein | Fristen und Backup laufen aus n8n
+
+- Beide Abläufe liefen im Testlauf durch und sind veröffentlicht; das Backup hat eine neue Datei angelegt.
+- Seiten: [[ablaeufe-und-n8n]].
