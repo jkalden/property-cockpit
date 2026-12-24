@@ -35,7 +35,7 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
         prop_ids = {p.umsatz["id"] for p in props}
         return page(request, "mieten.html", status_code=status_code, rows=M.uebersicht(con, bis, anzahl),
                     monate=M.monate(bis, anzahl), props=props, offen=[u for u in offen if u["id"] not in prop_ids],
-                    warum=warum, meldung=meldung, errors=errors or {}, anzahl=anzahl, **common)
+                    warum=warum, abgelegt=M.keine_miete(con), meldung=meldung, errors=errors or {}, anzahl=anzahl, **common)
 
     @app.get("/mieten")
     def mieten(request: Request, monate: int = 6, bestaetigt: int = -1, neu: int = -1, doppelt: int = 0,
@@ -114,6 +114,16 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
             except S.Invalid as e:
                 return _umsatz(request, con, uid, errors=e.errors, status_code=422)
         return RedirectResponse("/mieten", status_code=303)
+
+    @app.post("/mieten/umsatz/{uid}/ignorieren-zurueck")
+    async def ignorieren_zurueck(request: Request, uid: int):
+        f = await form_of(request)
+        with DB.session(lay) as con:
+            try:
+                M.ignorieren_zuruecknehmen(con, uid, f.get("grund", ""))
+            except S.Invalid as e:
+                return _umsatz(request, con, uid, errors=e.errors, status_code=422)
+        return RedirectResponse(f"/mieten/umsatz/{uid}", status_code=303)
 
     @app.post("/mieten/zuordnung/{zid}/storno")
     async def storno(request: Request, zid: int):

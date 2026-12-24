@@ -176,7 +176,8 @@ def soll_buchungen(con) -> tuple[list[Soll], list[S.Hinweis]]:
 
 
 def ableiten(con, actor: str = audit.SYSTEM) -> dict:
-    """Bring the stored bookings in line with their sources. Returns counts."""
+    """Bring the stored bookings in line with their sources. Returns counts. The app calls this when it starts and
+    after every request that is not a GET (app.py); what reads the books does not write them."""
     soll, _ = soll_buchungen(con)
     neu = storniert = 0
     with DB.tx(con):
@@ -266,6 +267,26 @@ def zahlung_setzen(con, beleg_id: int, am: str = "", umsatz_id: Optional[int] = 
                         (f"Zahlung zu Beleg {beleg_id}", umsatz_id))
         audit.log(con, "beleg_bezahlt", actor=actor, tbl="beleg", row_id=beleg_id,
                   before={"bezahlt_am": b["bezahlt_am"]}, after={"bezahlt_am": tag, "umsatz_id": umsatz_id})
+        ableiten(con, actor=actor)
+
+
+def beleg_stornieren(con, beleg_id: int, grund: str, actor: str = audit.OWNER) -> None:
+    """Void an accepted receipt. Its booking is reversed, its bank line is free again, and its card goes back to the
+    inbox so the document can be accepted anew or discarded."""
+    if not grund.strip():
+        raise S.Invalid({"grund": "bitte einen Grund angeben"})
+    with DB.tx(con):
+        b = con.execute("SELECT * FROM beleg WHERE id=? AND storniert_am IS NULL", (beleg_id,)).fetchone()
+        if b is None:
+            raise S.Invalid({"grund": "schon storniert oder unbekannt"})
+        now = DB.now_utc()
+        con.execute("UPDATE beleg SET storniert_am=?, storno_grund=? WHERE id=?", (now, grund.strip(), beleg_id))
+        con.execute("UPDATE umsatz SET ignoriert_grund=NULL WHERE ignoriert_grund=?", (f"Zahlung zu Beleg {beleg_id}",))
+        con.execute("UPDATE eingang SET status='offen', ergebnis_tbl=NULL, ergebnis_id=NULL, entschieden_am=NULL "
+                    "WHERE ergebnis_tbl='beleg' AND ergebnis_id=?", (beleg_id,))
+        con.execute("UPDATE dokument SET status='vorschlag', updated_at=? WHERE id=?", (now, b["dokument_id"]))
+        audit.log(con, "beleg_storno", actor=actor, tbl="beleg", row_id=beleg_id,
+                  before={"bezahlt_umsatz_id": b["bezahlt_umsatz_id"]}, after={"grund": grund.strip()})
         ableiten(con, actor=actor)
 
 

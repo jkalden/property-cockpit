@@ -13,7 +13,7 @@
   <h2>Vorschlag</h2>
   <p>{% if k.entschieden_durch == "regel" %}Durch eine Regel{% elif k.entschieden_durch == "pruefung" %}Keine Stufe hatte einen geprüften Vorschlag{% else %}Vorschlag von {{ k.entschieden_durch|capitalize }}{% if v.modell %} ({{ v.modell }}){% endif %}, von den Prüfungen bestätigt{% endif %}.</p>
   {% if v.begruendung %}<p class="small muted">„{{ v.begruendung }}“</p>{% endif %}
-  {% if v.injection %}<p class="error">Dieses Dokument enthält Anweisungen an KI-Systeme. Es wurde an kein Modell geschickt. Prüfe es selbst.</p>{% endif %}
+  {% if v.injection %}<p class="error">Dieses Dokument enthält Anweisungen an KI-Systeme. {% if k.text_quelle == "modell" %}Das Bild ging zur Abschrift an ein Modell, der abgeschriebene Text danach an keins mehr.{% else %}Es wurde an kein Modell geschickt.{% endif %} Prüfe es selbst.</p>{% endif %}
   {% if v.aus_abschrift or k.text_quelle == "modell" %}<p class="warn small">Die Werte stammen aus einer Abschrift des Bildes. Bitte mit dem Dokument vergleichen.</p>{% endif %}
   {% if k.zweifel %}<p class="warn small">Unsicher gelesen: {% for z in k.zweifel %}„{{ z }}“{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   {% if k.pruefungen %}<ul class="small warn">{% for p in k.pruefungen %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}

@@ -10,6 +10,13 @@
   <p class="small muted">{{ buchung.text }}</p>{% endif %}
 </section>
 
+{% if b.storniert_am %}
+<section class="card narrow-wide">
+  <h2>Storniert</h2>
+  <p>Storniert am {{ b.storniert_am[:10] }}: {{ b.storno_grund }}. Das Dokument liegt wieder im <a href="/eingang">Eingang</a>, sofern du es dort nicht schon neu entschieden hast.</p>
+  {% for f in ustva %}<p class="warn">Dieser Beleg steckt noch in der {{ "übermittelten" if f.status == "uebermittelt" else "bestätigten" }} Umsatzsteuer-Voranmeldung <a href="/ustva/{{ f.steuerkonto_id }}/{{ f.zeitraum }}">{{ f.zeitraum }}</a>. Prüfe, ob du sie berichtigst.</p>{% endfor %}
+</section>
+{% else %}
 <section class="card narrow-wide">
   <h2>Bezahlt</h2>
   <p class="small muted">Für die Einkommensteuer (Anlage V) zählt der Tag der Zahlung, für die Vorsteuer das Rechnungsdatum.{% if b.bezahlt_am %} Bezahlt am <strong>{{ b.bezahlt_am }}</strong>{% if b.bezahlt_umsatz_id %} (laut Kontoumsatz){% endif %}.{% else %} Noch kein Zahltag.{% endif %}</p>
@@ -40,5 +47,13 @@
   </form>
   {% if antworten %}<h3>Bisherige Angaben</h3><ul class="small">{% for a in antworten %}<li>{{ a.created_at[:10] }}: {{ a.prozent }} % – {{ a.begruendung }}{% if loop.first %} (gilt){% endif %}</li>{% endfor %}</ul>{% endif %}
 </section>
+{% endif %}
+
+<form method="post" action="/buecher/beleg/{{ b.id }}/storno" class="row-form danger-zone">
+  <div class="field grow{% if errors.get('grund') %} has-error{% endif %}"><label for="s-g">Stornieren, weil</label><input id="s-g" name="grund">
+    {% if errors.get('grund') %}<small class="error">{{ errors.grund }}</small>{% endif %}</div>
+  <button type="submit" class="secondary">Beleg stornieren</button>
+  <small class="muted">Die Buchung wird mit storniert, das Dokument kommt zurück in den Eingang. Gelöscht wird nichts.</small>
+</form>
 {% endif %}
 {% endblock %}

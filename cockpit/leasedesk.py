@@ -260,6 +260,8 @@ class Stufe:
 
 
 def stufen(doc: Document) -> list[Stufe]:
+    """Staffel steps and amendment rents by date. An accepted amendment change {"field": "staffel_steps", "value": []}
+    cancels the steps after its date, as in lease-desk's contract_state; on that date itself its own rent wins."""
     out = []
     st = doc.term("staffel_steps")
     if isinstance(st.value, list) and not st.not_found:
@@ -272,10 +274,15 @@ def stufen(doc: Document) -> list[Stufe]:
         ab = iso_date(a.term("effective_from").value or a.effective_from)
         if not isinstance(ch.value, list) or ch.not_found:
             continue
+        aufgehoben = ab and ch.usable and any(isinstance(c, dict) and c.get("field") == "staffel_steps"
+                                              and c.get("value") == [] for c in ch.value)
         rent = next((euro_to_cent(c.get("value")) for c in ch.value
                      if isinstance(c, dict) and c.get("field") == "rent_net_monthly"), None)
         nk = next((euro_to_cent(c.get("value")) for c in ch.value
                    if isinstance(c, dict) and c.get("field") == "service_charge_advance"), None)
+        if aufgehoben:
+            out = [s for s in out if s.doc_id != doc.doc_id or not s.ab or s.ab < ab
+                   or (s.ab == ab and rent is None)]
         if rent is not None or nk is not None:
             out.append(Stufe(ab, rent, nk, f"Nachtrag {a.doc_id}", a.doc_id, ch))
     return sorted(out, key=lambda s: s.ab or "")

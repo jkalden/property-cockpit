@@ -126,6 +126,7 @@ def test_draft_on_the_cash_basis_with_derivation_and_rounding(setup):
         zahlung(con, ids, "2026-12-02", 208250, "HK-RAD", "2026-12")        # next period
         mixed = beleg(con, ids, "1190,99", [("19", "190,16")])
         sk = con.execute("SELECT id FROM steuerkonto WHERE rechtstraeger_id=?", (ids["GBR-HK"],)).fetchone()[0]
+        B.ableiten(con)
         e = U.entwurf(con, sk, "2026-11")
         assert not e.fertig and "Vorsteuer-Abzug festlegen" in e.offen[0].text
         B.vorsteuer_anteil(con, mixed, "50", "Testangabe")
@@ -174,6 +175,7 @@ def test_confirm_snapshot_change_detection_and_corrected_return(setup):
             U.als_uebermittelt(con, fid, "2099-01-01")
         U.als_uebermittelt(con, fid, "2026-12-01")
         M.storno(con, zid, "doppelt erfasst")
+        B.ableiten(con)
         e = U.entwurf(con, sk, "2026-11")
         assert e.hash() != U.aktueller_fall(con, sk, "2026-11")["werte_hash"]
         fid2 = U.bestaetigen(con, sk, "2026-11")
@@ -188,6 +190,7 @@ def test_december_needs_the_special_prepayment_when_the_deadline_is_extended(set
     with DB.session(lay) as con:
         zahlung(con, ids, "2026-12-03", 208250, "HK-RAD", "2026-12")
         sk = con.execute("SELECT id FROM steuerkonto WHERE rechtstraeger_id=?", (ids["GBR-HK"],)).fetchone()[0]
+        B.ableiten(con)
         e = U.entwurf(con, sk, "2026-12")
         assert not e.fertig and "Sondervorauszahlung 2026 eintragen" in e.offen[0].text
         assert {w.kz: w.wert_cent for w in U.entwurf(con, sk, "2026-11").werte}["39"] is None
@@ -271,6 +274,93 @@ def test_pages(setup):
                follow_redirects=False)
     assert r.status_code == 303 and "übermittelt am" in c.get("/ustva").text
     assert c.get(f"/ustva/{sk}/2026-13").status_code == 404
+
+
+def test_a_voided_receipt_reverses_its_booking_and_reopens_its_card(setup):
+    lay, ids = setup
+    with DB.session(lay) as con:
+        bid = beleg(con, ids, "1190,00", [("19", "190,00")])
+        C.einfuegen(con, ids["konto:Mietkonto Hafenkante"],
+                    [C.Zeile(1, "2026-12-04", -119000, "Dachdecker (erfunden)", "", "Rechnung 7")], "t", "y")
+        uid = B.zahlung_kandidaten(con, bid)[0]["id"]
+        B.zahlung_setzen(con, bid, umsatz_id=uid)
+        with pytest.raises(S.Invalid, match="Grund"):
+            B.beleg_stornieren(con, bid, " ")
+        B.beleg_stornieren(con, bid, "Betrag vertippt")
+        assert B.liste(con) == [] and karten.belege(con) == []                   # nothing deleted, only voided
+        b = con.execute("SELECT * FROM beleg WHERE id=?", (bid,)).fetchone()
+        assert b["storno_grund"] == "Betrag vertippt" and b["storniert_am"]
+        assert con.execute("SELECT ignoriert_grund FROM umsatz WHERE id=?", (uid,)).fetchone()[0] is None
+        k = karten.offene(con)[0]
+        assert k["ergebnis_id"] is None and k["entschieden_am"] is None
+        assert con.execute("SELECT status FROM dokument WHERE id=?", (k["dokument_id"],)).fetchone()[0] == "vorschlag"
+        with pytest.raises(S.Invalid, match="schon storniert"):
+            B.beleg_stornieren(con, bid, "nochmal")
+        karten.annehmen(con, k["id"], "beleg", {"brutto": "1180,00", "datum": "2026-11-20",
+                                                "rechtstraeger_id": str(ids["GBR-HK"])})
+        B.ableiten(con)
+        assert [x["brutto_cent"] for x in B.liste(con)] == [-118000]
+
+
+def test_voiding_names_the_vat_return_that_counted_the_receipt(setup):
+    lay, ids = setup
+    with DB.session(lay) as con:
+        bid = beleg(con, ids, "1190,00", [("19", "190,00")])
+        anderer = beleg(con, ids, "119,00", [], aussteller="B")
+        B.vorsteuer_anteil(con, bid, "100", "Test")
+        sk = con.execute("SELECT id FROM steuerkonto WHERE rechtstraeger_id=?", (ids["GBR-HK"],)).fetchone()[0]
+        U.als_uebermittelt(con, U.bestaetigen(con, sk, "2026-11"), "2026-12-01")
+        assert U.faelle_mit_beleg(con, anderer) == []
+    auth.set_passphrase(lay, PASS)
+    c = TestClient(create_app())
+    c.post("/login", data={"passphrase": PASS}, headers=ORIGIN)
+    url = f"/buecher/beleg/{bid}"
+    assert url + "/storno" in c.get(url).text and f'href="{url}"' in c.get("/belege").text
+    assert c.post(url + "/storno", headers=ORIGIN, data={"grund": ""}).status_code == 422
+    assert c.post(url + "/storno", headers=ORIGIN, data={"grund": "doppelt"}, follow_redirects=False).status_code == 303
+    t = c.get(url).text
+    assert "Storniert" in t and "doppelt" in t and f'href="/ustva/{sk}/2026-11"' in t
+    assert "/bezahlt" not in t and "/vorsteuer" not in t and url + "/storno" not in t
+    with DB.session(lay) as con:
+        U.bestaetigen(con, sk, "2026-11")                                         # the corrected return
+        assert U.faelle_mit_beleg(con, bid) == []
+
+
+def test_opening_a_page_writes_no_bookings_a_post_does(setup):
+    lay, ids = setup
+    auth.set_passphrase(lay, PASS)
+    c = TestClient(create_app())
+    c.post("/login", data={"passphrase": PASS}, headers=ORIGIN)
+    with DB.session(lay) as con:
+        zahlung(con, ids, "2026-11-03", 208250, "HK-RAD", "2026-11")             # a source changes behind the app
+        bid = beleg(con, ids, "1190,00", [("19", "190,00")])
+        sk = con.execute("SELECT id FROM steuerkonto WHERE rechtstraeger_id=?", (ids["GBR-HK"],)).fetchone()[0]
+
+    def stand():
+        with DB.session(lay) as con:
+            return [con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("buchung", "protokoll")]
+    vorher = stand()
+    for url in ("/buecher", f"/buecher/beleg/{bid}", "/ustva", f"/ustva/{sk}/2026-11", "/ueberblick",
+                f"/ueberblick/objekt/{ids['HK']}", "/ueberblick/personen?jahr=2026", "/massnahmen",
+                "/erklaerungen?jahr=2026", f"/erklaerungen/ust/{sk}/2026",
+                f"/erklaerungen/v/{ids['GBR-HK']}/{ids['HK']}/2026", "/pruefliste"):
+        assert c.get(url).status_code == 200, url
+        assert stand() == vorher, url
+    assert vorher[0] == 0
+    # a source changed through the app: the books follow in the same request
+    r = c.post("/mieten/abfrage", headers=ORIGIN, follow_redirects=False,
+               data={"vertrag_id": str(ids["vertrag:LW-PHYSIO"]), "monat": "2026-11", "status": "eingegangen"})
+    assert r.status_code == 303 and stand()[0] == 3
+    assert "HK-RAD 2026-11" in c.get("/buecher").text
+
+
+def test_the_app_brings_the_books_up_to_date_when_it_starts(setup):
+    lay, ids = setup
+    with DB.session(lay) as con:
+        zahlung(con, ids, "2026-11-03", 208250, "HK-RAD", "2026-11")
+    create_app()
+    with DB.session(lay) as con:
+        assert len(B.liste(con)) == 1
 
 
 def test_bookings_hold_no_free_text_from_documents_beyond_the_issuer(setup):

@@ -26,6 +26,16 @@
   {% if errors.get("grund") %}<p class="error">{{ errors.grund }}</p>{% endif %}
 </section>
 
+{% if u.ignoriert_grund %}
+<section class="card narrow-wide">
+  <h2>„Keine Miete“ zurücknehmen</h2>
+  <form method="post" action="/mieten/umsatz/{{ u.id }}/ignorieren-zurueck" class="row-form">
+    <div class="field grow{% if errors.get('zurueck') %} has-error{% endif %}"><label for="z-r">Grund</label><input id="z-r" name="grund">
+      {% if errors.get('zurueck') %}<small class="error">{{ errors.zurueck }}</small>{% endif %}</div>
+    <button type="submit" class="secondary">Zurücknehmen</button>
+  </form>
+</section>
+{% endif %}
 {% if rest > 0 and not u.ignoriert_grund and u.betrag_cent > 0 %}
 <section class="card narrow-wide">
   <h2>Zuordnen</h2>

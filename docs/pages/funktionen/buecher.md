@@ -2,8 +2,8 @@
 title: Bücher
 type: funktion
 status: stabil
-updated: 2026-12-02
-code: [cockpit/buecher.py, cockpit/web_buecher.py, cockpit/templates/buecher.html, cockpit/templates/buecher_beleg.html, cockpit/db.py, tests/test_buecher.py]
+updated: 2026-12-24
+code: [cockpit/buecher.py, cockpit/app.py, cockpit/web_buecher.py, cockpit/templates/buecher.html, cockpit/templates/buecher_beleg.html, cockpit/db.py, tests/test_buecher.py]
 quellen: []
 ---
 
@@ -18,7 +18,7 @@ Grundlage der Voranmeldung ([[ustva]]).
 ## Ablauf
 
 1. Seite `/buecher`: Liste der Buchungen, Filter nach Rechtsträger, auf Wunsch mit stornierten. Oben die offenen
-   Fragen. Jeder Aufruf gleicht die Buchungen mit ihren Quellen ab (`ableiten`).
+   Fragen. Der Aufruf liest nur.
 2. Beleg mit offener Vorsteuer: `/buecher/beleg/{id}` zeigt Beleg, aktuelle Buchung und frühere Antworten. Der
    Eigentümer trägt einen Prozentsatz mit Begründung ein (`POST …/vorsteuer`), danach wird neu abgeleitet.
 3. Fragen erscheinen auch auf der Prüfliste.
@@ -41,6 +41,10 @@ Grundlage der Voranmeldung ([[ustva]]).
 **Vorzeichen**: aus Sicht der Kasse des Rechtsträgers. Einnahme positiv, Ausgabe negativ, für Brutto, Netto und
 Steuer gleich. `vst_abziehbar_cent` ist die abziehbare Vorsteuer, wie sie in die Anmeldung geht: positiv bei einer
 Rechnung, negativ bei einer Gutschrift.
+
+**Wann abgeleitet wird**: Die App gleicht die Buchungen beim Start und nach jeder schreibenden Anfrage (POST) mit ihren
+Quellen ab, an einer Stelle (`guard` in `cockpit/app.py`). Seitenaufrufe (GET) schreiben keine Buchungen. Wer Quellen
+an der App vorbei ändert (Skript, Test), ruft `ableiten` selbst auf.
 
 **Nie ändern, nur stornieren und ersetzen** (`ableiten`): Jede Buchung hat einen Schlüssel (`miete:<id>`,
 `abfrage:<vertrag>:<monat>`, `beleg:<id>`). Fällt die Quelle weg, wird die Buchung mit „Quelle storniert oder
@@ -66,6 +70,11 @@ Schlüssel nur eine aktive Buchung zu.
 **Anteil des Eigentümers** (`vorsteuer_anteil`): 0 bis 100 mit höchstens zwei Nachkommastellen und Pflicht-Begründung;
 abziehbar = Vorsteuer × Prozent, auf Cent gerundet. Protokoll `vorsteuer_anteil` mit Wert und Grund.
 
+**Beleg stornieren** (`beleg_stornieren`, `POST /buecher/beleg/{id}/storno`): nur mit Grund. Der Beleg bleibt mit
+`storniert_am` und `storno_grund` stehen, seine Buchung wird storniert, ein als Zahlung gewählter Kontoumsatz ist wieder
+frei, und die Karte ist im Eingang wieder offen. Steckt der Beleg in der aktuellen Fassung einer bestätigten oder
+übermittelten Voranmeldung (`ustva.faelle_mit_beleg`), nennt die Belegseite sie; berichtigen entscheidet der Eigentümer.
+
 **Was nicht aufgeteilt wird**: Das Cockpit teilt Vorsteuer nie selbst nach Fläche, Umsatz oder Einheit auf, auch
 nicht bei einem Objekt mit gemischten Einheiten. Ein Beleg mit mehreren Steuersätzen wird eine Buchung ohne
 `ust_satz`. Buchungen enthalten außer Aussteller und Kategorie keinen Freitext aus dem Dokument.
@@ -78,15 +87,15 @@ Miete mit unklarer USt; Steuerkonto mit monatlicher oder vierteljährlicher Anme
 `buchung` (Schlüssel, Rechtsträger, Objekt, Art, Datum und `datum_art`, Brutto/Netto/USt, `ust_satz`, `steuer`,
 `vst_abziehbar_cent`, `vst_regel`, Quelle, Mietmonat, Vertrag, Storno mit Grund, `ersetzt_durch`),
 `vorsteuer_anteil`, `steuerkonto.versteuerung`, `buchung.rechnungsdatum`, `beleg.bezahlt_am`,
-`beleg.bezahlt_umsatz_id`. Protokoll: `buchungen` (Anzahl neu/storniert), `vorsteuer_anteil`, `beleg_bezahlt`.
+`beleg.bezahlt_umsatz_id`. Protokoll: `buchungen` (Anzahl neu/storniert), `vorsteuer_anteil`, `beleg_bezahlt`,
+`beleg_storno`.
 
 ## Grenzen und offene Punkte
 
 - Ohne eingetragenen Zahltag steht eine Ausgabe auf dem Rechnungsdatum; für die [[jahreserklaerungen]] zählt sie
   dann nicht, sondern ist ein offener Punkt.
-- Ein Beleg lässt sich nicht stornieren (kein Code setzt `beleg.storniert_am`).
-- `GET /buecher` und `GET /buecher/beleg/{id}` schreiben über `ableiten` Buchungen; ein Seitenaufruf ändert also
-  Daten.
+- Der Hinweis nach einem Belegstorno nennt nur Voranmeldungen, keine bestätigten Arbeitsblätter der
+  [[jahreserklaerungen]]; dort zeigt erst das Blatt selbst, dass sich die Zahlen geändert haben.
 - 7 % USt entsteht aus Mieten nie (`ust7` ist im Schema, wird aber von keiner Quelle erzeugt).
 
 Siehe [backlog.md](../../backlog.md).
@@ -94,7 +103,7 @@ Siehe [backlog.md](../../backlog.md).
 ## Tests
 
 `tests/test_buecher.py`: Mietzahlung mit enthaltener USt, Storno ohne Ändern und idempotent, Vorsteuer voll, keine
-oder Frage (nie aufgeteilt), Anteil mit Begründung, Zahlung von Hand ohne Zahltag, Seiten, kein Dokumenttext in
+oder Frage (nie aufgeteilt), Anteil mit Begründung, Zahlung von Hand ohne Zahltag, Seiten, Seitenaufrufe schreiben nichts, Belegstorno, kein Dokumenttext in
 Buchungen.
 
 ## Verwandte Seiten

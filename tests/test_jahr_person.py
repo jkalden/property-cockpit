@@ -75,6 +75,7 @@ def test_person_overview_takes_shares_only_from_confirmed_worksheets(setup):
     lay, ids = setup
     with DB.session(lay) as con:
         zahlung(con, ids, "2025-11-03", 208250, "HK-RAD", "2025-11")
+        B.ableiten(con)
         e, offen = E.person_uebersicht(con, ids["KH"], 2025)
         anteil = [x for x in e if x.art == "anteil"]
         assert anteil and anteil[0].cent is None and any("noch nicht bestätigt" in h.text for h in offen)

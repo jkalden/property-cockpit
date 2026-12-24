@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 from test_buecher import beleg, zahlung
 
+from cockpit import buecher as B
 from cockpit import db as DB
 from cockpit import erklaerungen as E
 from cockpit import stammdaten as S
@@ -26,6 +27,7 @@ def test_rent_splits_into_rent_service_charges_and_vat_by_the_lease_terms(setup)
         zahlung(con, ids, "2026-11-03", 208250, "HK-RAD", "2026-11")     # 1500 rent + 250 charges, + 19 %
         zahlung(con, ids, "2026-11-03", 90000, "HK-WHG", "2026-11")      # 720 + 180, no VAT
         zahlung(con, ids, "2025-12-03", 90000, "HK-WHG", "2025-12")      # other year
+        B.ableiten(con)
         j = E.jahreswerte(con, ids["GBR-HK"], None, 2026)
     p = j.posten
     assert p["miete_andere"].wert_cent == 150000 and p["miete_wohnung"].wert_cent == 72000
@@ -37,9 +39,9 @@ def test_expenses_count_when_paid_and_only_with_an_assigned_category(setup):
     lay, ids = setup
     with DB.session(lay) as con:
         bid = beleg(con, ids, "1190,00", [("19", "190,00")], datum="2026-11-20")
+        B.ableiten(con)
         j = E.jahreswerte(con, ids["GBR-HK"], None, 2026)
         assert any("Zahltag fehlt" in h.text for h in j.offen) and j.posten["erhaltung"].wert_cent == 0
-        from cockpit import buecher as B
         B.zahlung_setzen(con, bid, "2027-01-08")                         # paid in the next year
         j = E.jahreswerte(con, ids["GBR-HK"], None, 2026)
         assert not any("Zahltag" in h.text for h in j.offen) and j.posten["erhaltung"].wert_cent == 0
@@ -88,6 +90,7 @@ def test_partnership_worksheet_with_split_confirm_and_filed(setup):
     lay, ids = setup
     with DB.session(lay) as con:
         zahlung(con, ids, "2025-11-03", 208250, "HK-RAD", "2025-11")
+        B.ableiten(con)
         b = E.anlage_v(con, ids["GBR-HK"], ids["HK"], 2025)
         assert b.form == "fe_v_objekt" and not b.fertig and b.verteilung
         _alles_angegeben(con, ids["GBR-HK"], ids["HK"], 2025)
@@ -111,7 +114,6 @@ def test_person_gets_anlage_v_with_form_numbers_and_no_split(setup):
     with DB.session(lay) as con:
         bid = beleg(con, ids, "238,00", [("19", "38,00")], objekt="SW", rt="OH", datum="2025-05-02",
                     aussteller="Hausverwaltung (erfunden)")
-        from cockpit import buecher as B
         B.zahlung_setzen(con, bid, "2025-05-10")
         E.kategorie_zuordnen(con, "Instandhaltung", "nicht_umgelegt")
         _alles_angegeben(con, ids["OH"], ids["SW"], 2025)
@@ -135,6 +137,7 @@ def test_annual_vat_against_the_filed_pre_returns(setup):
     with DB.session(lay) as con:
         zahlung(con, ids, "2026-11-03", 208250, "HK-RAD", "2026-11")
         sk = con.execute("SELECT id FROM steuerkonto WHERE rechtstraeger_id=?", (ids["GBR-HK"],)).fetchone()[0]
+        B.ableiten(con)
         b = E.ust_jahr(con, sk, 2026)
         z = {x.kz: x.wert_cent for x in b.zeilen if x.kz}
         assert z["177"] == 175000 and z["816"] == 33250 and not b.fertig

@@ -17,11 +17,12 @@ import os
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import __version__, audit, auth, paths, secretstore
+from . import __version__, audit, auth, buecher, paths, secretstore
 from . import db as DB
 
 OPEN_PATHS = ("/healthz", "/login", "/static/")
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     lay = paths.current()
     with DB.session(lay) as con:
         DB.migrate(con)
+        buecher.ableiten(con)
 
     templates = Jinja2Templates(directory=str(paths.TEMPLATES_DIR))
     allowed = {h.strip().lower() for h in (os.environ.get("COCKPIT_ALLOWED_HOSTS") or "").split(",") if h.strip()}
@@ -83,7 +85,13 @@ def create_app() -> FastAPI:
     async def guard(request: Request, call_next):
         resp = _check(request)
         if resp is None:
-            resp = await call_next(request)
+            try:
+                resp = await call_next(request)
+            finally:
+                # The one place where the books follow their sources: after every request that may have changed one.
+                # Pages (GET) only read them.
+                if request.method in UNSAFE:
+                    await run_in_threadpool(_buecher_nachziehen)
         resp.headers["Content-Security-Policy"] = CSP
         resp.headers["X-Content-Type-Options"] = "nosniff"
         # not "no-referrer": with it, browsers send `Origin: null` on form posts and the Origin check refuses them
@@ -93,6 +101,10 @@ def create_app() -> FastAPI:
         if secure_cookie:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000"
         return resp
+
+    def _buecher_nachziehen() -> None:
+        with DB.session(lay) as con:
+            buecher.ableiten(con)
 
     def _check(request: Request):
         path = request.url.path

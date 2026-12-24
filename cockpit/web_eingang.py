@@ -89,15 +89,16 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
     async def hochladen(request: Request, background: BackgroundTasks):
         form = await request.form()
         try:                                              # read everything, then close the temporary files
-            dateien = [(f.filename or "", await f.read(E.MAX_BYTES + 1))
-                       for f in [f for f in form.getlist("dateien") if hasattr(f, "read")][:MAX_DATEIEN]]
+            alle = [f for f in form.getlist("dateien") if hasattr(f, "read")]
+            dateien = [(f.filename or "", await f.read(E.MAX_BYTES + 1)) for f in alle[:MAX_DATEIEN]]
+            zuviel = [f.filename or "?" for f in alle[MAX_DATEIEN:]]
             notiz = form.get("notiz")
         finally:
             await form.close()
         neu, fehler = [], []
         with DB.session(lay) as con:
             for name, data in dateien:
-                if not data:
+                if not data and not name:                 # the empty field of a form without a file
                     continue
                 try:
                     did, created = E.aufnehmen(con, lay, data, name)
@@ -110,10 +111,13 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
                     neu.append(E.notiz(con, notiz))
                 except E.EingangFehler as e:
                     fehler.append(str(e))
+            if zuviel:
+                fehler.append(f"höchstens {MAX_DATEIEN} Dateien auf einmal, nicht aufgenommen: {', '.join(zuviel)}")
+            if neu:                                       # also when another file of the upload failed
+                background.add_task(VS.verarbeiten, lay, neu)
             if fehler:
-                return _eingang(request, con, fehler="; ".join(fehler), status_code=422)
-        if neu:
-            background.add_task(VS.verarbeiten, lay, neu)
+                return _eingang(request, con, fehler="; ".join(fehler), status_code=422,
+                                meldung=f"{len(neu)} Dokument(e) aufgenommen." if neu else "")
         return RedirectResponse(f"/eingang?n={len(neu)}", status_code=303)
 
     @app.post("/eingang/verarbeiten")

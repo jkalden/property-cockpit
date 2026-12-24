@@ -10,7 +10,7 @@
     <tr><td data-label="Datum">{{ b.datum or "unklar" }}</td><td data-label="Aussteller">{{ b.aussteller or "" }}</td><td class="num" data-label="Brutto">{{ euro(b.brutto_cent) }}</td>
       <td data-label="USt">{% for u in b.ust %}{{ u.satz }} %: {{ euro(u.betrag_cent) }}{% if not loop.last %}, {% endif %}{% else %}keine{% endfor %}</td>
       <td data-label="Rechtsträger">{{ b.rt or "unklar" }}</td><td data-label="Objekt">{{ b.objekt or "" }}</td>
-      <td class="actions">{% if b.dokument_id %}<a href="/dokument/{{ b.dokument_id }}/datei">Dokument</a>{% endif %}</td></tr>
+      <td class="actions"><a href="/buecher/beleg/{{ b.id }}">öffnen</a> {% if b.dokument_id %}<a href="/dokument/{{ b.dokument_id }}/datei">Dokument</a>{% endif %}</td></tr>
   {% endfor %}
   </tbody></table>
   {% else %}<p class="muted">Noch keine Belege.</p>{% endif %}

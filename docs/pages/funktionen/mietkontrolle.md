@@ -2,7 +2,7 @@
 title: Mietkontrolle
 type: funktion
 status: zu-pruefen
-updated: 2026-12-02
+updated: 2026-12-23
 code: [cockpit/mieten.py, cockpit/web_mieten.py, cockpit/templates/mieten.html, cockpit/templates/umsatz.html, tests/test_mieten.py]
 quellen: []
 ---
@@ -74,7 +74,9 @@ Alles andere bleibt offen mit Grund: teilweise zugeordnet, Auftraggeber unbekann
 - **Storno** (`mieten.storno()`): nur mit Grund. Die Zeile bleibt mit `storniert_am` stehen, der Umsatz ist wieder
   offen.
 - **Keine Miete** (`mieten.ignorieren()`): nur mit Grund und nur, solange nichts zugeordnet ist. Lastschriften und
-  andere Abgänge (Betrag ≤ 0) erscheinen nie als offen.
+  andere Abgänge (Betrag ≤ 0) erscheinen nie als offen. Zurücknehmen (`mieten.ignorieren_zuruecknehmen()`) geht auf der
+  Umsatzseite, ebenfalls nur mit Grund; der alte Grund bleibt im Protokoll. Ist der Umsatz die Zahlung zu einem Beleg,
+  wird die Rücknahme abgelehnt. Die letzten 50 abgelegten Eingänge stehen auf /mieten zum Aufklappen.
 - **Ja/Nein** (`mieten.abfrage()`): `eingegangen` zählt das volle Soll, `nicht_eingegangen` zählt 0, `teilweise` braucht
   einen Betrag, `zuruecksetzen` löscht die Antwort.
 - **mieten_ab** (`mieten.verfolgt_ab()`): Einstellung `mieten_ab`. Ohne sie gilt der Monat von `fristen.verfolgt_ab()`,
@@ -110,7 +112,6 @@ Siehe [[backlog]].
   außerhalb des Fensters.
 - „Bestätigen“ prüft nicht, ob der Vorschlag noch gilt. „Alle bestätigen“ bestätigt die neu berechnete Liste, nicht
   sicher genau die angezeigte.
-- „Keine Miete“ lässt sich in der Oberfläche nicht zurücknehmen (keine Route).
 - Eine Hand-Zuordnung in einen Monat vor `mieten_ab` ist möglich, wird dort aber als `ausserhalb` nicht angezeigt.
 - Nur ein USt-Satz (19 %). Eine Bedingungsänderung zur Monatsmitte wirkt erst ab dem Folgemonat.
 
@@ -122,7 +123,7 @@ Siehe [[backlog]].
 - Vorschläge nur in eindeutigen Fällen, nichts zählt vor der Bestätigung.
 - Teilzahlung, Rest-Grenze, gelernte IBAN.
 - Hinweise nennen vorgeschlagene Monate nicht unbezahlt.
-- Storno mit Grund, „keine Miete“.
+- Storno mit Grund, „keine Miete“ und die Rücknahme.
 - Ja/Nein mit teilweise und zurücksetzen, Monat im Zweck.
 - Kein Vorschlag in einen nicht verfolgten Monat.
 - Seiten einschließlich „Alle bestätigen“ und `mieten_ab`.

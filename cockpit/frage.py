@@ -156,7 +156,7 @@ def _kennzahlen(con, _: dict) -> dict:
     from . import objektwerte as W
     from . import ueberblick as U
     out = []
-    for z in U.objekte(con, date.today(), ableiten=False):     # the books were brought up to date before
+    for z in U.objekte(con, date.today()):
         ih = z.instandhaltung
         out.append({
             "objekt": z.objekt["kuerzel"],

@@ -152,13 +152,14 @@ def create(con, f: dict, einheit_ids, bedingung: Optional[dict] = None, belege: 
 
 
 def update(con, vid: int, f: dict, actor: str = audit.OWNER) -> dict:
+    """Change the given fields; a field missing from `f` keeps its value, an empty one is cleared."""
     before = get(con, vid)
     if before is None:
         raise KeyError(vid)
     f = dict(f)
     with DB.tx(con):
-        _mieter_neu(con, f, actor)
-        vals = _clean_vertrag(con, f)
+        _mieter_neu(con, f, actor)                 # before the merge: the stored tenant would hide the new one
+        vals = _clean_vertrag(con, {k: str(v) for k, v in before.items() if v is not None} | f)
         changed = {k: (before[k], v) for k, v in vals.items() if before[k] != v}
         if changed:
             sets = ", ".join(f"{k}=?" for k in changed) + ", updated_at=?"

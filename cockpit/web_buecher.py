@@ -26,7 +26,6 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
     @app.get("/buecher")
     def buecher(request: Request, rt: int = 0, storniert: int = 0):
         with DB.session(lay) as con:
-            B.ableiten(con)
             rts = [(r["id"], r["kuerzel"]) for r in S.rows(con, S.ENTITIES["rechtstraeger"])]
             return page(request, "buecher.html", rows=B.liste(con, rechtstraeger_id=rt or None,
                                                               storniert=bool(storniert)),
@@ -46,12 +45,12 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
                                                   (bid,))]
         return page(request, "buecher_beleg.html", status_code=status_code, b=b,
                     buchung=dict(buchung) if buchung else None, antworten=antworten, errors=errors or {},
-                    werte=werte or {}, kandidaten=B.zahlung_kandidaten(con, bid), **common)
+                    werte=werte or {}, kandidaten=B.zahlung_kandidaten(con, bid),
+                    ustva=U.faelle_mit_beleg(con, bid) if b["storniert_am"] else [], **common)
 
     @app.get("/buecher/beleg/{bid}")
     def beleg(request: Request, bid: int):
         with DB.session(lay) as con:
-            B.ableiten(con)
             return _beleg_seite(request, con, bid)
 
     @app.post("/buecher/beleg/{bid}/vorsteuer")
@@ -71,6 +70,16 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
             try:
                 uid = f.get("umsatz_id", "")
                 B.zahlung_setzen(con, bid, f.get("bezahlt_am", ""), int(uid) if uid.isdigit() else None)
+            except S.Invalid as e:
+                return _beleg_seite(request, con, bid, errors=e.errors, werte=f, status_code=422)
+        return RedirectResponse(f"/buecher/beleg/{bid}", status_code=303)
+
+    @app.post("/buecher/beleg/{bid}/storno")
+    async def beleg_storno(request: Request, bid: int):
+        f = await form_of(request)
+        with DB.session(lay) as con:
+            try:
+                B.beleg_stornieren(con, bid, f.get("grund", ""))
             except S.Invalid as e:
                 return _beleg_seite(request, con, bid, errors=e.errors, werte=f, status_code=422)
         return RedirectResponse(f"/buecher/beleg/{bid}", status_code=303)

@@ -8,7 +8,6 @@ from typing import Callable
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import buecher as B
 from . import db as DB
 from . import frage as F
 from . import ki, paths
@@ -92,7 +91,6 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
         return [(r["id"], r["kuerzel"]) for r in S.rows(con, S.ENTITIES["einheit"])]
 
     def _liste_seite(request, con, alle: bool, errors=None, werte=None, status_code=200):
-        B.ableiten(con)
         return page(request, "massnahmen.html", status_code=status_code, rows=W.liste(con, auch_abgeschlossen=alle),
                     alle=alle, objekte=_objekte(con), einheiten=_einheiten(con), status=W.STATUS, arten_l=W.ARTEN,
                     errors=errors or {}, werte=werte or {}, **common)
@@ -116,7 +114,6 @@ def register(app: FastAPI, lay: paths.Layout, page: Callable) -> None:
         m = W.get(con, mid)
         if m is None:
             raise HTTPException(404)
-        B.ableiten(con)
         if werte is None:
             werte = {k: ("" if m[k] is None else str(m[k])) for k in
                      ("objekt_id", "einheit_id", "titel", "art", "status", "geplant_fuer", "kosten_plan_quelle",

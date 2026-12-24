@@ -186,6 +186,26 @@ def test_storno_and_not_rent(con):
         M.zuordnen(con, refund["id"], p.vertrag["id"], "2026-11", "47,11")
 
 
+def test_not_rent_can_be_taken_back_with_a_reason(con):
+    _import(con)
+    uid = [u for u in M.offene_umsaetze(con) if u["betrag_cent"] == 4711][0]["id"]
+    M.ignorieren(con, uid, "Erstattung Stadtwerke")
+    assert [u["id"] for u in M.keine_miete(con)] == [uid]
+    with pytest.raises(S.Invalid):
+        M.ignorieren_zuruecknehmen(con, uid, " ")
+    M.ignorieren_zuruecknehmen(con, uid, "war doch Miete")
+    assert uid in [u["id"] for u in M.offene_umsaetze(con)] and M.keine_miete(con) == []
+    p = con.execute("SELECT before_json, note FROM protokoll ORDER BY id DESC LIMIT 1").fetchone()
+    assert "Erstattung Stadtwerke" in p["before_json"] and p["note"] == "war doch Miete"
+    with pytest.raises(S.Invalid):
+        M.ignorieren_zuruecknehmen(con, uid, "nochmal")
+    # a line picked as the payment of a receipt belongs to that receipt
+    con.execute("INSERT INTO beleg(brutto_cent, bezahlt_umsatz_id, created_at) VALUES (-4711, ?, 'x')", (uid,))
+    M.ignorieren(con, uid, "Zahlung zu Beleg 1")
+    with pytest.raises(S.Invalid, match="Beleg"):
+        M.ignorieren_zuruecknehmen(con, uid, "x")
+
+
 def test_yes_no_question_for_accounts_without_import(con):
     vid = _vid(con, "LW-PHYSIO")
     v = V.get(con, vid)
@@ -219,7 +239,7 @@ def client(demo):
     auth.set_passphrase(demo, PASS)
     cl = TestClient(create_app())
     cl.post("/login", data={"passphrase": PASS}, headers=ORIGIN)
-    cl.ids = ids
+    cl.ids, cl.lay = ids, demo
     return cl
 
 
@@ -279,6 +299,14 @@ def test_rent_pages(client):
     r = client.post("/mieten/vorschlaege-alle", headers=ORIGIN, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/mieten?bestaetigt=8"
     assert "8 Zuordnung(en) bestätigt." in client.get(r.headers["location"]).text
+    with DB.session(client.lay) as c:
+        uid = M.offene_umsaetze(c)[0]["id"]
+    client.post(f"/mieten/umsatz/{uid}/ignorieren", headers=ORIGIN, data={"grund": "Kaution"})
+    assert f'href="/mieten/umsatz/{uid}"' in client.get("/mieten").text          # still reachable, to take it back
+    zurueck = f"/mieten/umsatz/{uid}/ignorieren-zurueck"
+    assert zurueck in client.get(f"/mieten/umsatz/{uid}").text
+    assert client.post(zurueck, headers=ORIGIN, data={"grund": ""}).status_code == 422
+    assert client.post(zurueck, headers=ORIGIN, data={"grund": "Irrtum"}, follow_redirects=False).status_code == 303
     r = client.post("/mieten/abfrage", headers=ORIGIN, follow_redirects=False,
                     data={"vertrag_id": str(client.ids["vertrag:LW-PHYSIO"]), "monat": "2026-11",
                           "status": "eingegangen"})

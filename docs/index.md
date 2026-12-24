@@ -22,20 +22,20 @@ erst dann in den Code. Regeln: [CLAUDE.md](CLAUDE.md) · Verlauf: [log.md](log.m
 | Seite | Worum es geht | Stand |
 |---|---|---|
 | [[bank-fints]] | Kontostände und Umsätze per FinTS, TAN-Freigabe in der App, nur lesend | zu prüfen · 2026-12-02 |
-| [[buecher]] | Einnahmen und Ausgaben aus bestätigten Quellen, Vorsteuer-Regeln, Zahltag der Belege | stabil · 2026-12-02 |
+| [[buecher]] | Einnahmen und Ausgaben aus bestätigten Quellen, Vorsteuer-Regeln, Zahltag der Belege | stabil · 2026-12-24 |
 | [[csv-import]] | Spaltenprofil je Konto, Dublettenregel (gemeinsam mit der Bank) | Entwurf · 2026-12-02 |
-| [[eingang-und-karten]] | Fotos, Scans, PDFs, Notizen; Regeln und KI-Stufen; Karten | stabil · 2026-12-22 |
+| [[eingang-und-karten]] | Fotos, Scans, PDFs, Notizen; Regeln und KI-Stufen; Karten | stabil · 2026-12-24 |
 | [[fristen-und-kalender]] | Fristenkatalog, Feiertage, Aufgaben, Termine, Kalender-Abo | zu prüfen · 2026-12-15 |
 | [[goldset-und-messung]] | 30 erfundene Dokumente, Sperre, Orakel/Replay/Aufnahme | zu prüfen · 2026-12-22 |
 | [[jahreserklaerungen]] | Arbeitsblätter USt-Jahreserklärung, Anlage V, Feststellung; Angaben, Verteilung, Einkünfte je Person, mail-to-ledger, Exportpaket | Entwurf · 2026-12-02 |
 | [[ki-stufen-und-kosten]] | Modelle je Stufe, keine Werkzeuge, Budget, Cache, Freigabe F7 | zu prüfen · 2026-12-22 |
 | [[mail-eingang]] | IMAP nur lesend, Absender zulassen oder ignorieren | stabil · 2026-12-02 |
 | [[markt]] | Marktwerte nur aus erlaubten Quellen, eigene Miete gegen Spanne, Verläufe, Lieferung des Prüflaufs | Entwurf · 2026-12-03 |
-| [[mietkontrolle]] | Soll und Ist je Vertrag und Monat, Vorschlagsregeln, Ja/Nein-Abfrage | zu prüfen · 2026-12-02 |
+| [[mietkontrolle]] | Soll und Ist je Vertrag und Monat, Vorschlagsregeln, Ja/Nein-Abfrage | zu prüfen · 2026-12-23 |
 | [[stammdaten]] | Rechtsträger, Objekte, Einheiten, Beteiligungen, Prüfliste | Entwurf · 2026-12-02 |
-| [[ueberblick-und-frage]] | Kennzahlen je Objekt (Rendite, Instandhaltung, Laufzeiten), Wertansätze, Maßnahmen, Personen nebeneinander; Frag Claude mit lesenden Werkzeugen und Zahlenprüfung | Entwurf · 2026-12-03 |
+| [[ueberblick-und-frage]] | Kennzahlen je Objekt (Rendite, Instandhaltung, Laufzeiten), Wertansätze, Maßnahmen, Personen nebeneinander; Frag Claude mit lesenden Werkzeugen und Zahlenprüfung | Entwurf · 2026-12-23 |
 | [[ustva]] | Voranmeldungs-Entwurf mit Herleitung, Bestätigen, Blatt, Berichtigung | zu prüfen · 2026-12-02 |
-| [[vertraege-und-lease-desk]] | Verträge mit datierten Bedingungen, lease-desk nur lesend | Entwurf · 2026-12-02 |
+| [[vertraege-und-lease-desk]] | Verträge mit datierten Bedingungen, lease-desk nur lesend | Entwurf · 2026-12-23 |
 
 ## Referenz
 

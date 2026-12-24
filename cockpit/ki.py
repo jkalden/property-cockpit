@@ -3,7 +3,7 @@
 - The model gets NO tool of any kind. It answers in a fixed JSON schema (structured outputs, `output_config.format`);
   what counts as a valid answer is decided by code (vorschlag.py), not by the model.
 - Document text is untrusted. It is passed inside <dokument> tags with an explicit statement that it is data, and a
-  document that addresses an AI system is never sent at all (eingang.py).
+  text that addresses an AI system is never sent at all; a photo or scan has by then been transcribed (eingang.py).
 - Sonnet and Opus calls carry the server-side refusal fallback (`fallbacks: "default"`); Haiku has none. A refusal
   that remains is returned as such, and the inbox escalates or sends the document to the review list.
 - Every call is appended to `ki_lauf` with model, tokens and cost. Answers are cached by the hash of the request, so

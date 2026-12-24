@@ -7,7 +7,8 @@
 - A PDF's text layer is read with pypdf. A PDF without text, a scan or a photo is transcribed by a model; passages it
   is unsure of are marked ⟦?…⟧ and listed, and values from a transcription always need the owner's confirmation.
 - Before any text reaches a model, passwords, PINs and TANs are blacked out (pattern list from mail-to-ledger), and a
-  text that addresses an AI system is never sent at all.
+  text that addresses an AI system is never sent at all. For a photo or scan both work only on the transcription:
+  the image itself has then already been sent to the transcription model.
 
 Files are stored in the data folder under dokumente/<year>/<sha256>.<ext>, on the encrypted drive.
 """
@@ -57,10 +58,10 @@ def foto_normalisieren(data: bytes) -> bytes:
     try:
         img = Image.open(io.BytesIO(data))
         img = ImageOps.exif_transpose(img)
+        img.thumbnail((MAX_PX, MAX_PX))
+        img = img.convert("L")                             # a file cut short fails only once its pixels are read
     except Exception as e:
         raise EingangFehler("das Bild lässt sich nicht öffnen") from e
-    img.thumbnail((MAX_PX, MAX_PX))
-    img = img.convert("L")
     clean = Image.frombytes("L", img.size, img.tobytes())  # a fresh image carries no EXIF, XMP or ICC data
     out = io.BytesIO()
     clean.save(out, format="PNG", optimize=True)

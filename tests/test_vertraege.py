@@ -1,6 +1,7 @@
 """Leases: lease-desk read-only, proposals only from accepted values, dated terms, review hints, pages."""
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import pytest
@@ -99,6 +100,44 @@ def test_steps_from_staffel_and_amendment(ld):
     assert LD.other_changes(l01) == [("L02", "term_end", "2030-03-31")]
 
 
+def _nachtrag(ld, changes, status="accepted"):
+    c = sqlite3.connect(ld)
+    c.execute("UPDATE terms SET value_json=?, status=? WHERE doc_id='L02' AND field='changes'",
+              (json.dumps(changes), status))
+    c.commit()
+    c.close()
+    c = LD.connect()
+    try:
+        return [(s.ab, s.nettomiete_cent) for s in LD.stufen(LD.document(c, "L01"))]
+    finally:
+        c.close()
+
+
+AUFGEHOBEN = {"field": "staffel_steps", "value": []}
+
+
+def test_an_amendment_that_cancels_the_staffel_removes_its_later_steps(ld):
+    c = sqlite3.connect(ld)
+    c.execute("UPDATE terms SET value_json='\"2024-09-01\"' WHERE doc_id='L02' AND field='effective_from'")
+    c.commit()
+    c.close()
+    miete = {"field": "rent_net_monthly", "value": "2010.00"}
+    assert _nachtrag(ld, [AUFGEHOBEN]) == [("2024-04-01", 190000)]
+    assert _nachtrag(ld, [AUFGEHOBEN, miete]) == [("2024-04-01", 190000), ("2024-09-01", 201000)]
+    # lease-desk is unsure about the amendment: nothing is dropped on its word
+    assert len(_nachtrag(ld, [AUFGEHOBEN], status="review")) == 2
+
+
+def test_on_the_day_of_the_cancellation_the_amendment_rent_wins(ld):
+    c = sqlite3.connect(ld)
+    c.execute("UPDATE terms SET value_json='\"2025-04-01\"' WHERE doc_id='L02' AND field='effective_from'")
+    c.commit()
+    c.close()
+    assert _nachtrag(ld, [AUFGEHOBEN, {"field": "rent_net_monthly", "value": "2010.00"}]) == [
+        ("2024-04-01", 190000), ("2025-04-01", 201000)]
+    assert _nachtrag(ld, [AUFGEHOBEN]) == [("2024-04-01", 190000), ("2025-04-01", 195000)]   # as lease-desk does
+
+
 @pytest.mark.parametrize("raw,c", [("1850.00", 185000), ("1.850,00", 185000), ("1850", 185000), ("12.345", None),
                                    ("abc", None), (None, None), ("-5", None)])
 def test_euro_to_cent(raw, c):
@@ -160,6 +199,19 @@ def test_a_failed_lease_leaves_no_half_written_tenant(con):
         V.create(con, {"kuerzel": "M-1", "mieter_neu": "Neuer Mieter (erfunden)"}, [])   # duplicate short name
     assert con.execute("SELECT count(*) FROM partei").fetchone()[0] == before
     assert not con.in_transaction
+
+
+def test_update_changes_only_the_fields_it_is_given(con):
+    vid = _lease(con, ende="2028-03-31", notiz="Schlüssel beim Hausmeister")
+    alt = V.get(con, vid)
+    assert V.update(con, vid, {"notiz": "neu"}) == {"notiz": ("Schlüssel beim Hausmeister", "neu")}
+    assert V.update(con, vid, {"ende": ""}) == {"ende": ("2028-03-31", None)}      # sent empty: cleared
+    neu = V.get(con, vid)
+    assert {k for k in alt if alt[k] != neu[k]} <= {"notiz", "ende", "updated_at"}
+    V.update(con, vid, {"mieter_neu": "Nachmieter (erfunden)"})                    # a new tenant replaces the old one
+    assert V.get(con, vid)["mieter_id"] not in (None, alt["mieter_id"])
+    with pytest.raises(S.Invalid, match="liegt vor dem Beginn"):
+        V.update(con, vid, {"ende": "2020-01-01"})                                 # checked against the stored start
 
 
 def test_end_before_start_is_refused(con):

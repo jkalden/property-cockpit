@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from test_buecher import zahlung
 
 from cockpit import auth, secretstore
+from cockpit import buecher as B
 from cockpit import db as DB
 from cockpit import frage as F
 from cockpit import ueberblick as U
@@ -42,6 +43,7 @@ def setup(demo):
     with DB.session(demo) as con:
         ids = load_into(con, demo)
         zahlung(con, ids, f"{date.today():%Y-%m}-03", 208250, "HK-RAD", f"{date.today():%Y-%m}")
+        B.ableiten(con)
     return demo, ids
 
 

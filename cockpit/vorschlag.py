@@ -307,8 +307,8 @@ def vorschlagen(con, did: int, llm: Optional[ki.LLM], budget: ki.Budget) -> Erge
     if E.spricht_ki_an(text):
         w, _ = pruefen({"art": "pruefung", "titel": "Dokument spricht ein KI-System an"}, text, erfasst, objs)
         w["injection"] = True
-        return Ergebnis("pruefung", w, "regel", ["Das Dokument enthält Anweisungen an KI-Systeme; es wurde an "
-                                                 "kein Modell geschickt."], "Anweisung an KI-Systeme")
+        return Ergebnis("pruefung", w, "regel", ["Das Dokument enthält Anweisungen an KI-Systeme"],
+                        "Anweisung an KI-Systeme")
     if len(re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", text)) < 2:
         return Ergebnis("pruefung", leer("pruefung", "kein lesbarer Text"), "regel", ["kein lesbarer Text"],
                         "kein lesbarer Text")

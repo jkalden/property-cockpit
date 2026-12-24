@@ -2,7 +2,7 @@
 title: Überblick und Frag Claude
 type: funktion
 status: entwurf
-updated: 2026-12-03
+updated: 2026-12-23
 code: [cockpit/ueberblick.py, cockpit/objektwerte.py, cockpit/frage.py, cockpit/ki_frage.py, cockpit/web_ueberblick.py, cockpit/templates/_chart.html, cockpit/config/ki.yaml, tests/test_frage.py, tests/test_objektwerte.py, tests/test_guards.py]
 quellen: [claude-api skill python/claude-api/tool-use.md (manuelle Tool-Schleife), dataviz skill (Palette, Marken, Validator)]
 ---
@@ -75,7 +75,7 @@ Tooltip je Balken über `<title>` (nativ); Tabelle unter dem Diagramm. Keine Inl
 - Sechs lesende Werkzeuge: `objekte_und_vertraege`, `mieten_je_monat`, `buchungen_jahr`, `fristen`,
   `offene_punkte`, `kennzahlen` (Wertansatz, Jahresmiete, Rendite, Instandhaltung, Laufzeiten, Maßnahmen). Sie laufen
   auf einer Verbindung mit `mode=ro` und `PRAGMA query_only=ON`; ein Schreibversuch scheitert in SQLite. Die Bücher
-  werden vorher auf der schreibenden Verbindung abgeleitet (`kennzahlen` ruft `objekte(..., ableiten=False)`). Sie
+  werden vorher auf der schreibenden Verbindung abgeleitet. Sie
   liefern berechnete Werte, nie Dokumenttext.
 - Die API-Seite (`ki_frage.ClaudeFrage`) gibt genau diese Werkzeuge mit (keine Server-Werkzeuge, kein MCP),
   fragt mit adaptivem Denken und gibt den Assistenten-Zug unverändert zurück (manuelle Schleife wie in der

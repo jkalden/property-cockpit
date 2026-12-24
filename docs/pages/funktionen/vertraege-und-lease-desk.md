@@ -2,7 +2,7 @@
 title: Verträge und lease-desk
 type: funktion
 status: entwurf
-updated: 2026-12-02
+updated: 2026-12-23
 code: [cockpit/vertraege.py, cockpit/leasedesk.py, cockpit/web_vertraege.py, cockpit/samples/leasedesk_demo.py, cockpit/templates/ld_import.html, tests/test_vertraege.py, tests/test_guards.py]
 quellen: [lease-desk lease_desk/store.py (SCHEMA), lease-desk lease_desk/contracts.py (terms_of, answers_of)]
 ---
@@ -42,7 +42,8 @@ Eigentümer das ganze Formular bestätigt.
 - **Vertrag** (`vertraege.create()`, `update()`, `_clean_vertrag()`): Kürzel Pflicht und eindeutig; Mieter, Vermieter,
   Konto müssen existieren; Ende nicht vor Beginn; `art` ist `schriftlich`, `ohne_vertrag` oder `unklar`. Ein neu
   getippter Mieter wird in derselben Transaktion als Partei (`mieter`) angelegt; scheitert der Vertrag, bleibt keine
-  halbe Partei zurück. Einheiten ändern geht über `set_einheiten()` (Protokoll mit alt/neu).
+  halbe Partei zurück. `update()` ändert nur die übergebenen Felder: Ein fehlendes behält seinen Wert, ein leer
+  geschicktes wird geleert. Einheiten ändern geht über `set_einheiten()` (Protokoll mit alt/neu).
 - **Bedingungen mit Datum** (`add_bedingung()`, `_insert_bedingung()`, `bedingung_am()`): Es gilt die jüngste nicht
   stornierte Zeile mit `gueltig_ab` am oder vor dem Tag. Eine zweite Zeile mit demselben Datum wird abgelehnt („die
   alten erst stornieren“). Eine neue Bedingung von Hand braucht ein Datum; nur die erste beim Anlegen übernimmt den
@@ -67,7 +68,10 @@ Eigentümer das ganze Formular bestätigt.
   Selbst getippte abweichende Werte gelten als Eingabe des Eigentümers, ohne Beleg.
 - **Mietstufen** (`leasedesk.stufen()`): aus `staffel_steps` des Vertrags und aus `changes` der Nachträge
   (Nettomiete, Nebenkosten), je mit eigenem Zitat und der Prüfsumme des Quelldokuments. Eine unsichere Stufe wird
-  auch per manipuliertem Formular abgelehnt.
+  auch per manipuliertem Formular abgelehnt. Hebt ein akzeptierter Nachtrag die Staffel auf (`staffel_steps` → leere
+  Liste), fallen die Staffelstufen nach seinem Datum weg, wie in lease-desks `contract_state`; eine Stufe am selben Tag
+  weicht nur, wenn der Nachtrag selbst eine Nettomiete nennt. Ist lease-desk beim Nachtrag unsicher, bleiben die
+  Stufen stehen und die Aufhebung steht unter „Weitere Änderungen“.
 - Ein Dokument wird nur einmal übernommen (`bereits_uebernommen()`, solange der Vertrag nicht archiviert ist).
 - **Hinweise** (`vertraege.hinweise()`): ohne schriftlichen Vertrag, keine Einheit, kein Mieter, laufender Vertrag
   ohne Nettomiete oder mit unklarer USt, unbestätigte Vertragsdaten (info), Einheit ohne laufenden Vertrag (info),
@@ -86,11 +90,7 @@ nichts geschrieben.
 
 Siehe [[backlog]].
 
-- Ein Nachtrag, der die Staffel aufhebt (`staffel_steps` → leere Liste), wird von `stufen()` nicht angewendet: die
-  alten Staffelstufen bleiben als übernehmbar angeboten, die Aufhebung erscheint nur unter „Weitere Änderungen“.
 - Indexmiete (lease-desk `index_clause`), Kündigungsfristen, Optionen und Kaution werden nicht übernommen.
-- `vertraege.update()` liest alle Vertragsfelder aus dem Formular; ein Feld, das im POST fehlt, wird auf leer gesetzt.
-  Die Vertragsseite schickt alle Felder mit, andere Aufrufer müssten das ebenso tun.
 - Die Storno-Route `/vertraege/<id>/bedingung/<bid>/storno` prüft nicht, ob die Bedingung zu diesem Vertrag gehört.
 - Ohne erreichbare lease-desk-Datenbank fehlen die Hinweise zu geänderten Dateien still.
 - Ein Archivieren lässt sich nicht rückgängig machen; danach kann dasselbe Dokument erneut übernommen werden.
@@ -101,7 +101,7 @@ Siehe [[backlog]].
   Vertrag und Antworten nur für die aktuelle Dateiversion, nur akzeptierte Werte nutzbar, Stufen aus Staffel und
   Nachtrag, Betragsumwandlung, Bedingungen nach Datum, gleicher Tag nur nach Storno mit Grund, Betragsprüfung,
   mündliches Mietverhältnis und Hinweise, keine halbe Partei, Ende vor Beginn, geänderte Datei, Zitate nur für
-  unveränderte Werte (`owner_corrected`), unsichere Stufe abgelehnt, Seiten (Vorausfüllung, HTML-Escaping, ganze
+  unveränderte Werte (`owner_corrected`), unsichere Stufe abgelehnt, aufgehobene Staffel, partielles Ändern, Seiten (Vorausfüllung, HTML-Escaping, ganze
   Übernahme, Vertragsseiten, 503 ohne lease-desk).
 - `tests/test_guards.py`: `cockpit/leasedesk.py` enthält keine schreibenden SQL-Wörter.
 

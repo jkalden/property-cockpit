@@ -139,7 +139,6 @@ def _wohnung(con, vertrag_id: int) -> Optional[bool]:
 
 def jahreswerte(con, rt: int, objekt_id: Optional[int], jahr: int) -> Jahreswerte:
     """Income and expenses of one entity (and property, if given) for a year on the cash basis."""
-    B.ableiten(con)
     offen: list[S.Hinweis] = []
     p = {k: Posten(k, t, 0) for k, t in (
         ("miete_wohnung", "Mieteinnahmen Wohnungen (ohne Umlagen)"),
@@ -320,7 +319,6 @@ def _rt(con, rt: int) -> dict:
 
 def objekte_des_jahres(con, rt: int, jahr: int) -> list[int]:
     """Properties with bookings of the entity in the year (by payment day, or rent month), in a stable order."""
-    B.ableiten(con)
     ids = {b["objekt_id"] for b in B.liste(con, rechtstraeger_id=rt) if b["objekt_id"] and _jahr_der_buchung(b) == jahr}
     return sorted(ids)
 

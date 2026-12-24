@@ -13,10 +13,6 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - **Leere Antwort auf einen Prüfpunkt wird still verworfen.** Nächster Schritt: Fehler anzeigen.
 - **lease-desk nicht erreichbar → Hinweise verschwinden still.** Nächster Schritt: Hinweis „lease-desk nicht
   erreichbar“, wenn Verträge eine `ld_doc_id` haben.
-- **Staffel-Stornierung durch Nachträge wird in `leasedesk.stufen()` nicht angewendet**
-  ([[vertraege-und-lease-desk]]). Nächster Schritt: anwenden, Test.
-- **`vertraege.update()` ist nicht partiell**: ein fehlendes Feld im POST wird NULL. Nächster Schritt: partiell
-  machen oder per Test festschreiben.
 - **Storno einer Bedingung prüft nicht, ob sie zum Vertrag gehört.** Nächster Schritt: Prüfung und Test.
 - **Indexmiete, Kündigungsfristen, Optionen, Kaution** werden aus lease-desk nicht übernommen. Nächster Schritt:
   entscheiden, ob Indexmiete für die Mietkontrolle gebraucht wird.
@@ -38,7 +34,6 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - **Lesart von § 366 Abs. 2 BGB nicht an der Quelle geprüft.** Nächster Schritt: Gesetzestext lesen.
 - **„Bestätigen“ vertraut den versteckten Formularwerten**; „Alle bestätigen“ rechnet neu. Nächster Schritt: gegen
   `vorschlaege()` prüfen.
-- **„Keine Miete“ lässt sich nicht zurücknehmen.** Nächster Schritt: Rücknahme mit Grund.
 - **Fälligkeit ohne Wochenend-Verschiebung, nur 19 % USt, Bedingungswechsel erst ab Folgemonat.** Nächster Schritt:
   bewusst festhalten oder ändern.
 - **CSV-Profil mit „Wertstellung“ statt „Buchungstag“** kann Dubletten mit dem Bankabruf erzeugen ([[csv-import]]).
@@ -54,10 +49,6 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - **Bilder gehen vor Schwärzung und Injection-Prüfung zur Abschrift** (beides wirkt erst auf die Abschrift)
   ([[eingang-und-karten]]). Meldung bei `ki-freigabe` am 02.12.2026 entsprechend korrigiert. Nächster Schritt:
   entscheiden, ob das so bleiben darf (das Abschrift-Modell hat keine Werkzeuge).
-- **Hochladen mit einer fehlerhaften Datei**: die übrigen werden gespeichert, aber nicht verarbeitet; über 50 Dateien
-  fallen still weg. Nächster Schritt: alle gültigen einreihen, Hinweis bei Überzahl.
-- **Angenommene Belege lassen sich nicht stornieren.** Nächster Schritt: Storno mit Grund (die Bücher folgen
-  automatisch).
 - **`ki.Claude` nicht gegen das installierte SDK getestet**; Quelle für `output_config`, Fallback-Beta und `effort`
   bei Haiku fehlt ([[ki-stufen-und-kosten]]). Nächster Schritt: Namens-Test wie bei python-fints, Quelle notieren.
 - **Cache speichert auch Ablehnungen und abgeschnittene Antworten; kein Leeren; Kosten immer zum Stufenpreis;
@@ -65,8 +56,6 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - **Falsche Werte, die keine Prüfung bemerkt** (Live-Lauf 22.12.2026, [[goldset-und-messung]]): Skontofrist als
   Fälligkeit, Objekt aus Straßen- oder Kontonamen, Zweifelsmarke `⟦?…⟧` im Absender. Nächster Schritt: Prüfungen
   ergänzen, an den `dev`-Dokumenten bauen und neu messen.
-- **Hinweis „an kein Modell geschickt“ stimmt bei Fotos und Scans nicht**: Das Bild geht vorher zur Abschrift
-  ([[eingang-und-karten]]). Nächster Schritt: Text auf der Karte und in den Docstrings berichtigen.
 - **`_norm` und die Bewertung entfernen „(erfunden)“** – eine Eigenheit der Beispieldaten im Produktionscode.
   Nächster Schritt: nur im Bewerter.
 - **`COCKPIT_EVAL=1` wird gesetzt, aber nirgends gelesen.** Nächster Schritt: streichen.
@@ -77,8 +66,6 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - **Status `ignoriert` im Schema, nie geschrieben.** Nächster Schritt: streichen oder nutzen.
 
 ### Bücher und UStVA
-- **GET `/buecher` schreibt Buchungen** (über `ableiten`). Nächster Schritt: Ableiten in die POST-Wege und den Lauf
-  verlegen.
 - **Kz 86 (7 %) wird nie befüllt**, weil keine Quelle `ust7` erzeugt ([[ustva]]). Bewusst; erst nötig, wenn Belege
   ausgehender Rechnungen dazukommen.
 - **Ist-Versteuerung bei von Hand gemeldeter Miete**: der Mietmonat steht für den unbekannten Zahltag.
@@ -146,6 +133,18 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 
 ## Erledigt
 
+- 2026-12-24 – Angenommene Belege lassen sich mit Grund stornieren: Buchung storniert, Kontoumsatz frei, Karte wieder
+  offen, Hinweis auf eine betroffene Voranmeldung ([[buecher]]).
+- 2026-12-23 – Mietstufen, die ein akzeptierter Nachtrag aufhebt, werden nicht mehr vorgeschlagen
+  ([[vertraege-und-lease-desk]]).
+- 2026-12-23 – `vertraege.update()` ist partiell: Ein fehlendes Feld behält seinen Wert, ein leeres wird geleert.
+- 2026-12-23 – „Keine Miete“ lässt sich mit Grund zurücknehmen; abgelegte Eingänge stehen unter /mieten
+  ([[mietkontrolle]]).
+- 2026-12-23 – Upload: Eine fehlerhafte Datei hält die übrigen nicht mehr auf; Dateien über 50, leere und abgeschnittene
+  Bilder werden gemeldet ([[eingang-und-karten]]).
+- 2026-12-23 – Karte sagt bei Fotos und Scans, dass das Bild zur Abschrift an ein Modell ging.
+- 2026-12-23 – Seitenaufrufe schreiben keine Buchungen mehr: Die App zieht die Bücher beim Start und nach jeder
+  schreibenden Anfrage nach ([[buecher]]).
 - 2026-12-23 – Abläufe Fristen und Backup laufen aus n8n, beide veröffentlicht ([[ablaeufe-und-n8n]]).
 - 2026-12-23 – Telegram: Tagesübersicht im Testlauf angekommen, sie und der Wächter in n8n veröffentlicht
   ([[ablaeufe-und-n8n]]).

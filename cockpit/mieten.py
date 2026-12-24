@@ -315,6 +315,27 @@ def ignorieren(con, uid: int, grund: str, actor: str = audit.OWNER) -> None:
         audit.log(con, "umsatz_keine_miete", actor=actor, tbl="umsatz", row_id=uid, note=grund.strip())
 
 
+def keine_miete(con, limit: int = 50) -> list[dict]:
+    """Incoming lines set aside as "keine Miete", newest first."""
+    return [dict(u) for u in con.execute("SELECT * FROM umsatz WHERE betrag_cent > 0 AND ignoriert_grund IS NOT NULL "
+                                         "ORDER BY buchungstag DESC, id DESC LIMIT ?", (limit,))]
+
+
+def ignorieren_zuruecknehmen(con, uid: int, grund: str, actor: str = audit.OWNER) -> None:
+    if not grund.strip():
+        raise S.Invalid({"zurueck": "bitte einen Grund angeben"})
+    with DB.tx(con):
+        u = con.execute("SELECT ignoriert_grund FROM umsatz WHERE id=?", (uid,)).fetchone()
+        if u is None or u["ignoriert_grund"] is None:
+            raise S.Invalid({"zurueck": "der Umsatz ist nicht als „keine Miete“ abgelegt"})
+        b = con.execute("SELECT id FROM beleg WHERE bezahlt_umsatz_id=? AND storniert_am IS NULL", (uid,)).fetchone()
+        if b:
+            raise S.Invalid({"zurueck": f"der Umsatz ist die Zahlung zu Beleg {b[0]}; dort den Zahltag ändern"})
+        con.execute("UPDATE umsatz SET ignoriert_grund=NULL WHERE id=?", (uid,))
+        audit.log(con, "umsatz_keine_miete_zurueck", actor=actor, tbl="umsatz", row_id=uid,
+                  before={"grund": u["ignoriert_grund"]}, note=grund.strip())
+
+
 def abfrage(con, vid: int, monat: str, status: str, betrag: str = "", notiz: str = "",
             actor: str = audit.OWNER) -> None:
     _check_monat(monat)

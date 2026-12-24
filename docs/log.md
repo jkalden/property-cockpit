@@ -235,3 +235,17 @@ Chronologisch, nur anhängen, älteste Einträge oben. Format siehe [CLAUDE.md](
 
 - Beide Abläufe liefen im Testlauf durch und sind veröffentlicht; das Backup hat eine neue Datei angelegt.
 - Seiten: [[ablaeufe-und-n8n]].
+
+## [2026-12-23] korrektur | Fehler aus dem Backlog behoben
+
+- Aufgehobene Mietstufen, partielles Ändern von Verträgen, „keine Miete“ zurücknehmen, Uploads mit Fehlern, Hinweis zur
+  Abschrift auf der Karte: je mit Test, der auf dem alten Stand fehlschlägt.
+- Entscheidung: Die Bücher werden an einer Stelle nachgezogen (App-Start und nach jeder schreibenden Anfrage) statt beim
+  Lesen, weil ein Seitenaufruf keine Daten ändern soll.
+- Seiten: [[vertraege-und-lease-desk]], [[mietkontrolle]], [[eingang-und-karten]], [[buecher]], [[ueberblick-und-frage]].
+
+## [2026-12-24] entscheidung | Belegstorno
+
+- Vom Eigentümer entschieden: Die Karte kommt zurück in den Eingang (dieselbe Datei lässt sich nicht neu hochladen), ein
+  gewählter Kontoumsatz wird frei, das Storno ist auch nach einer Voranmeldung erlaubt und nennt sie.
+- Seiten: [[buecher]], [[eingang-und-karten]].

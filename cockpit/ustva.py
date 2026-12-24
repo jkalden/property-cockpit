@@ -192,7 +192,6 @@ def posten(con, sk: dict, monate: list[str], offen: list) -> tuple[list[Posten],
     """Output-tax items and deductible input-tax items of a tax account for the given months (shared by the
     pre-return and the annual return). Unclear points are appended to `offen`."""
     skid = sk["id"]
-    B.ableiten(con)
     buchungen = [b for b in B.liste(con, rechtstraeger_id=sk["rechtstraeger_id"])
                  if _monat_der_buchung(b) in monate]
     einnahmen: list[Posten] = []
@@ -294,6 +293,19 @@ def aktueller_fall(con, skid: int, zeitraum: str) -> Optional[dict]:
     return fs[-1] if fs else None
 
 
+def faelle_mit_beleg(con, beleg_id: int) -> list[dict]:
+    """Confirmed or filed returns (current version) whose figures contain a booking of this receipt."""
+    refs = {str(r[0]) for r in con.execute("SELECT id FROM buchung WHERE schluessel=?", (f"beleg:{beleg_id}",))}
+    out = []
+    for r in con.execute("SELECT DISTINCT steuerkonto_id, zeitraum FROM steuerfall WHERE art='ustva' "
+                         "ORDER BY zeitraum, steuerkonto_id").fetchall():
+        fall = aktueller_fall(con, r["steuerkonto_id"], r["zeitraum"])
+        if fall and any(p["typ"] == "buchung" and p["ref"] in refs
+                        for w in gespeicherte_werte(con, fall["id"]) for p in w["herleitung"]):
+            out.append(fall)
+    return out
+
+
 def gespeicherte_werte(con, fid: int) -> list[dict]:
     out = []
     for r in con.execute("SELECT * FROM steuerwert WHERE steuerfall_id=? ORDER BY id", (fid,)):
@@ -304,6 +316,7 @@ def gespeicherte_werte(con, fid: int) -> list[dict]:
 
 
 def bestaetigen(con, skid: int, zeitraum: str, actor: str = audit.OWNER) -> int:
+    B.ableiten(con)
     e = entwurf(con, skid, zeitraum)
     if not e.fertig:
         raise UstvaFehler("Der Entwurf hat noch offene Punkte: " + "; ".join(h.text for h in e.offen))

@@ -170,7 +170,7 @@ def get(con, mid: int) -> Optional[dict]:
 
 def belege_der_massnahme(con, mid: int) -> list[dict]:
     """The receipts linked to a measure, with what the books say about each (gross, deductible input tax). Reads
-    the books as they are: callers bring them up to date first (buecher.ableiten)."""
+    the books as they are."""
     out = []
     for b in con.execute("SELECT * FROM beleg WHERE massnahme_id=? AND storniert_am IS NULL ORDER BY datum, id",
                          (mid,)):

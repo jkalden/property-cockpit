@@ -75,8 +75,7 @@ def naechste_anpassung(con, vid: int, heute: date) -> str:
 
 def instandhaltung(con, oid: int, jahr: int, flaeche: Optional[Decimal]) -> dict:
     """Maintenance of a property in a year: paid receipts whose category the owner assigned to "erhaltung", without
-    the deductible input tax. What cannot be counted is named. Reads the books as they are: callers bring them up
-    to date first (buecher.ableiten; objekte() does)."""
+    the deductible input tax. What cannot be counted is named. Reads the books as they are."""
     zuordnung = {r["kategorie"].lower(): r["posten"] for r in con.execute("SELECT * FROM kategorie_zeile")}
     summe, anzahl, vorbehalte = 0, 0, []
     ohne_zuordnung, ohne_zahltag, vst_offen = set(), 0, 0
@@ -119,12 +118,9 @@ def _dec(s) -> Optional[Decimal]:
         return None
 
 
-def objekte(con, heute: Optional[date] = None, ableiten: bool = True) -> list[Objektzahlen]:
-    """`ableiten=False` on a read-only connection (Frag Claude): the caller brought the books up to date before."""
+def objekte(con, heute: Optional[date] = None) -> list[Objektzahlen]:
     heute = heute or date.today()
     monat = heute.strftime("%Y-%m")
-    if ableiten:
-        B.ableiten(con)
     miet = {r["v"]["id"]: r for r in M.uebersicht(con, monat, 12, heute)}
     out = []
     for o in con.execute("SELECT * FROM objekt WHERE archiviert_am IS NULL ORDER BY kuerzel"):
@@ -248,7 +244,6 @@ def personen(con, jahr: int, heute: Optional[date] = None) -> list[Person]:
 
 def verlauf(con, bis_monat: str, anzahl: int = 12, objekt_id: Optional[int] = None) -> list[tuple[str, int]]:
     """Rent received per month (payment day, or the rent month where the owner answered "received")."""
-    B.ableiten(con)
     monate = M.monate(bis_monat, anzahl)
     summe = {m: 0 for m in monate}
     for b in B.liste(con):

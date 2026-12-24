@@ -65,5 +65,7 @@
   {% endfor %}
   </tbody></table>
   {% else %}<p class="muted">Keine.</p>{% endif %}
+  {% if abgelegt %}<details><summary>Als „keine Miete“ abgelegt ({{ abgelegt|length }})</summary>
+  <ul class="small">{% for u in abgelegt %}<li><a href="/mieten/umsatz/{{ u.id }}">{{ u.buchungstag }} · {{ euro(u.betrag_cent) }}</a> {{ u.gegenseite or "" }} · {{ u.ignoriert_grund }}</li>{% endfor %}</ul></details>{% endif %}
 </section>
 {% endblock %}
