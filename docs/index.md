@@ -12,7 +12,7 @@ erst dann in den Code. Regeln: [CLAUDE.md](CLAUDE.md) · Verlauf: [log.md](log.m
 | [[backup-und-wiederherstellung]] | Verschlüsseltes Backup mit Schlüssel, Wiederherstellung mit Prüfung | stabil · 2026-12-03 |
 | [[datenbank]] | SQLCipher, Migrationen 1–14, Transaktionen, Protokoll nur anhängend | stabil · 2026-12-03 |
 | [[datenordner-und-geheimnisse]] | Datenordner außerhalb von Git, Reihenfolge Umgebung → Datei → Tresor | stabil · 2026-12-03 |
-| [[demo]] | Erfundene Familie, Kontoauszug, Postfach und Bank ohne Netz | stabil · 2026-12-22 |
+| [[demo]] | Erfundene Familie, Kontoauszug, Postfach und Bank ohne Netz | stabil · 2026-12-24 |
 | [[server]] | Umzug auf einen Linux-Server: LUKS-Volume, systemd-creds, nur Tailscale, Ausrollen ohne Remote | zu prüfen · 2026-12-03 |
 | [[sicherheit-und-zugang]] | Login, Host- und Origin-Prüfung, Cookies, CSP, Tailscale-Sperre | zu prüfen · 2026-12-03 |
 | [[tests-und-ci]] | Abgeschottete Tests, Wächtertests, CI | stabil · 2026-12-03 |

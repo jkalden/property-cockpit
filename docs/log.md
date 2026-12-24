@@ -249,3 +249,9 @@ Chronologisch, nur anhängen, älteste Einträge oben. Format siehe [CLAUDE.md](
 - Vom Eigentümer entschieden: Die Karte kommt zurück in den Eingang (dieselbe Datei lässt sich nicht neu hochladen), ein
   gewählter Kontoumsatz wird frei, das Storno ist auch nach einer Voranmeldung erlaubt und nennt sie.
 - Seiten: [[buecher]], [[eingang-und-karten]].
+
+## [2026-12-24] meilenstein | Demo öffentlich
+
+- Vom Eigentümer freigegeben (F14). Vorher Dateien, Git-Verlauf und CI-Protokolle gegen die Verbotsliste geprüft, ohne
+  echten Treffer; danach Seite, README und Bilder ohne Anmeldung abgerufen.
+- Seiten: [[demo]].

@@ -2,7 +2,7 @@
 title: Demo
 type: system
 status: stabil
-updated: 2026-12-22
+updated: 2026-12-24
 code: [scripts/check_pii.py, eval/readme_tabelle.py, tests/test_readme.py, cockpit/cli.py, cockpit/samples/__init__.py, cockpit/samples/familie.yaml, cockpit/samples/leasedesk_demo.py, cockpit/samples/kontoauszug_demo.py, cockpit/samples/postfach_demo.py, cockpit/samples/bank_demo.py, cockpit/mail.py, cockpit/bank.py, cockpit/vorschlag.py, tests/test_samples.py]
 quellen: []
 ---
@@ -67,7 +67,8 @@ Das öffentliche Repo `property-cockpit` entsteht aus diesem Repo, nie umgekehrt
   setzt den Autor (nur eine GitHub-noreply-Adresse), committet aber **nicht** (Freigabe F13); `--commit` macht den
   ersten Commit, `--sync` spätere Exporte als weitere Commits. Vor jedem Commit muss `scripts/check_pii.py` über den
   Export sauber sein, mit der privaten Verbotsliste aus `COCKPIT_DENYLIST` (außerhalb jedes Repos; echte Namen,
-  Anschriften, Orte, Firmen). Kein Remote, kein Push (F14).
+  Anschriften, Orte, Firmen). Das Skript pusht nie. Das Repo ist seit dem 24.12.2026 öffentlich; jeder Push braucht
+  die Freigabe des Eigentümers.
 - Was in einer Markdown-Datei zwischen den HTML-Kommentaren `privat` und `/privat` steht, schneidet das Export-Skript
   heraus (`inhalt()`); eine Markierung ohne Gegenstück bricht den Export ab. Betriebsdetails des Eigentümers in
   [[backlog]] und [[log]] stehen in solchen Blöcken.

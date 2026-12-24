@@ -133,6 +133,7 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 
 ## Erledigt
 
+- 2026-12-24 – Demo `property-cockpit` öffentlich (F14) ([[demo]]).
 - 2026-12-24 – Angenommene Belege lassen sich mit Grund stornieren: Buchung storniert, Kontoumsatz frei, Karte wieder
   offen, Hinweis auf eine betroffene Voranmeldung ([[buecher]]).
 - 2026-12-23 – Mietstufen, die ein akzeptierter Nachtrag aufhebt, werden nicht mehr vorgeschlagen
@@ -148,7 +149,7 @@ Erledigtes wandert nach unten unter „Erledigt“. Regeln: [CLAUDE.md](CLAUDE.m
 - 2026-12-23 – Abläufe Fristen und Backup laufen aus n8n, beide veröffentlicht ([[ablaeufe-und-n8n]]).
 - 2026-12-23 – Telegram: Tagesübersicht im Testlauf angekommen, sie und der Wächter in n8n veröffentlicht
   ([[ablaeufe-und-n8n]]).
-- 2026-12-23 – Erster Commit der Demo (F13), Remote und Push (F14, noch privat) ([[demo]]).
+- 2026-12-23 – Erster Commit der Demo (F13), Remote und Push (F14, zunächst privat) ([[demo]]).
 - 2026-12-23 – Kanal für Tagesübersicht und Wächter: Telegram, nur ausgehend, nur Anzahlen ([[ablaeufe-und-n8n]]).
 - 2026-12-22 – Live-Messung des Eingangs gelaufen: 94,4 % der Felder richtig, 0,23 USD ([[goldset-und-messung]]).
 - 2026-12-22 – Drei Bildschirmfotos aus der Demo in der README ([[demo]]).

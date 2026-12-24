@@ -122,7 +122,7 @@ a server ([deploy/server](deploy/server/README.md)). All commands: [docs/pages/r
 - **The demo runs without a model.** Its mails get cards from rules only, and photos or scans go to the review list.
 - German tax law only, one user, no roles.
 - Official statistics from Destatis are stored as raw answers until a parser is built from a real one.
-- The server setup has not run on a server; the daily summary has no delivery channel yet.
+- The server setup has not run on a server; the watchdog has not had to report a real outage yet.
 
 ## License
 
