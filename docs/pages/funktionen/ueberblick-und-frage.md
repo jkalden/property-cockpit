@@ -2,7 +2,7 @@
 title: Überblick und Frag Claude
 type: funktion
 status: entwurf
-updated: 2026-12-23
+updated: 2026-12-25
 code: [cockpit/ueberblick.py, cockpit/objektwerte.py, cockpit/frage.py, cockpit/ki_frage.py, cockpit/web_ueberblick.py, cockpit/templates/_chart.html, cockpit/config/ki.yaml, tests/test_frage.py, tests/test_objektwerte.py, tests/test_guards.py]
 quellen: [claude-api skill python/claude-api/tool-use.md (manuelle Tool-Schleife), dataviz skill (Palette, Marken, Validator)]
 ---
@@ -45,7 +45,7 @@ zwei Stellen. Ist die Nettomiete eines laufenden Vertrags unklar, gibt es keine 
 Vorbehalt); ohne Wertansatz steht „kein Wertansatz“.
 
 **Instandhaltung** (`ueberblick.instandhaltung`): bezahlte Belege des Objekts im Jahr (Zahltag), deren Kategorie der
-Eigentümer dem Erhaltungsaufwand zugeordnet hat (`kategorie_zeile`, [[jahreserklaerungen]]), ohne abziehbare
+Eigentümer dem Erhaltungsaufwand zugeordnet hat (`kategorie_zeile`, [jahreserklaerungen](jahreserklaerungen.md)), ohne abziehbare
 Vorsteuer; je m² über die Fläche aller Einheiten. Nicht gezählt und genannt: Belege ohne Zahltag (nach Rechnungsjahr),
 Kategorien ohne Zuordnung, Belege mit offenem Vorsteuer-Abzug. Die Art einer Maßnahme spielt dafür keine Rolle.
 
@@ -82,21 +82,22 @@ Tooltip je Balken über `<title>` (nativ); Tabelle unter dem Diagramm. Keine Inl
   SDK-Doku; die Parameter prüft ein Test gegen das installierte SDK).
 - Zahlenprüfung (`unbelegte_zahlen`): Jede Zahl der Antwort muss mit denselben Ziffern in einem Werkzeug-Ergebnis
   oder in der Frage stehen; sonst wird die Antwort zu „Steht nicht in den Daten.“ und die verworfene Antwort ist
-  einsehbar. Gerundete Zahlen gelten damit als unbelegt.
+  einsehbar. Gerundete Zahlen gelten damit als unbelegt. Verglichen werden nur die
+  Ziffern ohne Punkt und Komma (`_kanon`); ob eine Zahl zum richtigen Ding gehört, prüft der Code nicht.
 - Ablehnung, abgeschnittene Antwort und zu viele Schritte werden als solche gemeldet.
 
 ## Daten
 
 Liest Stammdaten, Verträge, Zuordnungen, Buchungen, Fristen, Prüfpunkte. Schreibt `wertansatz` (anlegen, stornieren),
 `massnahme` (anlegen, ändern), `beleg.massnahme_id`, `steuer_angabe` mit `est_festgesetzt`, jeweils mit
-Protokolleintrag (Migration 13, [[datenbank]]); Frag Claude schreibt nur `ki_lauf` (eigene Verbindung).
+Protokolleintrag (Migration 13, [datenbank](../system/datenbank.md)); Frag Claude schreibt nur `ki_lauf` (eigene Verbindung).
 
 ## Grenzen und offene Punkte
 
-- Darlehen und Zinsbindung, Marktspanne je m², Zahlungspünktlichkeit je Mieter: nicht gebaut.
+- Darlehen und Zinsbindung, Zahlungspünktlichkeit je Mieter: nicht gebaut. Die Marktspanne je m² steht unter [markt](markt.md).
 - Die Instandhaltung je m² nutzt die Fläche aller Einheiten, auch leerer.
 - Die Frage-Funktion ist nur mit dem nachgebauten Modell getestet; der Prüfschritt (zehn echte Fragen, zwei ohne
-  Antwort in den Daten; drei Kennzahlen von Hand) steht aus. Siehe [[backlog]].
+  Antwort in den Daten; drei Kennzahlen von Hand) steht aus. Siehe [backlog](../../backlog.md).
 
 ## Tests
 
@@ -111,4 +112,4 @@ Ablehnung und Rundenlimit, Freigabe, SDK-Parameter, Kennzahlen mit Vorbehalten, 
 
 ## Verwandte Seiten
 
-[[mietkontrolle]] · [[buecher]] · [[jahreserklaerungen]] · [[ki-stufen-und-kosten]] · [[stammdaten]] · [[grundregeln]]
+[mietkontrolle](mietkontrolle.md) · [buecher](buecher.md) · [jahreserklaerungen](jahreserklaerungen.md) · [ki-stufen-und-kosten](ki-stufen-und-kosten.md) · [stammdaten](stammdaten.md) · [grundregeln](../referenz/grundregeln.md)

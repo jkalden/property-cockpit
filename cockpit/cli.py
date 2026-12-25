@@ -11,7 +11,7 @@
                                --schluessel-an-pipe hands it to a pipe (server: | systemd-creds encrypt ...)
   pruefpunkte-import FILE      open questions from a private YAML file (outside every repository)
   ki-freigabe [--erteilen|--entziehen]   release F7: may documents of this folder go to the Anthropic API
-  mail-einrichten --user ADDR  the mailbox to read (IMAP, read only); mail-abruf reads it once
+  mail-einrichten --user ADDR --host SERVER   the mailbox to read (IMAP, read only); mail-abruf reads it once
   bank-einrichten NAME ...     a bank login for FinTS (PIN into the secret store); bank-abruf NAME downloads once
   demo [--port N]              invented family in a throwaway folder, prints a one-time passphrase
 
@@ -387,14 +387,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_ki_freigabe)
     s = sub.add_parser("mail-einrichten")
     s.add_argument("--user", required=True, help="die Mail-Adresse des Postfachs")
-    s.add_argument("--host", default="imap.vodafonemail.de")
+    s.add_argument("--host", required=True, help="IMAP-Server des Anbieters, z. B. imap.example")
     s.add_argument("--port", type=int, default=993)
     s.add_argument("--ordner", default="INBOX")
     s.add_argument("--ab", help="erster Tag, ab dem beim allerersten Abruf gelesen wird (JJJJ-MM-TT)")
     s.set_defaults(fn=cmd_mail_einrichten)
     sub.add_parser("mail-abruf").set_defaults(fn=cmd_mail_abruf)
     s = sub.add_parser("bank-einrichten")
-    s.add_argument("name", help="kurzer Name des Zugangs, z. B. postbank")
+    s.add_argument("name", help="kurzer Name des Zugangs, z. B. hausbank")
     s.add_argument("--blz", required=True)
     s.add_argument("--server", required=True, help="FinTS-Adresse der Bank (https://…)")
     s.add_argument("--benutzer", required=True, help="Benutzer-/Anmeldename")

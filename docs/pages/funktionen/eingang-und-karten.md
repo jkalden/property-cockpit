@@ -2,7 +2,7 @@
 title: Eingang und Karten
 type: funktion
 status: stabil
-updated: 2026-12-24
+updated: 2026-12-25
 code: [cockpit/eingang.py, cockpit/vorschlag.py, cockpit/karten.py, cockpit/web_eingang.py, cockpit/templates/eingang.html, cockpit/templates/karte.html, tests/test_eingang.py, tests/test_mail.py]
 quellen: []
 ---
@@ -14,7 +14,7 @@ Vorschlag, die Karte ist der Ort, an dem der Eigentümer ihn annimmt oder verwir
 
 ## Zweck
 
-Fotos, Scans, PDFs, getippte Notizen und Mails (siehe [[mail-eingang]]) werden aufgenommen, gelesen und als Karte
+Fotos, Scans, PDFs, getippte Notizen und Mails (siehe [mail-eingang](mail-eingang.md)) werden aufgenommen, gelesen und als Karte
 vorgeschlagen: Beleg, Aufgabe, Termin, Ablage oder Prüfung. Nichts wird angelegt oder gebucht, bevor der Eigentümer
 eine Karte annimmt.
 
@@ -22,14 +22,14 @@ eine Karte annimmt.
 
 1. Seite `/eingang`: mehrere Dateien und/oder eine Notiz hochladen (`POST /eingang/hochladen`; übernommen werden die ersten 50
    Dateien je Formular, weitere nennt eine Meldung). Ist eine Datei fehlerhaft, leer oder abgeschnitten, nennt die Seite
-   sie; die übrigen werden trotzdem verarbeitet. Neue Dokumente werden im Hintergrund verarbeitet; der Job `eingang` (alle 6 Stunden, [[ablaeufe-und-n8n]])
+   sie; die übrigen werden trotzdem verarbeitet. Neue Dokumente werden im Hintergrund verarbeitet; der Job `eingang` (alle 6 Stunden, [ablaeufe-und-n8n](../system/ablaeufe-und-n8n.md))
    und der Knopf „jetzt verarbeiten“ greifen alles mit Status `neu` auf.
 2. Ohne KI-Freigabe zeigt die Seite einen Hinweis; jedes Dokument wird dann eine Prüfkarte „KI ist aus“
-   ([[ki-stufen-und-kosten]]).
+   ([ki-stufen-und-kosten](ki-stufen-und-kosten.md)).
 3. Karte `/eingang/{id}`: Vorschlag mit Stufe und Modell, Begründung, Prüfungsprobleme, „Im Dokument gefunden“ mit den
    zitierten Stellen, unsicher gelesene Stellen, das Dokument selbst. Das Formular ist vorbefüllt und änderbar.
 4. „Annehmen“ legt genau ein Ding an; „Verwerfen“ braucht einen Grund. Beides geht je Karte nur einmal; wird ein
-   angenommener Beleg storniert ([[buecher]]), ist seine Karte wieder offen.
+   angenommener Beleg storniert ([buecher](buecher.md)), ist seine Karte wieder offen.
 5. Bei Mail-Karten: „Antwort entwerfen“ erzeugt Text zum Kopieren.
 
 ## Regeln im Code
@@ -78,7 +78,7 @@ wenn das Modell dasselbe Objekt vorschlug. Beispiel: „Leistungsort: Hafenkante
 
 **Annehmen** (`karten.annehmen`) mit den Werten aus dem Formular:
 - `beleg`: Zeile in `beleg` (Gesamtbetrag nötig, Gutschrift mit Minus, bis zu drei USt-Zeilen mit 7 oder 19 %,
-  Rechtsträger, Objekt, Kategorie); weiter in [[buecher]].
+  Rechtsträger, Objekt, Kategorie); weiter in [buecher](buecher.md).
 - `aufgabe` / `termin`: über `stammdaten.create`, mit `dokument_id`; ein Termin braucht einen Tag.
 - `ablage`: setzt Ablageart, Absender, Objekt und Notiz am Dokument.
 - Die Karte behält den Vorschlag; das Protokoll (`eingang_annehmen`) zeigt Vorschlag und Ergebnis.
@@ -97,7 +97,7 @@ senden.
 ## Grenzen und offene Punkte
 
 - Fotos und Scans gehen als Bild an das Transkriptionsmodell, bevor geschwärzt und auf Injection geprüft werden kann;
-  beides greift erst am abgeschriebenen Text. Die Meldung von `ki-freigabe --erteilen` klingt umfassender.
+  beides greift erst am abgeschriebenen Text. Die Meldung von `ki-freigabe --erteilen` sagt das.
 - Die Normalisierung entfernt „(erfunden)“, eine Eigenheit der Beispieldaten im Produktivcode.
 - Die Startseite zählt offene Karten nicht mit; sie stehen auf der Prüfliste.
 
@@ -109,8 +109,8 @@ Siehe [backlog.md](../../backlog.md).
   Lesung, Injection ohne Modellaufruf, Objektsuche, Kosten und Cache, Budget, API-Fehler, keine Freigabe, Foto ohne
   Metadaten, unbekannte Dateien, Upload mit fehlerhaften oder zu vielen Dateien, Schwärzen, PDF-Textschicht, Annehmen und Verwerfen, Gutschrift, Seiten und Login.
 - `tests/test_mail.py`: Injection-Mail ohne Entwurf, Entwurf nur als Text.
-- `tests/test_eval_inbox.py`: der ganze Weg mit dem Orakel ([[goldset-und-messung]]).
+- `tests/test_eval_inbox.py`: der ganze Weg mit dem Orakel ([goldset-und-messung](goldset-und-messung.md)).
 
 ## Verwandte Seiten
 
-[[ki-stufen-und-kosten]] · [[mail-eingang]] · [[goldset-und-messung]] · [[buecher]] · [[grundregeln]]
+[ki-stufen-und-kosten](ki-stufen-und-kosten.md) · [mail-eingang](mail-eingang.md) · [goldset-und-messung](goldset-und-messung.md) · [buecher](buecher.md) · [grundregeln](../referenz/grundregeln.md)

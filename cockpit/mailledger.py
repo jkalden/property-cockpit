@@ -1,4 +1,4 @@
-"""The tax-year CSV of mail-to-ledger (the owner's trading bookkeeping), imported for a person's income overview.
+"""The tax-year CSV of mail-to-ledger (a separate bookkeeping tool), imported for a person's income overview.
 
 mail-to-ledger exports every confirmed money movement of a year with its own category, in EUR at the ECB rate of the
 payment date (or the amount actually charged), and on purpose without any tax treatment. The cockpit takes the file

@@ -32,7 +32,7 @@ class FakeIMAP(Postfach):
 def setup(demo, monkeypatch):
     with DB.session(demo) as con:
         load_into(con, demo)        # parties with mail senders: kanzlei@steuer.example, info@kistenlager.example, ...
-        M.konfig_setzen(con, M.Konfig(user="postfach@mail.example", ab="2026-11-20"))
+        M.konfig_setzen(con, M.Konfig(host="imap.example", user="postfach@mail.example", ab="2026-11-20"))
     secretstore.put(secretstore.IMAP_PASSWORD, "imap-pw")
     return demo
 
@@ -176,10 +176,10 @@ def test_a_demo_folder_reads_its_own_invented_mailbox(setup):
 def test_mail_run_counts_only_when_set_up(demo):
     with DB.session(demo) as con:
         assert "mail" not in [j["name"] for j in jobs.status(con)]
-        M.konfig_setzen(con, M.Konfig(user="postfach@mail.example"))
+        M.konfig_setzen(con, M.Konfig(host="imap.example", user="postfach@mail.example"))
         assert "mail" in [j["name"] for j in jobs.status(con)]
         with pytest.raises(M.MailFehler):
-            M.konfig_setzen(con, M.Konfig(user="kein-mail"))
+            M.konfig_setzen(con, M.Konfig(host="imap.example", user="kein-mail"))
 
 
 def test_pages_for_unknown_senders(setup):

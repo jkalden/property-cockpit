@@ -5,10 +5,10 @@ Reads settings (never secrets) from an env file outside the repository, checks t
 unlocked, runs the self-test and serves on 127.0.0.1. Secrets stay in the Windows Credential Manager; a line that
 looks like a secret in the env file stops the script.
 
-  powershell -ExecutionPolicy Bypass -File scripts\start-cockpit.ps1 -EnvFile P:\cockpit-notizen\cockpit.env
+  powershell -ExecutionPolicy Bypass -File scripts\start-cockpit.ps1 -EnvFile X:\cockpit-notes\cockpit.env
 #>
 param(
-    [string]$EnvFile = "P:\cockpit-notizen\cockpit.env",
+    [Parameter(Mandatory = $true)][string]$EnvFile,
     [int]$Port = 8040
 )
 $ErrorActionPreference = "Stop"
@@ -17,7 +17,7 @@ $python = Join-Path $repo ".venv\Scripts\python.exe"
 
 if (-not (Test-Path -LiteralPath $EnvFile)) {
     Write-Host "Einstellungsdatei nicht gefunden: $EnvFile"
-    Write-Host "Ist das Laufwerk P: eingebunden und entsperrt? (Doppelklick auf die .vhdx, dann Kennwort)"
+    Write-Host "Ist das Datenlaufwerk eingebunden und entsperrt?"
     exit 2
 }
 foreach ($line in Get-Content -LiteralPath $EnvFile -Encoding UTF8) {

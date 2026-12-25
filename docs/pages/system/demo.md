@@ -2,7 +2,7 @@
 title: Demo
 type: system
 status: stabil
-updated: 2026-12-24
+updated: 2026-12-25
 code: [scripts/check_pii.py, eval/readme_tabelle.py, tests/test_readme.py, cockpit/cli.py, cockpit/samples/__init__.py, cockpit/samples/familie.yaml, cockpit/samples/leasedesk_demo.py, cockpit/samples/kontoauszug_demo.py, cockpit/samples/postfach_demo.py, cockpit/samples/bank_demo.py, cockpit/mail.py, cockpit/bank.py, cockpit/vorschlag.py, tests/test_samples.py]
 quellen: []
 ---
@@ -24,7 +24,7 @@ echte Daten und ohne Netz. Es ist die Grundlage der öffentlichen Demo und zeigt
 ## Was `cmd_demo()` aufbaut
 
 - **Ordner**: `tempfile.mkdtemp(prefix="cockpit-demo-")`, darin `data/` als Datenordner der Art `demo`
-  (unverschlüsseltes SQLite, [[datenordner-und-geheimnisse]]), und `COCKPIT_DATA_DIR` wird für den Prozess darauf
+  (unverschlüsseltes SQLite, [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md)), und `COCKPIT_DATA_DIR` wird für den Prozess darauf
   gesetzt.
 - **lease-desk**: `leasedesk_demo.build()` legt eine erfundene lease-desk-Datenbank `lease-desk-demo.db` an und setzt
   `COCKPIT_LEASEDESK_DB` darauf, damit nie die für echte Daten konfigurierte gelesen wird.
@@ -46,7 +46,7 @@ echte Daten und ohne Netz. Es ist die Grundlage der öffentlichen Demo und zeigt
   Freigabe in der (erfundenen) Banking-App.
 - Protokoll: `init_data` und `demo_family` (Name der Familie, Zahl der Personen und Objekte).
 
-Weil Postfach und Bankzugang eingetragen sind, sind in der Demo alle fünf Abläufe aktiv ([[ablaeufe-und-n8n]]).
+Weil Postfach und Bankzugang eingetragen sind, sind in der Demo alle fünf Abläufe aktiv ([ablaeufe-und-n8n](ablaeufe-und-n8n.md)).
 
 ## Kein Netz
 
@@ -71,7 +71,9 @@ Das öffentliche Repo `property-cockpit` entsteht aus diesem Repo, nie umgekehrt
   die Freigabe des Eigentümers.
 - Was in einer Markdown-Datei zwischen den HTML-Kommentaren `privat` und `/privat` steht, schneidet das Export-Skript
   heraus (`inhalt()`); eine Markierung ohne Gegenstück bricht den Export ab. Betriebsdetails des Eigentümers in
-  [[backlog]] und [[log]] stehen in solchen Blöcken.
+  [backlog](../../backlog.md) und [log](../../log.md) stehen in solchen Blöcken.
+- GitHub zeigt Wiki-Links nur als Text. Der Export schreibt sie in `docs/` deshalb als Markdown-Links
+  (`_links()`); ein Link auf eine nicht exportierte Seite bricht ihn ab.
 - `scripts/check_pii.py` (öffentlich): Mail-Adressen außerhalb `.example` und Co., IBANs mit gültiger Prüfziffer,
   Telefonnummern (Aktenzeichen mit mehreren Schrägstrichen ausgenommen), Treffer der Verbotsliste nur als Nummer
   des Eintrags.
@@ -82,11 +84,13 @@ Das öffentliche Repo `property-cockpit` entsteht aus diesem Repo, nie umgekehrt
 
 Offene Punkte stehen in `docs/backlog.md`.
 
-- Die drei Bildschirmfotos der README (`docs/screenshots/`) sind von Hand aus der Demo aufgenommen (22.12.2026,
+- Die drei Bildschirmfotos der README (`docs/screenshots/`) sind von Hand aus der Demo aufgenommen (25.12.2026,
   Überblick nach „Alle bestätigen“); ändert sich die Oberfläche, müssen sie neu gemacht werden.
 - Der Wegwerfordner wird nach dem Beenden nicht gelöscht; er bleibt im System-Temp liegen.
-- Der Docstring von `ki.py` sagt, die Demo laufe mit der Aufnahme-Implementierung (`Aufnahme`); `cmd_demo()` übergibt
-  aber `llm=None`. Bilder und Scans ohne Text landen in der Demo deshalb in der Prüfung („KI ist aus“).
+- Die Demo läuft ohne Modell (`llm=None`): Die Mails des Demo-Postfachs und alles Hochgeladene werden Prüfkarten
+  („KI ist aus“).
+- Kein n8n stößt die Abläufe der Demo an; die Startseite meldet sie deshalb zu Recht als überfällig, auch auf dem
+  Bildschirmfoto.
 - `cmd_demo()` ist nicht durch einen eigenen Test abgedeckt; die Bausteine (Familie, lease-desk-Demo, Kontoauszug,
   Postfach, Bank) werden einzeln getestet.
 
@@ -102,4 +106,4 @@ Offene Punkte stehen in `docs/backlog.md`.
 
 ## Verwandte Seiten
 
-[[architektur]] · [[datenordner-und-geheimnisse]] · [[ablaeufe-und-n8n]] · [[stammdaten]] · [[tests-und-ci]]
+[architektur](architektur.md) · [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md) · [ablaeufe-und-n8n](ablaeufe-und-n8n.md) · [stammdaten](../funktionen/stammdaten.md) · [tests-und-ci](tests-und-ci.md)

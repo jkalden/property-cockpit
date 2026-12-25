@@ -88,7 +88,7 @@ nichts geschrieben.
 
 ## Grenzen und offene Punkte
 
-Siehe [[backlog]].
+Siehe [backlog](../../backlog.md).
 
 - Indexmiete (lease-desk `index_clause`), Kündigungsfristen, Optionen und Kaution werden nicht übernommen.
 - Die Storno-Route `/vertraege/<id>/bedingung/<bid>/storno` prüft nicht, ob die Bedingung zu diesem Vertrag gehört.
@@ -107,4 +107,4 @@ Siehe [[backlog]].
 
 ## Verwandte Seiten
 
-[[stammdaten]] · [[mietkontrolle]] · [[fristen-und-kalender]] · [[csv-import]] · [[bank-fints]]
+[stammdaten](stammdaten.md) · [mietkontrolle](mietkontrolle.md) · [fristen-und-kalender](fristen-und-kalender.md) · [csv-import](csv-import.md) · [bank-fints](bank-fints.md)

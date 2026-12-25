@@ -2,9 +2,9 @@
 title: Datenordner und Geheimnisse
 type: system
 status: stabil
-updated: 2026-12-03
+updated: 2026-12-25
 code: [cockpit/paths.py, cockpit/secretstore.py, cockpit/cli.py, cockpit/db.py, tests/test_paths.py, tests/test_secretstore.py, tests/test_cli.py]
-quellen: [notes/laufwerk-einrichten.md]
+quellen: []
 ---
 
 # Datenordner und Geheimnisse
@@ -51,7 +51,7 @@ Reihenfolge in `get()`:
 3. OS-Tresor über `keyring` (Windows: Anmeldeinformationsverwaltung, Dienst `cockpit`), wenn ein brauchbares Backend
    da ist und `COCKPIT_KEYRING` nicht `0` ist. Die Backends `fail` und `null` zählen als „kein Tresor“.
 
-Auf dem Server (vorbereitet, [[server]]) gibt es keinen Tresor: `COCKPIT_KEYRING=0`, jedes Geheimnis ist eine mit
+Auf dem Server (vorbereitet, [server](server.md)) gibt es keinen Tresor: `COCKPIT_KEYRING=0`, jedes Geheimnis ist eine mit
 `systemd-creds` verschlüsselte Datei auf dem LUKS-Volume, die systemd beim Start entschlüsselt und über
 `COCKPIT_<NAME>_FILE` übergibt. Das ist eine Abweichung von Grundregel 4 und braucht die Freigabe F12.
 
@@ -77,12 +77,9 @@ verdeckt zweimal (`getpass`). Die Login-Passphrase ist kein Tresor-Geheimnis, so
 
 Offene Punkte stehen in `docs/backlog.md`.
 
-- Der Docstring von `paths.py` sagt „Real commands refuse a demo folder and vice versa“. Im Code ruft aber kein Befehl
-  `paths.current()` mit `expect_kind` auf; die Prüfung existiert, wird nicht genutzt.
+- `paths.current()` kann die Art des Ordners prüfen (`expect_kind`), aber kein Befehl nutzt das.
 - Ist `COCKPIT_DB_KEY` (oder `COCKPIT_BANK_PIN`) gesetzt, gilt der Wert für jeden Datenordner bzw. jede
   Bankanmeldung; der Scope greift nur im Tresor.
-- Die Befehlsliste im Docstring von `cli.py` nennt bei `set-secret` nur zwei Namen und fehlt bei `ki-freigabe`,
-  `mail-*` und `bank-*`.
 
 ## Tests
 
@@ -96,4 +93,4 @@ Offene Punkte stehen in `docs/backlog.md`.
 
 ## Verwandte Seiten
 
-[[architektur]] · [[datenbank]] · [[backup-und-wiederherstellung]] · [[sicherheit-und-zugang]] · [[demo]]
+[architektur](architektur.md) · [datenbank](datenbank.md) · [backup-und-wiederherstellung](backup-und-wiederherstellung.md) · [sicherheit-und-zugang](sicherheit-und-zugang.md) · [demo](demo.md)

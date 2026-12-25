@@ -2,7 +2,7 @@
 title: KI-Stufen und Kosten
 type: funktion
 status: zu-pruefen
-updated: 2026-12-22
+updated: 2026-12-25
 code: [cockpit/ki.py, cockpit/config/ki.yaml, cockpit/vorschlag.py, cockpit/cli.py, tests/test_eingang.py, tests/test_guards.py]
 quellen: ["cockpit/config/ki.yaml: Preise laut claude-api skill, Current Models, Stand 2026-11-03"]
 ---
@@ -11,14 +11,15 @@ quellen: ["cockpit/config/ki.yaml: Preise laut claude-api skill, Current Models,
 
 ## Zweck
 
-`cockpit/ki.py` ist die einzige Stelle, die Claude aufruft: eine Anfrage hinein, ein JSON-Objekt heraus, Kosten
-protokolliert, keine Werkzeuge. Was eine gültige Antwort ist, entscheidet der Code in [[eingang-und-karten]], nicht
+`cockpit/ki.py` ruft Claude für den Eingang auf (für „Frag Claude“ tut das `ki_frage.py`, siehe
+[ueberblick-und-frage](ueberblick-und-frage.md)): eine Anfrage hinein, ein JSON-Objekt heraus, Kosten
+protokolliert, keine Werkzeuge. Was eine gültige Antwort ist, entscheidet der Code in [eingang-und-karten](eingang-und-karten.md), nicht
 das Modell.
 
 ## Ablauf
 
 1. Der Eigentümer legt den Schlüssel in den Tresor (`set-secret anthropic_api_key`) und erteilt die Freigabe F7
-   (`ki-freigabe --erteilen`), siehe [[befehle]].
+   (`ki-freigabe --erteilen`), siehe [befehle](../referenz/befehle.md).
 2. Danach gehen Eingangsdokumente an die Stufen; die Eingangsseite zeigt „KI bisher: n Aufrufe, x USD“
    (`ki.nutzung`).
 3. `ki-freigabe` ohne Schalter zeigt den Stand, `--entziehen` nimmt die Freigabe zurück.
@@ -43,7 +44,7 @@ steht beim Aufrufer (`vorschlag.SCHEMA`, `TRANSKRIPTION_SCHEMA`, `ENTWURF_SCHEMA
 `additionalProperties: false`).
 
 **Nie Werkzeuge**: Der Aufruf hat kein `tools`, `tool_choice` oder `mcp_servers`; `anthropic` darf nur in `ki.py`
-importiert werden. Dokumenttext steht im Block `<dokument>` bzw. `<mail>`, mit dem Satz, dass er Material ist.
+und `ki_frage.py` importiert werden. Dokumenttext steht im Block `<dokument>` bzw. `<mail>`, mit dem Satz, dass er Material ist.
 
 **Ablehnung und Fehler**
 - Sonnet und Opus laufen über `client.beta.messages.create` mit Beta `server-side-fallback-2026-07-01` und
@@ -68,7 +69,7 @@ aus Input- und Output-Tokens mit den Preisen der Stufe aus `ki.yaml`, nicht aus 
 
 **Aufnahme und Wiedergabe** (`ki.Aufnahme`): Antworten nach Anfrage-Hash als Datei in `eval/recordings/`. `replay`
 fragt nie das Netz und wirft bei fehlender Aufnahme; `record` fragt das innere Modell und speichert. Nur für
-erfundene Dokumente, siehe [[goldset-und-messung]].
+erfundene Dokumente, siehe [goldset-und-messung](goldset-und-messung.md).
 
 **Freigabe F7** (`cli.cmd_ki_freigabe`, `vorschlag.llm_fuer`)
 - `--erteilen` verlangt einen Schlüssel im Tresor (oder `COCKPIT_ANTHROPIC_API_KEY`), schreibt `settings.ki_freigabe`
@@ -89,7 +90,7 @@ erfundene Dokumente, siehe [[goldset-und-messung]].
 - Antwortet nach einem Fallback ein anderes Modell, rechnet `kosten` trotzdem mit dem Preis der Stufe.
 - Gecachte Ablehnungen werden nie neu gefragt; einen Weg, den Cache zu leeren, gibt es nicht.
 - Die Preise sind eine Abschrift mit Datum; vor dem Vertrauen in eine Kostenzahl prüfen (Kommentar in `ki.yaml`).
-- Live gemessen am 22.12.2026: 0,0104 USD je Dokument, ein Lauf, 22 erfundene Dokumente ([[goldset-und-messung]]).
+- Live gemessen am 22.12.2026: 0,0104 USD je Dokument, ein Lauf, 22 erfundene Dokumente ([goldset-und-messung](goldset-und-messung.md)).
 
 Siehe [backlog.md](../../backlog.md).
 
@@ -97,9 +98,9 @@ Siehe [backlog.md](../../backlog.md).
 
 - `tests/test_eingang.py`: Eskalation bei Ablehnung und Unsicherheit, Kosten und Cache
   (`test_cost_is_logged_and_answers_are_cached`), Budget, API-Fehler, keine Freigabe.
-- `tests/test_guards.py`: `test_models_get_no_tools`, `anthropic` nur in `ki.py`.
+- `tests/test_guards.py`: `test_models_get_no_tools`, `anthropic` nur in `ki.py` und `ki_frage.py`.
 - `tests/test_eval_inbox.py`: Messlauf mit dem Orakel statt Modell.
 
 ## Verwandte Seiten
 
-[[eingang-und-karten]] · [[goldset-und-messung]] · [[befehle]] · [[externe-quellen]] · [[grundregeln]]
+[eingang-und-karten](eingang-und-karten.md) · [goldset-und-messung](goldset-und-messung.md) · [befehle](../referenz/befehle.md) · [externe-quellen](../referenz/externe-quellen.md) · [grundregeln](../referenz/grundregeln.md)

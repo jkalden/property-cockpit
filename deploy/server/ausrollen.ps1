@@ -1,7 +1,7 @@
 <#
 Rolls the committed state of this repository out to the cockpit server (milestone 13), over Tailscale SSH.
 
-There is no remote repository (owner's rule): the code travels as `git archive` of a commit, so only committed files
+The server needs no access to a remote repository: the code travels as `git archive` of a commit, so only committed files
 go, never PLAN.md, .env files or anything git-ignored. On the server each release gets its own folder and virtual
 environment; /opt/cockpit/app points to the current one, so the previous release stays for a quick switch back.
 

@@ -42,7 +42,7 @@ uvicorn läuft mit `proxy_headers=False`. `serve` hat Port 8040 voreingestellt, 
    bleiben draußen. Laut Code-Kommentar und `notes/tailscale.md` setzt Serve den Header selbst und entfernt Kopien
    vom Client.
 3. **Hook** `/api/hooks/…`: nur POST (sonst 405), keine Sitzung, kein Origin; geprüft wird die HMAC-Signatur in
-   `jobs.check_hook()` ([[ablaeufe-und-n8n]]).
+   `jobs.check_hook()` ([ablaeufe-und-n8n](ablaeufe-und-n8n.md)).
 4. **Kalender-Abo** `/kalender/abo/<token>.ics`: nur GET/HEAD (sonst 405), keine Sitzung. Das Token wird nur als
    SHA-256 in `settings.kalender_token_hash` gespeichert und mit `secrets.compare_digest` verglichen, falsches Token
    → 404. Eine neue Abo-Adresse (Betrieb-Seite) macht die alte ungültig und wird nur einmal angezeigt.
@@ -94,4 +94,4 @@ Offene Punkte stehen in `docs/backlog.md`.
 
 ## Verwandte Seiten
 
-[[architektur]] · [[datenordner-und-geheimnisse]] · [[ablaeufe-und-n8n]] · [[tests-und-ci]]
+[architektur](architektur.md) · [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md) · [ablaeufe-und-n8n](ablaeufe-und-n8n.md) · [tests-und-ci](tests-und-ci.md)

@@ -2,7 +2,7 @@
 title: Goldset und Messung
 type: funktion
 status: zu-pruefen
-updated: 2026-12-22
+updated: 2026-12-25
 code: [eval/goldset/dokumente.yaml, eval/goldset/GOLDSET.lock, eval/goldset_lock.py, eval/render.py, eval/oracle.py, eval/run_inbox.py, eval/results/20261202T131439Z-inbox-oracle.json, eval/results/20261222T144028Z-inbox-record.json, tests/test_goldset.py, tests/test_eval_inbox.py]
 quellen: []
 ---
@@ -12,7 +12,7 @@ quellen: []
 ## Zweck
 
 Ein fester Satz erfundener Dokumente mit dem jeweils richtigen Vorschlag misst, wie gut der Eingang
-([[eingang-und-karten]]) arbeitet. Die Messung ist deterministisch; kein Modell bewertet ein Modell.
+([eingang-und-karten](eingang-und-karten.md)) arbeitet. Die Messung ist deterministisch; kein Modell bewertet ein Modell.
 
 ## Ablauf
 
@@ -26,8 +26,9 @@ python -m eval.goldset_lock                           # Goldset neu sperren (nur
 Weitere Schalter: `--split test|dev|all` (Vorgabe `test`), `--max-usd` (Vorgabe 0,5; Deckel für den ganzen
 Lauf, siehe `Gedeckelt`). Jeder Lauf legt einen
 Wegwerf-Datenordner mit der Beispielfamilie an und schickt jedes Dokument durch die echte Kette: Speichern,
-PDF-Text oder Abschrift, Schwärzen, Injection-Regel, Stufen, Prüfungen. Ergebnis als
-`eval/results/<Zeit>-inbox-<llm>.json`.
+PDF-Text oder Abschrift, Schwärzen, Injection-Regel, Stufen, Prüfungen. Ein `record`-Lauf wird als
+`eval/results/<Zeit>-inbox-<llm>.json` gespeichert, die kostenlosen Läufe nur mit `--speichern`: Aus den gespeicherten
+Läufen entsteht die Tabelle der README. Am 25.12.2026 gab `replay` dieselben Zahlen aus wie der Live-Lauf.
 
 ## Regeln im Code
 
@@ -53,7 +54,7 @@ immer dieselben Bytes.
   hat der Code verworfen.
 - `replay`: `ki.Aufnahme` im Wiedergabemodus; fehlt eine Aufnahme, gibt es für das Dokument keine Karte.
 - `record`: `ki.Aufnahme` mit dem echten `ki.Claude`; braucht den Schlüssel, aber keine F7-Freigabe, weil die
-  Dokumente erfunden sind ([[ki-stufen-und-kosten]]). `run_inbox.Gedeckelt` zählt nur echte Aufrufe und hält den Lauf
+  Dokumente erfunden sind ([ki-stufen-und-kosten](ki-stufen-und-kosten.md)). `run_inbox.Gedeckelt` zählt nur echte Aufrufe und hält den Lauf
   an, sobald `--max-usd` erreicht ist; der Aufruf, der die Grenze überschreitet, wird noch bezahlt. Aufnahmen bleiben
   liegen, ein zweiter Lauf fragt nur, was fehlt.
 
@@ -74,8 +75,8 @@ Anteil Prüfliste, Verteilung auf Stufen, Kosten je Dokument.
 | Prüfliste | 3 Dokumente (G09, G21, G29) |
 | Entschieden durch | haiku 27, pruefung 2, regel 1 |
 
-Die zwei fehlenden Werte sind Absender und Datum von G21: Das Dokument spricht KI-Systeme an und geht deshalb nie an
-ein Modell. G29 („asdf jkl 12“) passiert die Regel „kein lesbarer Text“ und landet erst nach allen drei Stufen in der
+Die zwei fehlenden Werte sind Absender und Datum von G21: Der Text spricht KI-Systeme an und geht deshalb an
+kein Modell (bei einem Foto oder Scan sähe das Abschrift-Modell ihn vorher). G29 („asdf jkl 12“) passiert die Regel „kein lesbarer Text“ und landet erst nach allen drei Stufen in der
 Prüfung. Der Lauf misst die Prüfungen, nicht die Modelle.
 
 ## Was der Live-Lauf zeigte
@@ -111,8 +112,9 @@ Keine Tabellen im echten Datenordner. Ergebnisse als JSON unter `eval/results/`,
 ## Grenzen und offene Punkte
 
 - Ein einziger Live-Lauf, nur Split `test`; wie stark die Werte von Lauf zu Lauf schwanken, ist nicht gemessen.
-- Dass das Goldset vor dem Eingangscode geschrieben wurde, sagen der Kopf der YAML-Datei und der Docstring von
-  `goldset_lock.py`; an der Git-Historie ist das hier nicht geprüft.
+- Dass das Goldset vor dem Eingangscode gesperrt wurde, steht in der privaten Git-Historie (Sperre am 02.12.2026 um
+  14:04 Uhr committet, der Eingangscode um 14:56 Uhr, die Sperre seitdem unverändert). Die öffentliche Historie beginnt
+  später und zeigt es nicht.
 - Mails als Quelle kommen im Goldset nicht vor.
 - `run_inbox` setzt `COCKPIT_EVAL=1`; kein Code liest diese Variable.
 
@@ -126,4 +128,4 @@ Siehe [backlog.md](../../backlog.md).
 
 ## Verwandte Seiten
 
-[[eingang-und-karten]] · [[ki-stufen-und-kosten]] · [[checkliste-neue-funktion]]
+[eingang-und-karten](eingang-und-karten.md) · [ki-stufen-und-kosten](ki-stufen-und-kosten.md) · [checkliste-neue-funktion](../referenz/checkliste-neue-funktion.md)

@@ -18,7 +18,7 @@ Commit-Nachrichten oder dem Gedächtnis übernommen.
 
 ## Was hier NICHT hinein darf
 
-Dieses Repo wird Vorlage für die öffentliche Demo. In `docs/` stehen deshalb **keine echten Namen, Anschriften,
+Alles in `docs/` erscheint auch in der öffentlichen Demo `property-cockpit`. Hier stehen deshalb **keine echten Namen, Anschriften,
 Beträge, Steuernummern, IBANs oder Dokumente** und nichts aus dem privaten Plan, das echte Verhältnisse beschreibt.
 Beispiele nur mit der erfundenen Familie aus `cockpit/samples/familie.yaml`. Echtes und Persönliches gehört in den
 privaten Notizordner außerhalb jedes Repos. `tests/test_guards.py` prüft Mail-Adressen, IBANs und Steuernummern
@@ -75,6 +75,7 @@ Was sich nicht ausfüllen lässt, steht ausdrücklich da („nicht gebaut“, �
 ## Verlinken
 
 `[[seitenname]]` mit dem Dateinamen ohne Ordner und ohne Endung; Dateinamen sind über `pages/` hinweg eindeutig.
+Im öffentlichen Repo sind sie in Markdown-Links umgewandelt, weil GitHub die Klammern nur als Text zeigt.
 `[[backlog]]`, `[[index]]` und `[[log]]` zeigen auf die gleichnamigen Dateien in `docs/`. `tests/test_docs.py` prüft,
 dass jeder Link auflöst und jede Seite im Index steht. Jede
 Seite verlinkt mindestens eine andere und wird von mindestens einer verlinkt (oder steht im Index).

@@ -20,7 +20,7 @@ lässt sich von Hand starten.
 | Name | Titel | Intervall | tut |
 |---|---|---|---|
 | `fristen` | Fristen neu berechnen | 24 h | zählt die offenen Fristen der nächsten 14 Tage und die überfälligen; speichert nichts außer dem Lauf |
-| `backup` | Verschlüsseltes Backup | 24 h | `backup.create()` nach `COCKPIT_BACKUP_DIR` ([[backup-und-wiederherstellung]]) |
+| `backup` | Verschlüsseltes Backup | 24 h | `backup.create()` nach `COCKPIT_BACKUP_DIR` ([backup-und-wiederherstellung](backup-und-wiederherstellung.md)) |
 | `eingang` | Eingang verarbeiten | 6 h | `vorschlag.verarbeiten()` für Dokumente im Status `neu` |
 | `mail` | Postfach lesen | 1 h | `mail.abrufen()`, danach Vorschläge für neue Dokumente |
 | `bank` | Kontoumsätze abrufen | 12 h | `bank.job()`: jede Bankanmeldung, wartet nie auf eine TAN (`mit_tan=False`) |
@@ -59,13 +59,13 @@ X-Cockpit-Signature: sha256=<Hex-HMAC-SHA256 von "<timestamp>.<name>" mit webhoo
 (SHA-256 der Signatur in `hook_seen`, Einträge älter als ein Tag werden dabei gelöscht); unbekannter Ablauf → 404.
 Danach läuft der Ablauf synchron; Antwort `{"ok", "ergebnis"}` mit 200 oder 500. In der Guard-Middleware ist der Pfad
 von Sitzung, Origin und Tailscale-Login ausgenommen, nicht aber von der Host-Prüfung; dafür gibt es
-`COCKPIT_WEBHOOK_HOSTS` ([[sicherheit-und-zugang]]).
+`COCKPIT_WEBHOOK_HOSTS` ([sicherheit-und-zugang](sicherheit-und-zugang.md)).
 
 Dieselbe Prüfung (`jobs.check_signed`) gilt für zwei weitere Hooks:
 
 | Pfad | signiert | tut |
 |---|---|---|
-| `POST /api/hooks/markt/<reihe>` | `<ts>.markt.<reihe>.<SHA-256 des Rohinhalts>`, Rumpf `{"inhalt": …}` | Lieferung des Markt-Prüflaufs ([[markt]]) |
+| `POST /api/hooks/markt/<reihe>` | `<ts>.markt.<reihe>.<SHA-256 des Rohinhalts>`, Rumpf `{"inhalt": …}` | Lieferung des Markt-Prüflaufs ([markt](../funktionen/markt.md)) |
 | `POST /api/hooks/tagesuebersicht` | `<ts>.tagesuebersicht` | liefert `{"text"}` mit Anzahlen, ohne Beträge und Namen (`web_fristen.tagesuebersicht`) |
 
 Signiert wird beim Markt der Hash des Inhalts, nicht die Bytes der Anfrage, damit es nicht darauf ankommt, wie n8n
@@ -122,5 +122,5 @@ Compose-Datei mit gesperrtem `$env`.
 
 ## Verwandte Seiten
 
-[[sicherheit-und-zugang]] · [[backup-und-wiederherstellung]] · [[architektur]] · [[datenbank]] ·
-[[fristen-und-kalender]] · [[eingang-und-karten]] · [[bank-fints]] · [[markt]]
+[sicherheit-und-zugang](sicherheit-und-zugang.md) · [backup-und-wiederherstellung](backup-und-wiederherstellung.md) · [architektur](architektur.md) · [datenbank](datenbank.md) ·
+[fristen-und-kalender](../funktionen/fristen-und-kalender.md) · [eingang-und-karten](../funktionen/eingang-und-karten.md) · [bank-fints](../funktionen/bank-fints.md) · [markt](../funktionen/markt.md)

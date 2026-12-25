@@ -263,7 +263,7 @@ class _Acc:
 class _Client:
     """Stands in for FinTS3PinTanClient: an approval at login, one for the transactions, then data."""
     log: list = []
-    angebot = {"999": "Einschritt", "920": "BestSign", "930": "mobileTAN"}
+    angebot = {"999": "Einschritt", "920": "pushTAN", "930": "mobileTAN"}
 
     def __init__(self, blz, user, pin, server, customer_id=None, tan_medium=None, product_id=None, from_data=None):
         _Client.log = [("init", blz, user, server, customer_id, product_id, from_data)]
@@ -353,7 +353,7 @@ def test_fints_adapter_reads_only_known_accounts_and_answers_its_own_tan_request
 
 def test_no_tan_method_is_guessed(fake_fints):
     z = bank.Zugang(name="pb", blz="12345678", server="https://fints.bank.example/", benutzer="u1")
-    with pytest.raises(bank.BankFehler, match="Bitte ein TAN-Verfahren wählen.*920: BestSign.*930: mobileTAN"):
+    with pytest.raises(bank.BankFehler, match="Bitte ein TAN-Verfahren wählen.*920: pushTAN.*930: mobileTAN"):
         next(BF.ablauf(z, PIN, "PRODUKT", None, HEUTE, HEUTE, set()))
     z.tan_verfahren = "940"
     with pytest.raises(bank.BankFehler, match="940 bietet die Bank nicht an"):

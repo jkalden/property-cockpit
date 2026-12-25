@@ -24,7 +24,7 @@ die Beteiligten. Das Cockpit bereitet vor, berät nicht und übermittelt nichts.
    und aufklappbaren Posten.
 3. Was eine Wertung braucht, trägst du ein: unter `/erklaerungen/angaben` AfA (je Objekt), an das Finanzamt gezahlte
    und vom Finanzamt erstattete Umsatzsteuer; unter `/erklaerungen/kategorien` einmal je Beleg-Kategorie die
-   Werbungskosten-Art. Bei Belegen der Zahltag (unter dem Beleg in den [[buecher]]).
+   Werbungskosten-Art. Bei Belegen der Zahltag (unter dem Beleg in den [buecher](buecher.md)).
 4. „Arbeitsblatt bestätigen“ speichert die Zeilen mit Herleitung als Fassung; danach „als übermittelt markieren“ mit
    Datum. Ändern sich die Daten später, sagt das Blatt es.
 
@@ -45,7 +45,7 @@ die Beteiligten. Das Cockpit bereitet vor, berät nicht und übermittelt nichts.
 - **Verteilung** (`verteilung`, `verteilen`): nur nach Beteiligungen, die das ganze Jahr galten und 100 % ergeben;
   ein Wechsel im Jahr oder eine unklare Quote ist eine Frage, keine zeitanteilige Schätzung. Cent-Reste an den
   größten Anteil.
-- **USt-Jahreserklärung** (`ust_jahr`): dieselben Posten wie die [[ustva]] über zwölf Monate (Soll- oder
+- **USt-Jahreserklärung** (`ust_jahr`): dieselben Posten wie die [ustva](ustva.md) über zwölf Monate (Soll- oder
   Ist-Versteuerung des Steuerkontos); Vorauszahlungssoll = Summe der als übermittelt markierten Voranmeldungen
   (Kz 83) zuzüglich Sondervorauszahlung (Kz 39); fehlt eine, ist das ein offener Punkt.
 - **Kein Katalog, kein Blatt**: Zeilen stehen mit Quelle in `config/erklaerungen.yaml`; Zeilen ohne belegte Nummer
@@ -73,7 +73,7 @@ nicht verschlüsselt, das steht in `LIESMICH.txt`. Jeder Export steht im Protoko
 ## Daten
 
 `steuer_angabe`, `kategorie_zeile`, `arbeitsblatt` (Migration 11); `beleg.bezahlt_am`, `beleg.bezahlt_umsatz_id`,
-`buchung.rechnungsdatum` (Migration 10); `ml_import`, `ml_zeile` (Migration 12). Siehe [[datenbank]].
+`buchung.rechnungsdatum` (Migration 10); `ml_import`, `ml_zeile` (Migration 12). Siehe [datenbank](../system/datenbank.md).
 
 ## Grenzen und offene Punkte
 
@@ -83,7 +83,7 @@ nicht verschlüsselt, das steht in `LIESMICH.txt`. Jeder Export steht im Protoko
 - Nicht gebaut: Anlage FB und ESt 1 B als Blatt (nur die Verteilung), Erhaltungsaufwand verteilt auf mehrere Jahre,
   AfA bewegliche Wirtschaftsgüter, § 15a, Zeilen der Einkommensteuer-Anlagen für Anteile und Handel (nicht
   recherchiert; die Übersicht zeigt Beträge ohne Zeilennummer), DATEV-Import für die GmbH (Formatbeschreibung nicht
-  gelesen), Rückrechnung eines abgegebenen Jahres (Prüfschritt, braucht echte Daten). Siehe [[backlog]].
+  gelesen), Rückrechnung eines abgegebenen Jahres (Prüfschritt, braucht echte Daten). Siehe [backlog](../../backlog.md).
 
 ## Tests
 
@@ -98,4 +98,4 @@ ohne Katalog, USt-Jahreserklärung gegen übermittelte Voranmeldungen, Seiten.
 
 ## Verwandte Seiten
 
-[[buecher]] · [[ustva]] · [[stammdaten]] · [[externe-quellen]] · [[grundregeln]]
+[buecher](buecher.md) · [ustva](ustva.md) · [stammdaten](stammdaten.md) · [externe-quellen](../referenz/externe-quellen.md) · [grundregeln](../referenz/grundregeln.md)

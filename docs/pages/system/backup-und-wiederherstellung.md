@@ -2,24 +2,24 @@
 title: Backup und Wiederherstellung
 type: system
 status: stabil
-updated: 2026-12-03
+updated: 2026-12-25
 code: [cockpit/backup.py, cockpit/cli.py, cockpit/jobs.py, tests/test_backup.py, tests/test_cli.py]
-quellen: [notes/laufwerk-einrichten.md]
+quellen: []
 ---
 
 # Backup und Wiederherstellung
 
 ## Zweck
 
-Ein Backup ist eine einzige verschlüsselte Datei, die mit der Backup-Passphrase allein auf einem neuen Rechner alles
-wiederherstellt. Die Wiederherstellung prüft sich selbst; eine „Probe“ ist deshalb jederzeit gefahrlos möglich.
+Ein Backup ist eine einzige verschlüsselte Datei, die mit der Backup-Passphrase allein auf einem neuen Rechner Datenbank,
+Dokumente und Login wiederherstellt (PINs, Passwörter und API-Schlüssel nicht, siehe unten). Die Wiederherstellung prüft sich selbst; eine „Probe“ ist deshalb jederzeit gefahrlos möglich.
 
 ## Ablauf aus Sicht des Eigentümers
 
 1. Einmalig `python -m cockpit set-secret backup_passphrase` (mindestens 16 Zeichen). Die CLI erinnert daran, sie auf
    Papier getrennt vom Rechner aufzubewahren.
 2. `python -m cockpit backup [--to ORDNER]` (ohne `--to` gilt `COCKPIT_BACKUP_DIR`) oder täglich der Ablauf
-   `backup` ([[ablaeufe-und-n8n]]). Die Betrieb-Seite zeigt das letzte Backup.
+   `backup` ([ablaeufe-und-n8n](ablaeufe-und-n8n.md)). Die Betrieb-Seite zeigt das letzte Backup.
 3. Probe oder Ernstfall: `python -m cockpit restore DATEI ZIELORDNER [--install-key]`. Die Passphrase kommt aus dem
    Tresor oder wird verdeckt abgefragt. Ausgabe: Bericht als JSON.
 4. Die Einrichtung des verschlüsselten Laufwerks und den Prüfschritt (Backup, Restore in einen Probeordner, Probe
@@ -61,7 +61,7 @@ wiederherstellt. Die Wiederherstellung prüft sich selbst; eine „Probe“ ist 
      wenn dort nicht schon ein anderer Schlüssel für dieselbe `data_id` liegt. Auf einem Server ohne Tresor schreibt
      `--schluessel-an-pipe` ihn in die Standardausgabe, damit eine Pipe ihn direkt an
      `systemd-creds encrypt` gibt; ist die Ausgabe ein Terminal, verweigert der Befehl, und der Bericht geht dann
-     auf die Fehlerausgabe ([[server]]).
+     auf die Fehlerausgabe ([server](server.md)).
 - Fehler (`BackupError`, `BadBackup`) beenden die CLI mit Code 2.
 
 ## Grenzen und offene Punkte
@@ -83,4 +83,4 @@ Offene Punkte stehen in `docs/backlog.md`.
 
 ## Verwandte Seiten
 
-[[datenbank]] · [[datenordner-und-geheimnisse]] · [[ablaeufe-und-n8n]] · [[architektur]]
+[datenbank](datenbank.md) · [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md) · [ablaeufe-und-n8n](ablaeufe-und-n8n.md) · [architektur](architektur.md)

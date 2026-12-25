@@ -7,7 +7,7 @@
   <p>{{ a.text }}</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if a.mit_bild %}
-    <p class="warn">Dieses TAN-Verfahren zeigt ein Bild (photoTAN/QR). Das unterstützt das Cockpit nicht. Bitte in der Einrichtung ein App-Verfahren wählen (z. B. BestSign oder pushTAN).</p>
+    <p class="warn">Dieses TAN-Verfahren zeigt ein Bild (photoTAN/QR). Das unterstützt das Cockpit nicht. Bitte in der Einrichtung ein App-Verfahren wählen (z. B. pushTAN).</p>
   {% elif a.decoupled %}
     <p class="small muted">Öffne die Banking-App auf dem Handy und gib den Vorgang dort frei. Dann hier bestätigen.</p>
     <form method="post" action="/bank/tan/{{ vid }}"><button type="submit">In der App freigegeben</button></form>

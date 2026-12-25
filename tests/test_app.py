@@ -88,6 +88,8 @@ def test_login_page_has_no_tabbar(real):
 def test_more_page(client):
     t = client.get("/mehr").text
     assert "Betrieb und Sicherheit" in t and "Kontoauszug importieren" in t
+    # overview, VAT, books and "Frag Claude" are linked only there, so the desktop navigation needs it as well
+    assert 'href="/mehr"' in client.get("/").text.split('class="nav"')[1].split("</nav>")[0]
 
 
 TS = "cockpit-pc.tailnet.example"

@@ -78,11 +78,11 @@ Tabellen aus Migration 2 in `cockpit/db.py`: `rechtstraeger`, `objekt`, `einheit
 `gueltig_von`, `gueltig_bis`, `quelle`, `ersetzt_durch`), `einheit_ust` (`option`, `gueltig_von`, `gueltig_bis`,
 `ersetzt_durch`), `steuerkonto` (später ergänzt um `land` und `versteuerung`), `partei`, `konto`, `vorgang`,
 `pruefpunkt` (`antwort`, `erledigt_am`). Über dieselben generischen Formulare laufen auch `aufgabe` und `termin`
-(siehe [[fristen-und-kalender]]). Jede Änderung zusätzlich in `protokoll`.
+(siehe [fristen-und-kalender](fristen-und-kalender.md)). Jede Änderung zusätzlich in `protokoll`.
 
 ## Grenzen und offene Punkte
 
-Siehe [[backlog]].
+Siehe [backlog](../../backlog.md).
 
 - Wiederherstellen archivierter Zeilen ist nicht gebaut; es gibt keine Route dafür.
 - Archivieren prüft keine Abhängigkeiten: offene Beteiligungen, Verträge oder Konten eines archivierten
@@ -105,4 +105,4 @@ Siehe [[backlog]].
 
 ## Verwandte Seiten
 
-[[vertraege-und-lease-desk]] · [[mietkontrolle]] · [[fristen-und-kalender]] · [[csv-import]] · [[bank-fints]]
+[vertraege-und-lease-desk](vertraege-und-lease-desk.md) · [mietkontrolle](mietkontrolle.md) · [fristen-und-kalender](fristen-und-kalender.md) · [csv-import](csv-import.md) · [bank-fints](bank-fints.md)

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "property-cockpit"
 version = "0.1.0"
-description = "A private cockpit for a family's rental properties: inbox, deadlines, rents and tax preparation. Nothing leaves it without your confirmation."
+description = "A private cockpit for a family's rental properties: inbox, deadlines, rents and tax preparation. It proposes; the owner decides."
 readme = "README.md"
 authors = [{name = "Jens Kalden"}]
 license = "MIT"

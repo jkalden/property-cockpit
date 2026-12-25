@@ -7,8 +7,8 @@
   an assignment; the owner confirms it (one by one, or all clear ones with one click).
 - A rule proposes only when the payer is known (an IBAN the owner has confirmed for this lease before, or the tenant's
   name in the payer field) AND the amount equals an open month's target exactly. The month is the one the purpose
-  names, else the oldest open one of the booking month and the month before (§ 366 Abs. 2 BGB); the following month
-  only when the purpose names it. Anything else stays unassigned and goes to the review list: partial payments,
+  names, else the oldest open one of the booking month and the month before; the following month only when the
+  purpose names it. Anything else stays unassigned and goes to the review list: partial payments,
   lump sums, unknown payers, two leases that fit equally.
 - For accounts without an import (access "manuell" or no account set), the owner answers per lease and month:
   received / not received / partly (with amount).
@@ -257,7 +257,7 @@ def vorschlaege(con, heute: Optional[date] = None) -> tuple[list[Vorschlag], dic
                     continue
                 if z.soll.klar and z.soll.betrag_cent == u["betrag_cent"]:
                     hits.append((v, m, how + (", Monat laut Verwendungszweck" if m == named else
-                                              ", ältester offener Monat (§ 366 Abs. 2 BGB)")))
+                                              ", ältester offener Monat")))
                     break
         if len(hits) == 1:
             v, m, how = hits[0]

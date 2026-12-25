@@ -2,7 +2,7 @@
 title: CSV-Import von Kontoauszügen
 type: funktion
 status: entwurf
-updated: 2026-12-02
+updated: 2026-12-25
 code: [cockpit/csvimport.py, cockpit/web_mieten.py, cockpit/templates/import_upload.html, cockpit/templates/import_mapping.html, cockpit/templates/import_vorschau.html, cockpit/samples/kontoauszug_demo.py, tests/test_mieten.py, tests/test_bank.py]
 quellen: []
 ---
@@ -12,9 +12,9 @@ quellen: []
 ## Zweck
 
 Bringt Kontoumsätze aus dem CSV-Export des Online-Bankings in die Tabelle `umsatz`, damit die
-[[mietkontrolle]] Zahlungen zuordnen kann. Das Cockpit setzt kein Bankformat voraus: Beim ersten Import eines Kontos
+[mietkontrolle](mietkontrolle.md) Zahlungen zuordnen kann. Das Cockpit setzt kein Bankformat voraus: Beim ersten Import eines Kontos
 sagt der Eigentümer, welche Spalte was ist; dieses Profil gilt danach für das Konto, solange die Kopfzeile gleich
-bleibt. Dieselbe Einfügefunktion nutzt auch der Bankabruf ([[bank-fints]]).
+bleibt. Dieselbe Einfügefunktion nutzt auch der Bankabruf ([bank-fints](bank-fints.md)).
 
 ## Ablauf
 
@@ -84,7 +84,7 @@ Anlegen schon mit Profil (`cockpit/cli.py`), ordnet aber nichts zu.
   k nicht lesbar“. Alles in einer Transaktion.
 
 **Was nie passiert**: Kein Import ohne Klick auf „Importieren“; keine Zuordnung zu Verträgen (das macht die
-[[mietkontrolle]] als Vorschlag); keine Löschung von Umsätzen.
+[mietkontrolle](mietkontrolle.md) als Vorschlag); keine Löschung von Umsätzen.
 
 ## Daten
 
@@ -92,21 +92,17 @@ Anlegen schon mit Profil (`cockpit/cli.py`), ordnet aber nichts zu.
   `datumsformat`, `dezimal`, `updated_at`.
 - `umsatz_import`: `konto_id`, `dateiname`, `sha256` der Datei, `zeilen`, `neu`, `doppelt`, `created_at`.
 - `umsatz`: `konto_id`, `buchungstag`, `betrag_cent`, `gegenseite`, `gegen_iban` (ohne Leerzeichen), `zweck`, `hash`,
-  `import_id`, `created_at`; `ignoriert_grund` setzt erst die [[mietkontrolle]].
+  `import_id`, `created_at`; `ignoriert_grund` setzt erst die [mietkontrolle](mietkontrolle.md).
 - `protokoll`: Einträge „csv_profil“ und „umsatz_import“.
 - Dateien in `tmp/` des Datenordners, höchstens einen Tag.
 
 ## Grenzen und offene Punkte
 
-- Der Docstring oben in `cockpit/csvimport.py` sagt, der Hash enthalte auch Gegenseite, IBAN und Zweck. Der Code
-  (`_hash`) nimmt nur Konto, Tag, Betrag und laufende Nummer, und doppelt wird über Anzahl gezählt, nicht über den
-  Hash. Diese Seite folgt dem Code; der Docstring ist veraltet (siehe [[backlog]]).
 - Die Duplikatregel setzt voraus, dass CSV und Bankabruf denselben Buchungstag liefern. Ordnet der Eigentümer im
   Profil die Wertstellung statt des Buchungstags zu, kann derselbe Umsatz zweimal ankommen. Nicht abgesichert.
 - Ein Export, der einen Tag nur teilweise enthält, und ein späterer mit dem ganzen Tag sind richtig behandelt; zwei
   verschiedene Zahlungen mit gleichem Betrag am gleichen Tag sind für die Regel aber nicht unterscheidbar.
-- Der Kommentar an `Profil.spalten` erlaubt für `zweck` eine Liste von Spalten; Formular und `parse` können das
-  nicht. Mehrspaltige Verwendungszwecke sind nicht gebaut.
+- Je Feld eine Spalte; mehrspaltige Verwendungszwecke sind nicht gebaut.
 - Zeichensätze außer UTF-8 und Windows-1252 (etwa ISO-8859-15 mit Euro-Zeichen an anderer Stelle) sind nicht
   vorgesehen; Windows-1252 dekodiert fast jede Bytefolge, eine falsche Erkennung fiele erst in der Vorschau auf.
 - Der Import ist für jedes Konto möglich, auch für eines mit Abruf per FinTS oder „manuell“.
@@ -123,7 +119,7 @@ Anlegen schon mit Profil (`cockpit/cli.py`), ordnet aber nichts zu.
 
 ## Verwandte Seiten
 
-- [[mietkontrolle]]: was mit den Umsätzen danach geschieht.
-- [[bank-fints]]: der zweite Weg in `umsatz`, mit derselben Duplikatregel.
-- [[stammdaten]]: Konten, ihr `zugriff` und ihre IBAN.
-- [[backlog]]
+- [mietkontrolle](mietkontrolle.md): was mit den Umsätzen danach geschieht.
+- [bank-fints](bank-fints.md): der zweite Weg in `umsatz`, mit derselben Duplikatregel.
+- [stammdaten](stammdaten.md): Konten, ihr `zugriff` und ihre IBAN.
+- [backlog](../../backlog.md)

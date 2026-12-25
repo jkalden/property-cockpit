@@ -17,7 +17,7 @@ verschlüsselt, das Schema wächst über nummerierte Migrationen, und das Protok
 ## Öffnen und Schlüssel
 
 - **Echte Daten**: `key_for(lay)` holt den Schlüssel aus dem Tresor (`db_key-<data_id>`,
-  [[datenordner-und-geheimnisse]]); fehlt er, `DatabaseError` mit dem Namen des Tresoreintrags. Der Schlüssel sind
+  [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md)); fehlt er, `DatabaseError` mit dem Namen des Tresoreintrags. Der Schlüssel sind
   32 Zufallsbytes als 64 Hex-Zeichen (`new_key()`), erzeugt von `init-data`, nie getippt.
 - `connect()` prüft das Format (`^[0-9a-f]{64}$`) und setzt ihn als Rohschlüssel `PRAGMA key = "x'…'"` über das Paket
   `sqlcipher3`. Fehlt das Paket, `DatabaseError` („real data needs an encrypted database“). Ein falscher Schlüssel
@@ -48,10 +48,10 @@ trennt die Anweisungen und hält Trigger-Körper zusammen. Aufgerufen von `creat
 | 8 | Bank: `bank_zugang` (Zustand einer Anmeldung, nie PIN oder TAN), `bank_abruf` |
 | 9 | Bücher und UStVA: `steuerkonto.versteuerung`, `buchung` (eindeutig je aktivem `schluessel`), `vorsteuer_anteil`, `steuerfall`, `steuerwert` |
 | 10 | Zahltag der Belege: `beleg.bezahlt_am`, `beleg.bezahlt_umsatz_id`, `buchung.rechnungsdatum` |
-| 11 | Jahreserklärungen: `steuer_angabe`, `kategorie_zeile`, `arbeitsblatt` ([[jahreserklaerungen]]) |
+| 11 | Jahreserklärungen: `steuer_angabe`, `kategorie_zeile`, `arbeitsblatt` ([jahreserklaerungen](../funktionen/jahreserklaerungen.md)) |
 | 12 | Jahres-CSV aus mail-to-ledger: `ml_import`, `ml_zeile` |
-| 13 | Objektwerte: `wertansatz` (Stichtag, Wert, Methode, Quelle, Storno), `massnahme`, `beleg.massnahme_id` ([[ueberblick-und-frage]]) |
-| 14 | Marktdaten: `marktpunkt` (eindeutig je aktivem Quelle, Reihe, Stichtag, Objekt; Storno), `markt_abruf` ([[markt]]) |
+| 13 | Objektwerte: `wertansatz` (Stichtag, Wert, Methode, Quelle, Storno), `massnahme`, `beleg.massnahme_id` ([ueberblick-und-frage](../funktionen/ueberblick-und-frage.md)) |
+| 14 | Marktdaten: `marktpunkt` (eindeutig je aktivem Quelle, Reihe, Stichtag, Objekt; Storno), `markt_abruf` ([markt](../funktionen/markt.md)) |
 
 ## Transaktionen
 
@@ -94,4 +94,4 @@ Protokoll nur anhängbar, Migrationen wiederholbar.
 
 ## Verwandte Seiten
 
-[[architektur]] · [[datenordner-und-geheimnisse]] · [[backup-und-wiederherstellung]] · [[stammdaten]]
+[architektur](architektur.md) · [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md) · [backup-und-wiederherstellung](backup-und-wiederherstellung.md) · [stammdaten](../funktionen/stammdaten.md)

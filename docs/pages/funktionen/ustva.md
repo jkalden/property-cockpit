@@ -2,7 +2,7 @@
 title: UStVA-Vorbereitung
 type: funktion
 status: zu-pruefen
-updated: 2026-12-02
+updated: 2026-12-25
 code: [cockpit/ustva.py, cockpit/config/ustva.yaml, cockpit/web_buecher.py, cockpit/templates/ustva.html, cockpit/templates/ustva_entwurf.html, cockpit/templates/ustva_blatt.html, tests/test_buecher.py]
 quellen: ["BMF-Schreiben vom 29.12.2025, Vordruckmuster USt 1 A 2026 (laut ustva.yaml gelesen am 02.12.2026)"]
 ---
@@ -12,8 +12,8 @@ quellen: ["BMF-Schreiben vom 29.12.2025, Vordruckmuster USt 1 A 2026 (laut ustva
 ## Zweck
 
 Das Cockpit bereitet die Umsatzsteuer-Voranmeldung je Steuerkonto und Zeitraum vor und rechnet jede Zahl
-nachvollziehbar aus den [[buecher]]n und Verträgen. Der Eigentümer bestätigt, tippt die Zahlen in Mein ELSTER (laut
-Docstring für die GmbH in Lexware) und markiert die Anmeldung als übermittelt. Das Cockpit sendet nichts und berät
+nachvollziehbar aus den [buecher](buecher.md)n und Verträgen. Der Eigentümer bestätigt, tippt die Zahlen in Mein ELSTER
+und markiert die Anmeldung als übermittelt. Das Cockpit sendet nichts und berät
 nicht.
 
 ## Ablauf
@@ -69,7 +69,7 @@ offener Vorsteuer-Frage ist ein offener Punkt.
 **Übermittelt** (`als_uebermittelt`): nur der Eigentümer, nur für eine bestätigte Fassung, Datum nicht in der
 Zukunft. Bestätigte, nicht übermittelte Fassungen stehen auf der Prüfliste.
 
-**Blatt** (`/ustva/…/blatt`): Steuerkonto, Steuernummer aus den [[stammdaten]], Fassung, Kennzahlen mit Wert und
+**Blatt** (`/ustva/…/blatt`): Steuerkonto, Steuernummer aus den [stammdaten](stammdaten.md), Fassung, Kennzahlen mit Wert und
 Erläuterung, Vermerk „Vorbereitet vom Cockpit, keine Steuerberatung“.
 
 **Kein XML-Export**: nicht gebaut. Grund laut `log.md`: Die Formatbeschreibung liegt nur im ELSTER-Entwicklerbereich.
@@ -101,4 +101,4 @@ mit „keine Steuerberatung“.
 
 ## Verwandte Seiten
 
-[[buecher]] · [[fristen-und-kalender]] · [[externe-quellen]] · [[grundregeln]]
+[buecher](buecher.md) · [fristen-und-kalender](fristen-und-kalender.md) · [externe-quellen](../referenz/externe-quellen.md) · [grundregeln](../referenz/grundregeln.md)

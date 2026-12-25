@@ -84,10 +84,11 @@ If the token leaks: `/revoke` at `@BotFather`, then enter the new one in n8n.
 
 - `tagesuebersicht.json` and `waechter.json` imported into n8n 3.4.3 and published; the summary fetched with a signed
   call and delivered through Telegram.
+- `ablauf-fristen.json` and `ablauf-backup.json` imported, run once by hand and published; the backup run wrote a new file.
 
 ## Still to verify
 
-- The import and a run of the other workflows, the form body of the GENESIS request and the token in the `username`
+- The import and a run of the other workflows (inbox, mail, bank, market), the form body of the GENESIS request and the token in the `username`
   header: checked against the n8n source and the GENESIS manual, not yet against a running instance.
 - A watchdog message for a real outage; so far only the logic is tested.
 - GENESIS answers: the app keeps them as files (`markt-roh/` in the data folder) until a parser is built from a real

@@ -2,9 +2,9 @@
 title: Mail-Eingang
 type: funktion
 status: stabil
-updated: 2026-12-02
+updated: 2026-12-25
 code: [cockpit/mail.py, cockpit/samples/postfach_demo.py, cockpit/jobs.py, cockpit/web_eingang.py, cockpit/cli.py, tests/test_mail.py, tests/test_guards.py]
-quellen: ["vodafone.de/hilfe/email/einrichten.html (laut mail.py gelesen am 02.12.2026)"]
+quellen: []
 ---
 
 # Mail-Eingang
@@ -12,13 +12,13 @@ quellen: ["vodafone.de/hilfe/email/einrichten.html (laut mail.py gelesen am 02.1
 ## Zweck
 
 Das Cockpit liest ein IMAP-Postfach, nur lesend. Mails zugelassener Absender werden Dokumente im
-[[eingang-und-karten]]; von allen anderen bleibt höchstens eine Kopfzeile. Senden kann das Cockpit nicht.
+[eingang-und-karten](eingang-und-karten.md); von allen anderen bleibt höchstens eine Kopfzeile. Senden kann das Cockpit nicht.
 
 ## Ablauf
 
-1. Am Rechner: `mail-einrichten --user <Adresse> [--host] [--port] [--ordner] [--ab JJJJ-MM-TT]` und das IMAP-Passwort
-   mit `set-secret imap_password` in den Tresor ([[befehle]]).
-2. Abruf stündlich als Job `mail` ([[ablaeufe-und-n8n]]), per `mail-abruf` oder „jetzt lesen“ auf `/eingang`. Neue
+1. Am Rechner: `mail-einrichten --user <Adresse> --host <Server> [--port] [--ordner] [--ab JJJJ-MM-TT]` und das IMAP-Passwort
+   mit `set-secret imap_password` in den Tresor ([befehle](../referenz/befehle.md)).
+2. Abruf stündlich als Job `mail` ([ablaeufe-und-n8n](../system/ablaeufe-und-n8n.md)), per `mail-abruf` oder „jetzt lesen“ auf `/eingang`. Neue
    Dokumente gehen sofort in die Verarbeitung.
 3. Auf `/eingang` stehen Mails unbekannter Absender mit Absender, Betreff und Datum. Je Zeile: „Zulassen“ oder
    „Ignorieren“, für die Adresse oder die ganze `@domain`.
@@ -32,7 +32,7 @@ Das Cockpit liest ein IMAP-Postfach, nur lesend. Mails zugelassener Absender wer
 Alles andere wirft `MailFehler`, bevor es gesendet wird. `BODY.PEEK` setzt kein `\Seen`.
 
 **Absender** (`entscheidung`, `absender_entscheiden`)
-- Zugelassen sind Adressen oder Domains aus dem Feld „Mail-Absender“ einer Partei ([[stammdaten]]) und alles, was der
+- Zugelassen sind Adressen oder Domains aus dem Feld „Mail-Absender“ einer Partei ([stammdaten](stammdaten.md)) und alles, was der
   Eigentümer auf der Seite zugelassen hat (`mail_absender`). Eine genaue Adresse schlägt eine Domain.
 - Zugelassen: ganze Mail holen. Der Text (HTML ohne Script/Style, höchstens 20 000 Zeichen) wird mit
   „Von/Betreff/Datum“ ein Dokument der Form `notiz`; jeder Anhang vom Typ PDF, JPEG, PNG, HEIC/HEIF ein weiteres
@@ -54,8 +54,7 @@ Ersatz aus dem Hash der Kopfzeilen).
 `mail_sync.letzter_fehler`, der nächste Lauf versucht es neu. Ohne Passwort im Tresor oder ohne Einrichtung bricht der
 Abruf mit klarer Meldung ab.
 
-**Server**: Vorgabe `imap.vodafonemail.de`, Port 993, SSL mit Standard-Zertifikatsprüfung; Quelle siehe
-[[externe-quellen]].
+**Server**: nennt der Eigentümer (`--host`, keine Vorgabe); Port 993, SSL mit Standard-Zertifikatsprüfung.
 
 **Demo-Postfach** (`samples/postfach_demo.py`): Ein Datenordner der Art `demo` liest immer das erfundene Postfach und
 öffnet nie eine Netzverbindung. Es antwortet wie imaplib, protokolliert jeden Befehl und enthält vier Mails: zwei von
@@ -88,4 +87,4 @@ Siehe [backlog.md](../../backlog.md).
 
 ## Verwandte Seiten
 
-[[eingang-und-karten]] · [[ki-stufen-und-kosten]] · [[grundregeln]] · [[externe-quellen]]
+[eingang-und-karten](eingang-und-karten.md) · [ki-stufen-und-kosten](ki-stufen-und-kosten.md) · [grundregeln](../referenz/grundregeln.md) · [externe-quellen](../referenz/externe-quellen.md)

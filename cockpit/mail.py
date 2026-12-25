@@ -13,9 +13,9 @@ Which mails are read at all:
 - Everyone else: only sender, subject and date are kept, as a line on the inbox page. No body is fetched or stored
   and nothing goes to a model until the owner allows the sender.
 
-The first run reads only mails since a start date (default: 14 days back), not the mailbox's whole history. Server:
-Vodafone documents imap.vodafonemail.de, port 993, SSL, with a separate e-mail/IMAP password (vodafone.de/hilfe/
-email/einrichten.html, read 02.12.2026). The password lives in the secret store (`imap_password`), never here.
+The first run reads only mails since a start date (default: 14 days back), not the mailbox's whole history. The owner
+names the server; the connection is always SSL (port 993 unless told otherwise). The password lives in the secret
+store (`imap_password`), never here.
 """
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ class NurLesen:
 
 @dataclass
 class Konfig:
-    host: str = "imap.vodafonemail.de"
+    host: str
     port: int = 993
     user: str = ""
     ordner: str = "INBOX"

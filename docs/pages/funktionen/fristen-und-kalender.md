@@ -27,7 +27,7 @@ oder per geheimer Adresse abonnieren.
   bei erledigten oder entfallenen **wieder öffnen** (`POST /fristen/aktion`).
 - **/aufgaben**: offene Aufgaben, die letzten 20 erledigten oder verworfenen, Formular für eine neue Aufgabe, Knopf
   „erledigt“ (`POST /aufgabe/<id>/erledigt`). Termine entstehen über `/neu/termin` (allgemeines Formular, siehe
-  [[stammdaten]]) oder aus einer angenommenen Eingangskarte (`cockpit/karten.py`).
+  [stammdaten](stammdaten.md)) oder aus einer angenommenen Eingangskarte (`cockpit/karten.py`).
 - Startseite: offene Einträge der nächsten 14 Tage (`cockpit/app.py`).
 - **/betrieb**: „Fristen verfolgen ab“ (Datum), Zieltag der UStVA (1 bis 9), neue Abo-Adresse, Knopf für den Ablauf
   „Fristen neu berechnen“.
@@ -71,7 +71,7 @@ geschriebene Empfehlung. Berechnet in `fristen.berechnen()` in cockpit/fristen.p
   die Minijob-Zentrale, deshalb keine Lohnsteuer-Anmeldung; die Frist sagt das im Hinweis. Die Termine 2026 und 2027
   prüft ein Test gegen die amtliche Tabelle der Minijob-Zentrale.
 - **Nicht berechnet** (Docstring cockpit/fristen.py): Lohnsteuer-Anmeldungen, Kapitalertragsteuer, Grundsteuer-Raten, Kündigungs-
-  und Optionsfristen aus Mietverträgen (bleiben bei lease-desk, siehe [[vertraege-und-lease-desk]]), die längere Frist
+  und Optionsfristen aus Mietverträgen (bleiben bei lease-desk, siehe [vertraege-und-lease-desk](vertraege-und-lease-desk.md)), die längere Frist
   mit Steuerberater.
 - **Ablauf „fristen“** (`cockpit/jobs.py`, alle 24 h, über den signierten n8n-Hook oder Knopf): zählt nur die offenen
   Einträge der nächsten 14 Tage und die überfälligen; er speichert keine Fristen.
@@ -99,7 +99,7 @@ geschriebene Empfehlung. Berechnet in `fristen.berechnen()` in cockpit/fristen.p
 
 ## Grenzen und offene Punkte
 
-Siehe [[backlog]].
+Siehe [backlog](../../backlog.md).
 
 - Offenlegung: ohne Wochenend-Verschiebung angezeigt. Ob § 108 Abs. 3 AO oder § 193 BGB gilt, ist laut Katalog
   **nicht geprüft**.
@@ -128,7 +128,7 @@ Siehe [[backlog]].
 
 ## Verwandte Seiten
 
-- [[stammdaten]]: Steuerkonten (Steuerarten, Zeitraum, Dauerfrist, Land) als Grundlage, allgemeine Formulare.
-- [[vertraege-und-lease-desk]]: Vertragsende und Mietstufen.
-- [[mietkontrolle]]: `mieten_ab` richtet sich ohne eigene Einstellung nach `verfolgt_ab`.
-- [[bank-fints]]: weiterer Ablauf auf „Betrieb“.
+- [stammdaten](stammdaten.md): Steuerkonten (Steuerarten, Zeitraum, Dauerfrist, Land) als Grundlage, allgemeine Formulare.
+- [vertraege-und-lease-desk](vertraege-und-lease-desk.md): Vertragsende und Mietstufen.
+- [mietkontrolle](mietkontrolle.md): `mieten_ab` richtet sich ohne eigene Einstellung nach `verfolgt_ab`.
+- [bank-fints](bank-fints.md): weiterer Ablauf auf „Betrieb“.

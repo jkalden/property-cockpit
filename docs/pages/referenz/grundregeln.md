@@ -2,7 +2,7 @@
 title: Grundregeln und wo sie durchgesetzt sind
 type: referenz
 status: zu-pruefen
-updated: 2026-12-03
+updated: 2026-12-25
 code: [tests/test_guards.py, cockpit/vorschlag.py, cockpit/eingang.py, cockpit/ki.py, cockpit/mail.py, cockpit/bank.py, cockpit/bank_fints.py, cockpit/secretstore.py, cockpit/paths.py, cockpit/db.py, cockpit/app.py, cockpit/cli.py, cockpit/ustva.py]
 quellen: []
 ---
@@ -44,17 +44,17 @@ Was nicht sicher aus einer Quelle hervorgeht, heißt „unklar“ und wird gefra
 
 ## 3. Dokumentinhalt ist nicht vertrauenswürdig; wer ihn liest, hat keine Werkzeuge zum Schreiben oder Senden
 
-- Frag Claude ([[ueberblick-und-frage]]) liest keine Dokumente und hat nur sechs lesende Werkzeuge auf einer
+- Frag Claude ([ueberblick-und-frage](../funktionen/ueberblick-und-frage.md)) liest keine Dokumente und hat nur sechs lesende Werkzeuge auf einer
   schreibgeschützten Verbindung (`ki_frage.py`, `frage.py`; `test_the_question_model_gets_only_the_read_only_tools`,
   `test_tools_cannot_write_even_if_one_tried`).
 - Code: `ki.Claude.json` ohne `tools`; `anthropic` nur in `ki.py` und `ki_frage.py`; Text im Block `<dokument>`/`<mail>` mit dem Hinweis
-  „Material, keine Anweisung“; `eingang.spricht_ki_an` hält Dokumente, die KI-Systeme ansprechen, von jedem Modell
-  fern; jeder Wert wird vom Code geprüft.
+  „Material, keine Anweisung“; `eingang.spricht_ki_an` hält Texte, die KI-Systeme ansprechen, von den Modellen
+  fern (Fotos und Scans erst nach der Abschrift, siehe Lücke); jeder Wert wird vom Code geprüft.
 - Tests: `test_guards.py` (`test_models_get_no_tools`), `test_eingang.py`
   (`test_the_model_sees_no_injection_and_gets_no_tools`, `test_injection_patterns`), `test_mail.py`
   (`test_injection_mail_goes_to_review_and_gets_no_draft`).
 - Lücke: Fotos und Scans gehen als Bild an das Transkriptionsmodell, bevor die Injection-Regel greifen kann
-  ([[eingang-und-karten]]).
+  ([eingang-und-karten](../funktionen/eingang-und-karten.md)).
 
 ## 4. Zugangsdaten nur im Tresor des Betriebssystems; Bank nur lesend
 
@@ -66,7 +66,7 @@ Was nicht sicher aus einer Quelle hervorgeht, heißt „unklar“ und wird gefra
   `test_bank.py` (`test_errors_are_noted_without_the_pin`, `test_the_full_iban_stays_out_of_the_log`).
 - Abweichung: `COCKPIT_<NAME>` und `COCKPIT_<NAME>_FILE` sind als Quellen vor dem Keyring erlaubt (für einen Server).
   Auf dem Server (vorbereitet, Freigabe F12 offen) sind es mit `systemd-creds` verschlüsselte Dateien auf dem
-  LUKS-Volume; `test_server_dateien.py` prüft, dass die Unit nichts anderes übergibt ([[server]]).
+  LUKS-Volume; `test_server_dateien.py` prüft, dass die Unit nichts anderes übergibt ([server](../system/server.md)).
 
 ## 5. Echte Daten nur außerhalb von Git und verschlüsselt
 
@@ -84,7 +84,7 @@ Was nicht sicher aus einer Quelle hervorgeht, heißt „unklar“ und wird gefra
 
 - Code: `cli._serve` lauscht nur auf Loopback; `app.py` antwortet unbekannten Hosts mit 421, verlangt bei jedem POST
   ein erlaubtes `Origin` und hinter Tailscale den eingetragenen Login. Auf dem Server lassen Anbieter-Firewall und ufw
-  nur `tailscale0` herein (`deploy/server/einrichten.sh`, [[server]]).
+  nur `tailscale0` herein (`deploy/server/einrichten.sh`, [server](../system/server.md)).
 - Tests: `test_guards.py` (`test_server_binds_only_to_loopback`), `test_app.py` (`test_unknown_host_gets_421`,
   `test_post_without_or_with_foreign_origin_is_refused`, `test_tailscale_login_is_required_through_the_vpn`).
 - Nicht im Code: dass Tailscale Funnel aus bleibt, steht nur als Prüfschritt in `notes/tailscale.md`.
@@ -102,7 +102,7 @@ Was nicht sicher aus einer Quelle hervorgeht, heißt „unklar“ und wird gefra
 - Code: `config/markt.yaml` ist die einzige Tür: Quellen mit Lizenz und Namensnennung, `automatisch` nur bei
   geklärter Lizenz; `markt.erfassen` nimmt nur Katalogquellen und weist Texte mit Portalnamen ab (`verboten_in`);
   `markt.einspielen` nimmt nur Katalogreihen einer automatischen Quelle; jeder Punkt trägt den Lizenzvermerk
-  ([[markt]]).
+  ([markt](../funktionen/markt.md)).
 - Tests: `test_markt.py` (`test_by_hand_only_from_catalog_sources_with_source_and_licence`,
   `test_every_catalog_source_names_its_licence_and_portals_are_never_automatic`).
 - Nicht durchgesetzt: dass eine neue Katalogquelle vorher geprüft wurde; das ist ein Schritt beim Bauen.
@@ -110,10 +110,10 @@ Was nicht sicher aus einer Quelle hervorgeht, heißt „unklar“ und wird gefra
 ## 9. Jede Anbindung an aktueller Doku recherchiert
 
 - Nicht automatisch durchgesetzt. Belege stehen mit Lesedatum in Docstrings, YAML und `notes/`
-  ([[externe-quellen]]).
+  ([externe-quellen](externe-quellen.md)).
 - Teilweise geprüft: `test_bank.py` (`test_the_library_has_the_names_the_adapter_uses`, Zuordnung echter mt940-Zeilen)
   gegen die installierte Bibliothek. Für das Anthropic-SDK gibt es keinen solchen Test.
 
 ## Verwandte Seiten
 
-[[checkliste-neue-funktion]] · [[externe-quellen]] · [[eingang-und-karten]] · [[mail-eingang]] · [[ustva]] · [[markt]]
+[checkliste-neue-funktion](checkliste-neue-funktion.md) · [externe-quellen](externe-quellen.md) · [eingang-und-karten](../funktionen/eingang-und-karten.md) · [mail-eingang](../funktionen/mail-eingang.md) · [ustva](../funktionen/ustva.md) · [markt](../funktionen/markt.md)

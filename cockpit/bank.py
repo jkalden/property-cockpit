@@ -8,7 +8,7 @@ How read-only is enforced:
 
 A download is a short conversation with the bank. When the bank asks for a TAN (PSD2: at the first login on a new
 device and again when the last one is older than 90 days), the conversation pauses: the owner approves in the
-banking app (BestSign, pushTAN: "decoupled") and presses "Freigegeben", or types a TAN. The paused conversation lives
+banking app (such as pushTAN: "decoupled") and presses "Freigegeben", or types a TAN. The paused conversation lives
 in this process's memory only, for at most ten minutes; it is never written to disk. A TAN is passed straight to the
 bank and never stored or logged.
 
@@ -58,7 +58,7 @@ class Zugang:
     server: str = ""                # the bank's FinTS URL, https only
     benutzer: str = ""              # "Benutzerkennung" / login name
     kunde: str = ""                 # "Kundenkennung", if the bank uses a different one
-    tan_verfahren: str = ""         # the bank's number for the TAN method, e.g. the one for BestSign
+    tan_verfahren: str = ""         # the bank's three-digit number for the TAN method
     tan_medium: str = ""            # the device name, if the bank asks for one
 
 

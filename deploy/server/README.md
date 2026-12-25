@@ -8,7 +8,7 @@ the choice and purchase of the server and the storage of secrets on it are the o
 | Threat | Protection |
 |---|---|
 | Access from the internet | No open port: the provider's firewall and ufw let nothing in except Tailscale (`einrichten.sh firewall`). The app and n8n listen on 127.0.0.1 only; Tailscale Serve brings HTTPS into the tailnet. Login and the Tailscale login check stay as on the desktop. |
-| A copy of the server's disks (provider, snapshot, decommissioned hardware) | Data, backups, n8n's data and every secret file lie on an extra volume encrypted with LUKS2 (`volume.sh`). No provider offers encryption at rest for VPS disks (checked 2026-12-03); the passphrase is typed after every reboot and stored nowhere. |
+| A copy of the server's disks (provider, snapshot, decommissioned hardware) | Data, backups, n8n's data and every secret file lie on an extra volume encrypted with LUKS2 (`volume.sh`). None of the providers compared in `notes/server.md` promises encryption at rest for VPS disks (read 2026-12-03); the passphrase is typed after every reboot and stored nowhere. |
 | Secrets in files, units, environment, logs | `systemd-creds`: each secret is encrypted with the host key; systemd decrypts it only for the running service into a private in-memory directory; the app reads it via `COCKPIT_<NAME>_FILE`. The `.cred` files lie on the LUKS volume, so the host key on the system disk alone opens nothing. |
 | root on the running server | Not protected: root can read the unlocked volume and the decrypted credentials (systemd documents this). Hence: SSH only through Tailscale, automatic security updates, nothing else on the server. |
 
@@ -38,7 +38,7 @@ the choice and purchase of the server and the storage of secrets on it are the o
 
 - The desktop backup restored on the server: `restore` reports integrity ok and the same number of log entries.
 - A port scan from outside finds nothing open (e.g. from a phone outside the tailnet).
-- The BestSign approval for the bank works from the phone.
+- The approval in the banking app works from the phone.
 - Both machines run side by side for a week; then the desktop's runs are switched off.
 
 ## Still to verify on the server (written without one)

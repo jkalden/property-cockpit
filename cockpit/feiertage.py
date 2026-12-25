@@ -2,8 +2,8 @@
 holiday ends on the next working day).
 
 Which state's holidays count depends on the seat of the tax office, so every tax account carries its state
-(`steuerkonto.land`). Covered: Hamburg (HH), Niedersachsen (NI), Schleswig-Holstein (SH) – the states of the
-properties and tax offices in question. All three have the same holidays since 2018 (Reformationstag added); the
+(`steuerkonto.land`). Covered: Hamburg (HH), Niedersachsen (NI), Schleswig-Holstein (SH); a tax office in
+another state needs its holidays added here first. All three have the same holidays since 2018 (Reformationstag added); the
 nationwide ones come from the federal holiday law and the Unification Treaty (3 October).
 
 With an unknown state, only the nationwide holidays are used, and the deadline says so.

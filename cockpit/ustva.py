@@ -1,5 +1,5 @@
 """VAT pre-return drafts (Umsatzsteuer-Voranmeldung, milestone 9). The cockpit PREPARES; the owner confirms the draft,
-types the figures into Mein ELSTER (or Lexware for the GmbH) and marks the return as filed. Nothing is sent.
+types the figures into Mein ELSTER and marks the return as filed. Nothing is sent.
 
 Which figures, and where they come from, is in config/ustva.yaml: one catalog per year, each with its official
 source. A year without a catalog gets no draft (the form is not guessed).

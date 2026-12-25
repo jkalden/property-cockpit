@@ -2,7 +2,7 @@
 title: Mietkontrolle
 type: funktion
 status: zu-pruefen
-updated: 2026-12-23
+updated: 2026-12-25
 code: [cockpit/mieten.py, cockpit/web_mieten.py, cockpit/templates/mieten.html, cockpit/templates/umsatz.html, tests/test_mieten.py]
 quellen: []
 ---
@@ -26,7 +26,7 @@ Für Konten ohne Import beantwortet er je Monat eine Ja/Nein-Frage.
 - **/mieten/umsatz/<id>**: die Zuordnungen des Umsatzes mit **stornieren** (Grund nötig). Eine Hand-Zuordnung
   (Vertrag, Monat, Betrag) lässt sich mehrmals machen, bis der Rest 0 ist. Dazu **Als „keine Miete“ ablegen** (Grund
   nötig).
-- **/betrieb**: „Mieten prüfen ab“ (JJJJ-MM). Der CSV-Import unter /mieten/import steht in [[csv-import]].
+- **/betrieb**: „Mieten prüfen ab“ (JJJJ-MM). Der CSV-Import unter /mieten/import steht in [csv-import](csv-import.md).
 
 ## Regeln im Code
 
@@ -59,8 +59,7 @@ für ganz unzugeordnete Gutschriften:
    normalisiert (`mieten._norm()`: klein, ohne Akzente, ohne „(erfunden)“/„(demo)“).
 2. **Monat**: Infrage kommen Vormonat und Buchungsmonat, der Folgemonat nur, wenn der Verwendungszweck genau ihn nennt
    (`mieten.zweck_monat()` erkennt „11/2026“, „11.2026“, „2026-11“, nur bei genau einem Treffer). Der genannte Monat
-   wird zuerst geprüft, danach der älteste offene. Der Grundtext lautet dann „ältester offener Monat (§ 366 Abs. 2
-   BGB)“. Nur Monate mit Status `offen` oder `nicht_faellig` zählen, also nie solche vor `mieten_ab`.
+   wird zuerst geprüft, danach der älteste offene. Der Grundtext lautet dann „ältester offener Monat“. Nur Monate mit Status `offen` oder `nicht_faellig` zählen, also nie solche vor `mieten_ab`.
 3. **Betrag genau gleich Soll** dieses Monats.
 4. **Eindeutig**: Passen zwei Verträge, gibt es keinen Vorschlag („mehrdeutig: …“). Innerhalb eines Laufs bekommt
    jedes Paar aus Vertrag und Monat höchstens einen Vorschlag.
@@ -80,7 +79,7 @@ Alles andere bleibt offen mit Grund: teilweise zugeordnet, Auftraggeber unbekann
 - **Ja/Nein** (`mieten.abfrage()`): `eingegangen` zählt das volle Soll, `nicht_eingegangen` zählt 0, `teilweise` braucht
   einen Betrag, `zuruecksetzen` löscht die Antwort.
 - **mieten_ab** (`mieten.verfolgt_ab()`): Einstellung `mieten_ab`. Ohne sie gilt der Monat von `fristen.verfolgt_ab()`,
-  siehe [[fristen-und-kalender]]. Monate davor werden nicht beurteilt. Ohne ihre Kontoumsätze sähe jeder unbezahlt aus,
+  siehe [fristen-und-kalender](fristen-und-kalender.md). Monate davor werden nicht beurteilt. Ohne ihre Kontoumsätze sähe jeder unbezahlt aus,
   und die erste echte Zahlung landete im falschen Monat.
 - **Hinweise** (`mieten.hinweise()`, auf Startseite und Prüfliste):
   - Anzahl wartender Vorschläge und Anzahl offener Eingänge ohne Vorschlag.
@@ -96,20 +95,20 @@ Alles andere bleibt offen mit Grund: teilweise zugeordnet, Auftraggeber unbekann
   storno_grund).
 - `soll_bestaetigung` (vertrag_id, monat, status, betrag_cent, notiz): eine Zeile je Vertrag und Monat.
 - `umsatz.ignoriert_grund` für „keine Miete“. `settings.mieten_ab`. Jede Aktion geht ins `protokoll`.
-- Gelesen werden `umsatz` (aus [[csv-import]] oder [[bank-fints]]), `vertrag`, `vertragsbedingung`, `konto`, `partei`.
-- `cockpit/buecher.py` leitet aus bestätigten Zuordnungen und Abfrage-Antworten Buchungen ab. Eine Doku-Seite dazu
-  fehlt noch.
+- Gelesen werden `umsatz` (aus [csv-import](csv-import.md) oder [bank-fints](bank-fints.md)), `vertrag`, `vertragsbedingung`, `konto`, `partei`.
+- `cockpit/buecher.py` leitet aus bestätigten Zuordnungen und Abfrage-Antworten Buchungen ab
+  ([buecher](buecher.md)).
 
 ## Grenzen und offene Punkte
 
-Siehe [[backlog]].
+Siehe [backlog](../../backlog.md).
 
-- **Widerspruch**: mieten.html sagt „Teilzahlungen bei Abfrage-Konten trägst du unter dem Vertrag ein“. Kein Template
-  hat dafür ein Formular. `teilweise` ist nur über einen direkten POST an /mieten/abfrage erreichbar.
+- Für Teilzahlungen bei Abfrage-Konten gibt es kein Formular, die Seite sagt das. `teilweise` ist nur über einen
+  direkten POST an /mieten/abfrage erreichbar.
 - Nennt der Verwendungszweck einen Monat außerhalb von Vormonat, Buchungs- und Folgemonat, wird der Name übergangen.
   Die Zahlung kann dann für einen anderen offenen Monat vorgeschlagen werden.
-- Die Lesart von § 366 Abs. 2 BGB ist **nicht** am Gesetz geprüft. Ältere Rückstände als der Vormonat bleiben
-  außerhalb des Fensters.
+- „Ältester offener Monat“ ist eine Regel des Cockpits; ob sie der Tilgungsreihenfolge des § 366 Abs. 2 BGB
+  entspricht, ist nicht am Gesetz geprüft. Ältere Rückstände als der Vormonat bleiben außerhalb des Fensters.
 - „Bestätigen“ prüft nicht, ob der Vorschlag noch gilt. „Alle bestätigen“ bestätigt die neu berechnete Liste, nicht
   sicher genau die angezeigte.
 - Eine Hand-Zuordnung in einen Monat vor `mieten_ab` ist möglich, wird dort aber als `ausserhalb` nicht angezeigt.
@@ -127,11 +126,11 @@ Siehe [[backlog]].
 - Ja/Nein mit teilweise und zurücksetzen, Monat im Zweck.
 - Kein Vorschlag in einen nicht verfolgten Monat.
 - Seiten einschließlich „Alle bestätigen“ und `mieten_ab`.
-- In derselben Datei: Parser und Import-Seiten, siehe [[csv-import]].
+- In derselben Datei: Parser und Import-Seiten, siehe [csv-import](csv-import.md).
 
 ## Verwandte Seiten
 
-- [[vertraege-und-lease-desk]]: Vertragsbedingungen und Mietkonto des Vertrags.
-- [[csv-import]], [[bank-fints]]: woher die Umsätze kommen.
-- [[stammdaten]]: Konten (`zugriff`), Parteien, Prüfliste.
-- [[fristen-und-kalender]]: Start der Verfolgung, Mietstufen als Info.
+- [vertraege-und-lease-desk](vertraege-und-lease-desk.md): Vertragsbedingungen und Mietkonto des Vertrags.
+- [csv-import](csv-import.md), [bank-fints](bank-fints.md): woher die Umsätze kommen.
+- [stammdaten](stammdaten.md): Konten (`zugriff`), Parteien, Prüfliste.
+- [fristen-und-kalender](fristen-und-kalender.md): Start der Verfolgung, Mietstufen als Info.

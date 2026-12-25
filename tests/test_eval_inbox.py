@@ -27,6 +27,15 @@ def test_the_budget_caps_the_whole_run():
     assert teuer.rufe == 2
 
 
+def test_only_a_paid_run_is_saved_unasked(monkeypatch):
+    """The README's table is made of the saved runs, so a free try must not add one."""
+    gespeichert = []
+    monkeypatch.setattr(R, "run", lambda modus, split, usd, write: gespeichert.append(write) or {"summary": {}})
+    for args in (["--llm", "replay"], ["--llm", "oracle"], ["--llm", "record"], ["--llm", "oracle", "--speichern"]):
+        R.main(args)
+    assert gespeichert == [False, False, True, True]
+
+
 def test_oracle_through_the_real_pipeline():
     rep = R.run("oracle", "all", write=False)
     s = rep["summary"]

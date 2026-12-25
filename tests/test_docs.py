@@ -1,4 +1,5 @@
-"""The docs follow docs/CLAUDE.md: every page has its header, is in the index, and every [[link]] resolves."""
+"""The docs follow docs/CLAUDE.md: every page has its header, is in the index, and every link resolves. Pages are linked
+as [[page]]; the public export turns that into Markdown links, so both forms count."""
 from __future__ import annotations
 
 import re
@@ -9,6 +10,7 @@ import yaml
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAGES = sorted((DOCS / "pages").rglob("*.md"))
 LINK = re.compile(r"\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]")
+MD_LINK = re.compile(r"\]\(([^)#:\s]+\.md)(?:#[^)]*)?\)")
 
 
 def _kopf(p: Path) -> dict:
@@ -40,7 +42,10 @@ def test_every_link_resolves_and_every_page_is_in_the_index():
     for f in PAGES + [DOCS / "index.md", DOCS / "log.md", DOCS / "backlog.md"]:
         for target in LINK.findall(f.read_text(encoding="utf-8")):
             assert target.strip() in names | {"backlog", "index", "log"}, (f.name, target)
-    index = set(LINK.findall((DOCS / "index.md").read_text(encoding="utf-8")))
+        for target in MD_LINK.findall(f.read_text(encoding="utf-8")):
+            assert (f.parent / target).exists(), (f.name, target)
+    text = (DOCS / "index.md").read_text(encoding="utf-8")
+    index = set(LINK.findall(text)) | {Path(t).stem for t in MD_LINK.findall(text)}
     assert names <= index, names - index
 
 

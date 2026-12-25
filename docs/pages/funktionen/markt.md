@@ -22,7 +22,7 @@ Verläufe von Indizes und Zinsen. Jeder Wert trägt Quelle, Stichtag, Fundstelle
 - Von Hand: Quelle aus dem Katalog wählen, beschreiben, was genau der Wert ist, Stichtag, Wert oder Spanne, Einheit,
   Fundstelle; optional ein Objekt (dann erscheint der Vergleich).
 - Automatisch: der Prüflauf in n8n holt alle 14 Tage die Katalogreihen und liefert die Rohantwort an die App
-  ([[ablaeufe-und-n8n]]).
+  ([ablaeufe-und-n8n](../system/ablaeufe-und-n8n.md)).
 
 ## Regeln im Code
 
@@ -43,23 +43,23 @@ Verläufe von Indizes und Zinsen. Jeder Wert trägt Quelle, Stichtag, Fundstelle
   alles andere; fehlende Werte werden übersprungen, nicht gefüllt. Reihen im Format `roh` (GENESIS) haben noch keinen
   Parser: die Antwort wird als Datei in `markt-roh/` im Datenordner gespeichert, kein Wert geschrieben, ein Hinweis
   gezeigt.
-- **Hinweise** (`markt.hinweise`, in [[fristen-und-kalender]] über `ablauf_hinweise`): letzte Lieferung älter als
+- **Hinweise** (`markt.hinweise`, in [fristen-und-kalender](fristen-und-kalender.md) über `ablauf_hinweise`): letzte Lieferung älter als
   21 Tage (erst nachdem es einmal eine gab); letzte Lieferung einer Reihe mit Fehler.
 - **Diagramme** (`linie`, `spanne_geo`, `_chart.html`): eine Reihe je Diagramm (verschiedene Basisjahre nie auf eine
   Achse), Linie 2 px, Endpunkt, Tooltip je Punkt über `<title>`, Tabellenansicht; Spanne als Band auf einer Skala ab
-  0 mit Markierung der eigenen Miete; Beschriftung in Textfarben. Eigene Miete je m² aus [[ueberblick-und-frage]]; ist
+  0 mit Markierung der eigenen Miete; Beschriftung in Textfarben. Eigene Miete je m² aus [ueberblick-und-frage](ueberblick-und-frage.md); ist
   sie nicht berechenbar, steht der Grund da.
 
 ## Daten
 
-`marktpunkt`, `markt_abruf` (Migration 14, [[datenbank]]); Dateien in `markt-roh/` im Datenordner.
+`marktpunkt`, `markt_abruf` (Migration 14, [datenbank](../system/datenbank.md)); Dateien in `markt-roh/` im Datenordner.
 
 ## Grenzen und offene Punkte
 
 - GENESIS (Verbraucherpreisindex, Häuserpreisindex) liefert noch keine Werte, bis ein Parser an einer echten Antwort
   gebaut ist; dafür braucht n8n deinen Token.
 - Bundesweite Nettokaltmieten-Reihe nicht verifiziert; Hamburger Mietenspiegel und Bodenrichtwerte nur von Hand.
-- Keine Indexmieten-Rechnung aus dem Verbraucherpreisindex. Siehe [[backlog]].
+- Keine Indexmieten-Rechnung aus dem Verbraucherpreisindex. Siehe [backlog](../../backlog.md).
 
 ## Tests
 
@@ -70,4 +70,4 @@ Rohablage ohne Werte; Lieferung über den Inhalt signiert; Tagesübersicht ohne 
 
 ## Verwandte Seiten
 
-[[ablaeufe-und-n8n]] · [[ueberblick-und-frage]] · [[grundregeln]] · [[externe-quellen]]
+[ablaeufe-und-n8n](../system/ablaeufe-und-n8n.md) · [ueberblick-und-frage](ueberblick-und-frage.md) · [grundregeln](../referenz/grundregeln.md) · [externe-quellen](../referenz/externe-quellen.md)

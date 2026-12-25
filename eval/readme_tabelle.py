@@ -14,6 +14,8 @@ START, ENDE = "<!-- eval:start -->", "<!-- eval:end -->"
 MODUS = {"oracle": "oracle (perfect answers; measures the code's checks, not a model)",
          "replay": "replay (recorded model answers)", "record": "record (live Anthropic API)"}
 
+DURCH = {"pruefung": "review list", "regel": "rule"}
+
 
 def laeufe() -> list[dict]:
     return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "eval" / "results").glob("*-inbox-*.json"))]
@@ -24,7 +26,7 @@ def tabelle() -> str:
               "|---|---|---|---|---|---|---|"]
     for lauf in laeufe():
         m, s = lauf["meta"], lauf["summary"]
-        durch = ", ".join(f"{k} {v}" for k, v in sorted(s["durch"].items()))
+        durch = ", ".join(f"{DURCH.get(k, k)} {v}" for k, v in sorted(s["durch"].items()))
         zeilen.append(f"| {m['created_at'][:10]} {MODUS.get(m['llm'], m['llm'])}, split {m['split']}, goldset "
                       f"{m['goldset']} | {s['dokumente']} | {s['richtig']} / {s['fehlt']} / {s['falsch']} of "
                       f"{s['felder']} | {s['feldgenauigkeit']:.1%} | {s['anteil_pruefliste']:.0%} | {durch} | "

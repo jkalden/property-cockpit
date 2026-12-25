@@ -9,7 +9,8 @@ checks) in a throwaway demo data folder holding the sample family. Grading is de
 dates as dates, VAT lines as sets, names after normalising case, spaces and "(erfunden)". No model grades a model.
 
 Field results: correct; missing (the card has no value where one was expected: the safe failure); wrong (a value
-that differs, or a value where none was expected). Results go to eval/results/<time>-inbox-<llm>.json.
+that differs, or a value where none was expected). A `record` run is saved to eval/results/<time>-inbox-<llm>.json; the
+free runs only print, unless --speichern is given (the README table is made of the saved runs).
 """
 from __future__ import annotations
 
@@ -160,8 +161,9 @@ def main(argv=None) -> int:
     ap.add_argument("--llm", default="oracle", choices=["oracle", "replay", "record"])
     ap.add_argument("--split", default="test", choices=["test", "dev", "all"])
     ap.add_argument("--max-usd", type=float, default=0.5, help="cap for the whole run, not per document")
+    ap.add_argument("--speichern", action="store_true", help="save a free run too; then python -m eval.readme_tabelle")
     a = ap.parse_args(argv)
-    rep = run(a.llm, a.split, a.max_usd)
+    rep = run(a.llm, a.split, a.max_usd, write=a.speichern or a.llm == "record")
     print(json.dumps(rep["summary"], indent=2, ensure_ascii=False))
     return 0
 

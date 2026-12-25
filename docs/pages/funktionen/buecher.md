@@ -13,7 +13,7 @@ quellen: []
 
 Einnahmen und Ausgaben je Rechtsträger, abgeleitet aus dem, was der Eigentümer schon bestätigt hat: Mietzahlungen,
 Ja/Nein-Antworten und angenommene Belege. Die Buchungen tragen die Umsatzsteuer bzw. Vorsteuer und sind die
-Grundlage der Voranmeldung ([[ustva]]).
+Grundlage der Voranmeldung ([ustva](ustva.md)).
 
 ## Ablauf
 
@@ -26,16 +26,16 @@ Grundlage der Voranmeldung ([[ustva]]).
 ## Regeln im Code
 
 **Quellen** (`soll_buchungen`), nur Bestätigtes:
-- bestätigte, nicht stornierte Zuordnung einer Kontozeile zu Vertrag und Monat ([[mietkontrolle]]): Einnahme am
+- bestätigte, nicht stornierte Zuordnung einer Kontozeile zu Vertrag und Monat ([mietkontrolle](mietkontrolle.md)): Einnahme am
   Buchungstag, `datum_art = zahlung`, Quelle `miete`;
 - Antwort „eingegangen“ oder „teilweise“ für einen Vertrag ohne Kontoimport: Einnahme für den Mietmonat ohne
   Zahlungstag (`datum_art = mietmonat`, Quelle `miete_abfrage`). Betrag: der Teilbetrag oder das Soll des Monats; ist
   das Soll unklar, entsteht keine Buchung, sondern eine Frage;
-- nicht stornierter Beleg aus dem [[eingang-und-karten]]: Ausgabe (bei Gutschrift Einnahme) zum Zahltag
+- nicht stornierter Beleg aus dem [eingang-und-karten](eingang-und-karten.md): Ausgabe (bei Gutschrift Einnahme) zum Zahltag
   (`datum_art = zahlung`), sobald du ihn eingetragen oder einen passenden Kontoumsatz gewählt hast
   (`zahlung_setzen`, Vorschläge aus `zahlung_kandidaten`: gleicher Betrag, Konto des Rechtsträgers, 30 Tage vor bis
   120 Tage nach der Rechnung); bis dahin zum Rechnungsdatum (`datum_art = rechnung`). Das Rechnungsdatum steht immer
-  in `rechnungsdatum`; danach geht die Vorsteuer in die [[ustva]]. Ein gewählter Kontoumsatz gilt danach als „keine
+  in `rechnungsdatum`; danach geht die Vorsteuer in die [ustva](ustva.md). Ein gewählter Kontoumsatz gilt danach als „keine
   Miete“ (Zahlung zu Beleg n).
 
 **Vorzeichen**: aus Sicht der Kasse des Rechtsträgers. Einnahme positiv, Ausgabe negativ, für Brutto, Netto und
@@ -92,10 +92,10 @@ Miete mit unklarer USt; Steuerkonto mit monatlicher oder vierteljährlicher Anme
 
 ## Grenzen und offene Punkte
 
-- Ohne eingetragenen Zahltag steht eine Ausgabe auf dem Rechnungsdatum; für die [[jahreserklaerungen]] zählt sie
+- Ohne eingetragenen Zahltag steht eine Ausgabe auf dem Rechnungsdatum; für die [jahreserklaerungen](jahreserklaerungen.md) zählt sie
   dann nicht, sondern ist ein offener Punkt.
 - Der Hinweis nach einem Belegstorno nennt nur Voranmeldungen, keine bestätigten Arbeitsblätter der
-  [[jahreserklaerungen]]; dort zeigt erst das Blatt selbst, dass sich die Zahlen geändert haben.
+  [jahreserklaerungen](jahreserklaerungen.md); dort zeigt erst das Blatt selbst, dass sich die Zahlen geändert haben.
 - 7 % USt entsteht aus Mieten nie (`ust7` ist im Schema, wird aber von keiner Quelle erzeugt).
 
 Siehe [backlog.md](../../backlog.md).
@@ -108,4 +108,4 @@ Buchungen.
 
 ## Verwandte Seiten
 
-[[ustva]] · [[mietkontrolle]] · [[eingang-und-karten]] · [[stammdaten]] · [[grundregeln]]
+[ustva](ustva.md) · [mietkontrolle](mietkontrolle.md) · [eingang-und-karten](eingang-und-karten.md) · [stammdaten](stammdaten.md) · [grundregeln](../referenz/grundregeln.md)

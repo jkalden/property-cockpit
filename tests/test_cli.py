@@ -53,6 +53,12 @@ def test_backup_needs_a_target(real, monkeypatch):
         cli.main(["backup"])
 
 
+def test_the_mail_server_is_never_assumed(real, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["mail-einrichten", "--user", "postfach@mail.example"])
+    assert "--host" in capsys.readouterr().err
+
+
 def test_secrets_lists_no_values(real, monkeypatch, capsys):
     monkeypatch.setenv("COCKPIT_BACKUP_PASSPHRASE", "eine lange backup passphrase")
     assert cli.main(["secrets"]) == 0

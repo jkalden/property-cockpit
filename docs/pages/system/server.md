@@ -2,7 +2,7 @@
 title: Server
 type: system
 status: zu-pruefen
-updated: 2026-12-03
+updated: 2026-12-25
 code: [deploy/server/README.md, deploy/server/cockpit.service, deploy/server/cockpit.env.example, deploy/server/einrichten.sh, deploy/server/volume.sh, deploy/server/ausrollen.ps1, deploy/n8n/docker-compose.server.yml, cockpit/backup.py, cockpit/cli.py, tests/test_server_dateien.py, tests/test_backup.py]
 quellen: [notes/server.md]
 ---
@@ -18,7 +18,7 @@ Tailscale. Vorbereitet, nicht eingerichtet: Wahl und Kauf des Servers und die Ge
 
 - Debian 13, Python 3.14 über `uv` unter `/opt/cockpit/python`, je Release ein Ordner unter `/opt/cockpit/releases`
   mit eigener virtueller Umgebung, `/opt/cockpit/app` zeigt auf das aktuelle (`ausrollen.ps1`: `git archive` eines
-  Commits über Tailscale-SSH; es gibt kein Remote-Repo).
+  Commits über Tailscale-SSH; der Server braucht keinen Zugang zu GitHub).
 - Zusatz-Volume mit LUKS2 unter `/srv/cockpit`: `daten/` (Datenordner), `backup/`, `creds/` (Geheimnisse),
   `n8n/` und `n8n.env`. Nach jedem Neustart entsperrt der Eigentümer es mit `volume.sh entsperren`; erst dann
   starten App und n8n. Kein Schlüssel liegt auf dem Server.
@@ -29,7 +29,7 @@ Tailscale. Vorbereitet, nicht eingerichtet: Wahl und Kauf des Servers und die Ge
   HTTPS über `tailscale serve`. n8n im Host-Netz, nur auf 127.0.0.1 (`docker-compose.server.yml`,
   Workflows in `deploy/n8n/workflows-server/`).
 - Umzug: Backup vom Desktop, `restore --schluessel-an-pipe | systemd-creds encrypt …` auf dem Server
-  ([[backup-und-wiederherstellung]]).
+  ([backup-und-wiederherstellung](backup-und-wiederherstellung.md)).
 
 ## Regeln im Code
 
@@ -44,7 +44,7 @@ Tailscale. Vorbereitet, nicht eingerichtet: Wahl und Kauf des Servers und die Ge
 - Nichts davon lief auf einem echten Server; die Liste der zu prüfenden Zeilen steht in `deploy/server/README.md`.
 - root auf dem laufenden Server kann alles lesen (systemd-creds schützt nur ruhende Dateien).
 - Zweite Kopie der Backups außerhalb des Servers (F4): Entscheidung offen.
-- lease-desk liest das Cockpit auf dem Server nicht (`COCKPIT_LEASEDESK_DB` nicht gesetzt). Siehe [[backlog]].
+- lease-desk liest das Cockpit auf dem Server nicht (`COCKPIT_LEASEDESK_DB` nicht gesetzt). Siehe [backlog](../../backlog.md).
 
 ## Tests
 
@@ -55,4 +55,4 @@ Firewall, Ausrollen nur committeter Dateien. `tests/test_backup.py`: Schlüssel 
 
 ## Verwandte Seiten
 
-[[ablaeufe-und-n8n]] · [[datenordner-und-geheimnisse]] · [[sicherheit-und-zugang]] · [[backup-und-wiederherstellung]] · [[grundregeln]]
+[ablaeufe-und-n8n](ablaeufe-und-n8n.md) · [datenordner-und-geheimnisse](datenordner-und-geheimnisse.md) · [sicherheit-und-zugang](sicherheit-und-zugang.md) · [backup-und-wiederherstellung](backup-und-wiederherstellung.md) · [grundregeln](../referenz/grundregeln.md)
